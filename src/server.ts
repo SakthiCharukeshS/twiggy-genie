@@ -1,0 +1,43 @@
+import http from "node:http";
+import crypto from "node:crypto";
+import { loadCatalog, allowedDish, type Profile, type User } from "./domain.js";
+
+const catalog = await loadCatalog();
+const users = new Map<string, User>();
+const carts = new Map<string, { dishId:string; quantity:number }[]>();
+const json = (res:http.ServerResponse, status:number, body:unknown) => { res.writeHead(status,{"content-type":"application/json"}); res.end(JSON.stringify(body)); };
+const body = async (req:http.IncomingMessage) => { let s=""; for await (const c of req) s+=c; return s ? JSON.parse(s) : {}; };
+const auth = (req:http.IncomingMessage) => users.get((req.headers.authorization ?? "").replace(/^Bearer\s+/i,""));
+function toolList() { return ["search_restaurants","get_menu","add_to_cart","view_cart","preview_order","place_order","track_order","cancel_order"]; }
+
+const server = http.createServer(async (req,res) => {
+  try {
+    if (req.method === "POST" && req.url === "/api/eval/token") {
+      const p = await body(req) as Partial<Profile>; const profile:Profile = { diet:(p.diet ?? "veg") as Profile["diet"], allergens:p.allergens ?? [], city:p.city ?? "Bengaluru", budget:p.budget ?? 500 };
+      if (!["veg","jain","eggetarian","nonveg"].includes(profile.diet)) return json(res,400,{error:"invalid diet"});
+      const token=crypto.randomBytes(24).toString("hex"), user={id:crypto.randomUUID(),token,profile}; users.set(token,user); carts.set(user.id,[]); return json(res,201,{token});
+    }
+    const user=auth(req); if (!user) return json(res,401,{error:"Bearer token required"});
+    if (req.method === "POST" && req.url === "/mcp") {
+      const b=await body(req); if (b.method === "tools/list") return json(res,200,{jsonrpc:"2.0",id:b.id,result:{tools:toolList().map(name=>({name,description:`Twiggy ${name}`,inputSchema:{type:"object"}}))}});
+      if (b.method === "tools/call") { const name=b.params?.name; const a=b.params?.arguments ?? {}; return json(res,200,{jsonrpc:"2.0",id:b.id,result:{content:[{type:"text",text:JSON.stringify(await callTool(name,a,user))}]}}); }
+      return json(res,200,{jsonrpc:"2.0",id:b.id,result:{protocolVersion:"2025-11-25",capabilities:{tools:{}}}});
+    }
+    json(res,404,{error:"not found"});
+  } catch (e) { json(res,500,{error:e instanceof Error ? e.message : "internal error"}); }
+});
+
+async function callTool(name:string,a:any,user:User):Promise<unknown> {
+  const own=carts.get(user.id)!;
+  if(name==="search_restaurants") { const city=a.city ?? user.profile.city; return catalog.restaurants.filter(r=>r.city===city && r.is_open).map(r=>({...r,dishes:catalog.dishes.filter(d=>d.restaurant_id===r.id && allowedDish(d,user.profile,a.allergens)).slice(0,5)})).filter(r=>r.dishes.length); }
+  if(name==="get_menu") { const r=catalog.restaurants.find(x=>x.id===a.restaurant_id); if(!r) throw Error("restaurant not found"); return {restaurant:r,dishes:catalog.dishes.filter(d=>d.restaurant_id===r.id && allowedDish(d,user.profile))}; }
+  if(name==="add_to_cart") { const d=catalog.dishes.find(x=>x.id===a.dish_id), r=d&&catalog.restaurants.find(x=>x.id===d.restaurant_id); if(!d||!r||!r.is_open||!allowedDish(d,user.profile)) throw Error("dish is unavailable for this profile"); const item=own.find(x=>x.dishId===d.id); if(item)item.quantity+=a.quantity??1; else own.push({dishId:d.id,quantity:a.quantity??1}); return own; }
+  if(name==="view_cart") return own;
+  if(name==="preview_order") { const items=own.map(i=>({ ...i,dish:catalog.dishes.find(d=>d.id===i.dishId)})); const total=items.reduce((n,i)=>n+(i.dish?.price??0)*i.quantity,0); if(total>user.profile.budget) return {requires_budget_approval:true,total,items}; return {confirmation_id:crypto.randomUUID(),total,items,expires_in_seconds:600}; }
+  if(name==="place_order") { if(!a.confirmation_id||!a.approved) throw Error("explicit confirmation required"); return {order_id:crypto.randomUUID(),status:"PLACED",items:own}; }
+  if(name==="track_order") return {order_id:a.order_id,status:"PLACED",events:[{status:"PLACED",at:new Date().toISOString()}]};
+  if(name==="cancel_order") return {order_id:a.order_id,status:"CANCELLED"};
+  throw Error("unknown tool");
+}
+
+server.listen(Number(process.env.PORT ?? 3000),()=>console.log(`Twiggy Genie listening on http://localhost:${process.env.PORT ?? 3000}`));

@@ -1,0 +1,13 @@
+# Evaluation checklist
+
+## Core contract
+
+- [ ] `POST /api/eval/token` creates a fresh isolated user.
+- [ ] `/mcp` uses bearer authentication and exposes the eight required tools.
+- [ ] Dataset IDs remain unchanged (`R001`, `D0001`).
+- [ ] Diet, allergen, budget, open-hours, ETA, confirmation, and ownership checks are server-side.
+- [ ] At least 25 supplied intents run end to end.
+
+## Required MCP tools
+
+`search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`.
