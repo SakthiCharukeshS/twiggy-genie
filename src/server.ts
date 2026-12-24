@@ -15,8 +15,23 @@ const persisted = await loadState();
 for (const u of persisted.users) users.set(u.token, u);
 for (const c of persisted.carts) carts.set(c.userId, c.items);
 for (const p of persisted.previews) previews.set(p.id, p);
+for (const group of persisted.groups ?? []) groups.set(group.id, group);
 for (const o of persisted.orders) orders.set(o.order_id, {...o, events:o.events ?? [{status:o.status,at:o.createdAt}]});
-const persist = () => saveState({ users:[...users.values()], carts:[...carts].map(([userId,items])=>({userId,items})), previews:[...previews].map(([id,p])=>({id,...p})), orders:[...orders.values()] } as PersistedState);
+const persist = () => saveState({
+  users:[...users.values()],
+  carts:[...carts].map(([userId,items])=>({userId,items})),
+  previews:[...previews].map(([id,p])=>({id,...p})),
+  orders:[...orders.values()],
+  groups:[...groups.values()]
+});
+
+// A cart can return to its previous contents after an edit. Invalidate the
+// old approval on every mutation so that a matching snapshot cannot revive it.
+function invalidatePreviews(userId: string) {
+  for (const preview of previews.values()) {
+    if (preview.userId === userId) preview.used = true;
+  }
+}
 const lifecycle = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
 setInterval(() => { let changed=false; for (const order of orders.values()) { const age=Date.now()-Date.parse(order.createdAt); const next=Math.min(Math.floor(age/15000), lifecycle.length-1); const status=lifecycle[next]; if(order.status!==status && order.status!=="CANCELLED") { order.status=status; order.events.push({status,at:new Date().toISOString()}); changed=true; } } if(changed) void persist(); }, 5000).unref();
 const json = (res:http.ServerResponse, status:number, body:unknown) => { res.writeHead(status,{"content-type":"application/json"}); res.end(JSON.stringify(body)); };
@@ -71,13 +86,30 @@ async function callTool(name:string,a:any,user:User):Promise<unknown> {
   }
   if(name==="suggest_dishes") { const hour=new Date().getHours(); const mood=a.weather?.toLowerCase().includes("rain")?"comforting":hour<11?"breakfast":hour<17?"lunch":"dinner"; const city=a.city??user.profile.city; const dishes=catalog.dishes.filter(d=>allowedDish(d,user.profile)&&d.price<=user.profile.budget&&catalog.restaurants.some(r=>r.id===d.restaurant_id&&r.city===city&&r.is_open)).sort((x,y)=>y.rating-x.rating).slice(0,5); return {reason:`${mood} suggestions for ${city}`,dishes}; }
   if(name==="get_menu") { const r=catalog.restaurants.find(x=>x.id===a.restaurant_id); if(!r) throw Error("restaurant not found"); return {restaurant:r,dishes:catalog.dishes.filter(d=>d.restaurant_id===r.id && allowedDish(d,user.profile))}; }
-  if(name==="add_to_cart") { const d=catalog.dishes.find(x=>x.id===a.dish_id), r=d&&catalog.restaurants.find(x=>x.id===d.restaurant_id); if(!d||!r||!r.is_open||!allowedDish(d,user.profile)) throw Error("dish is unavailable for this profile"); const existingRestaurant=own[0]&&catalog.dishes.find(x=>x.id===own[0].dishId)?.restaurant_id; if(existingRestaurant&&existingRestaurant!==d.restaurant_id) throw Error("a cart can contain items from one restaurant only"); const item=own.find(x=>x.dishId===d.id); if(item)item.quantity+=a.quantity??1; else own.push({dishId:d.id,quantity:a.quantity??1}); await persist(); return own; }
+  if (name === "add_to_cart") {
+    const dish = catalog.dishes.find(d => d.id === a.dish_id);
+    const restaurant = dish && catalog.restaurants.find(r => r.id === dish.restaurant_id);
+    if (!dish || !restaurant || !restaurant.is_open || !allowedDish(dish,user.profile)) {
+      throw Error("Dish is unavailable for this profile");
+    }
+    const existing = own[0] && catalog.dishes.find(d => d.id === own[0].dishId);
+    if (existing && existing.restaurant_id !== dish.restaurant_id) throw Error("Use one restaurant per cart");
+    const item = own.find(i => i.dishId === dish.id);
+    const quantity = a.quantity ?? 1;
+    if ((item?.quantity ?? 0) + quantity > 100) throw Error("Maximum quantity is 100");
+    if (item) item.quantity += quantity;
+    else own.push({dishId:dish.id,quantity});
+    invalidatePreviews(user.id);
+    await persist();
+    return own;
+  }
   if(name==="view_cart") return own;
   if(name==="set_cart_quantity") {
     const item = own.find(i => i.dishId === a.dish_id);
     if (!item) throw Error("Dish is not in your cart");
     if (a.quantity === 0) own.splice(own.indexOf(item), 1);
     else item.quantity = a.quantity;
+    invalidatePreviews(user.id);
     await persist();
     return own;
   }

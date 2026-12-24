@@ -1,7 +1,7 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 
-export type PersistedState = { users: any[]; carts: any[]; previews: any[]; orders: any[] };
+export type PersistedState = { users: any[]; carts: any[]; previews: any[]; orders: any[]; groups?: any[] };
 const file = path.resolve(process.env.STATE_FILE ?? "./data/state.json");
 const empty: PersistedState = { users: [], carts: [], previews: [], orders: [] };
 

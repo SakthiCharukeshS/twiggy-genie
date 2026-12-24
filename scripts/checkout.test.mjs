@@ -46,6 +46,8 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
   const dish = (await ok(owner,"search_restaurants"))[0].dishes[0];
   await ok(owner,"add_to_cart",{dish_id:dish.id,quantity:1});
   const stale = await ok(owner,"preview_order");
+  await ok(owner,"set_cart_quantity",{dish_id:dish.id,quantity:2});
+  await ok(owner,"set_cart_quantity",{dish_id:dish.id,quantity:1});
   await ok(owner,"add_to_cart",{dish_id:dish.id,quantity:1});
   const approve = id => ({confirmation_id:id,approved:true,budget_approved:true});
   assert.equal((await invoke(owner,"place_order",approve(stale.confirmation_id))).isError,true);
@@ -68,6 +70,19 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
     fetch:(url,options)=>fetch(base+url,options)};
   const source = await (await fetch(base+"/client.js")).text();
   vm.runInNewContext(source,context);
+  element("q").value = "make it two";
+  await window.ask();
+  assert.equal((await ok(owner,"view_cart"))[0].quantity,2);
+  await window.preview();
+  element("q").value = "no";
+  await window.ask();
+  assert.equal((await ok(owner,"view_cart"))[0].quantity,2);
+  element("q").value = "make it three";
+  await window.ask();
+  assert.equal((await ok(owner,"view_cart"))[0].quantity,3);
+  element("q").value = "make it two";
+  await window.ask();
+  assert.equal((await ok(owner,"view_cart"))[0].quantity,2);
   await window.preview();
   element("q").value="confirm"; await window.ask();
   const order_id = values.get("twiggy.order"); assert.ok(order_id);
