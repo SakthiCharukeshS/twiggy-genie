@@ -41,3 +41,10 @@
 - Why: The product must demonstrate that Genie uses the same tool contract as external assistants.
 - Verified: TypeScript compilation and unit tests.
 - Learned: The UI deliberately renders structured tool results; later model integration should not own safety decisions.
+
+## 2026-12-24 — typed agent boundary
+
+- Changed: Added a provider-neutral intent parser for quantities, Hinglish dietary phrases, allergens, budget, city, and clarification decisions.
+- Why: Models should propose typed actions; commerce code remains the authority for safety and checkout.
+- Verified: Parser tests cover Hinglish constraints, ambiguity, and instruction-like text.
+- Learned: A small deterministic boundary reduces model coupling and makes failures reproducible.
