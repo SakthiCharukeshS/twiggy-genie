@@ -9,6 +9,8 @@ npm install
 npm run dev
 ```
 
+Run deterministic domain tests with `npm test` and type-check with `npm run typecheck`.
+
 The service loads the official dataset from `dataset/twiggy_genie_v1`.
 
 ## Contract
@@ -20,3 +22,7 @@ The service loads the official dataset from `dataset/twiggy_genie_v1`.
 ## Project notes
 
 See `ARCHITECTURE.md` and `BUILD_LOG.md`.
+
+## Current status
+
+The current milestone provides dataset-backed search/menu/cart behavior, evaluator-token authentication, the eight required tool names, server-side dietary/allergen checks, expiring cart-bound checkout confirmations, and in-process order tracking. PostgreSQL, the full MCP SDK transport, Genie UI, and the evaluation runner are next milestones.
