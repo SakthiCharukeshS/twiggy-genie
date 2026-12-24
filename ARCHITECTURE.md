@@ -6,4 +6,4 @@ The commerce service owns catalog, carts, previews, orders, and guardrails. The 
 Genie web app / external MCP client -> authenticated /mcp -> commerce domain -> durable store
 ```
 
-The first implementation uses an in-process store for fast local development. It is isolated behind repository interfaces so PostgreSQL can replace it without changing MCP contracts.
+The first implementation uses an in-process store for fast local development. It is isolated behind repository interfaces so PostgreSQL can replace it without changing MCP contracts. `src/mcp-sdk.ts` provides the official SDK-backed Streamable HTTP entrypoint for external MCP clients during migration.

@@ -18,6 +18,7 @@ The service loads the official dataset from `dataset/twiggy_genie_v1`.
 - `POST /api/eval/token` creates a fresh evaluator token.
 - `POST /mcp` is the authenticated Streamable HTTP MCP endpoint.
 - `/app` is the current Genie client prototype.
+- `npm run dev:sdk` runs the official SDK-backed Streamable HTTP MCP service at `/mcp`.
 - Required tools and progress are tracked in `EVALUATION_CHECKLIST.md`.
 
 ## Project notes

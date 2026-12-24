@@ -69,3 +69,10 @@
 - Why: Tracking should be inspectable and restart-safe rather than returning a fabricated current status.
 - Verified: Full test suite and typecheck.
 - Learned: Event history makes both UX updates and walkthrough evidence much clearer.
+
+## 2026-12-25 — official MCP SDK checkpoint
+
+- Changed: Added an SDK-backed Streamable HTTP MCP service with bearer auth, typed schemas, and all eight mandatory tools.
+- Why: External clients must discover and call a real MCP server rather than a JSON-RPC imitation.
+- Verified: TypeScript compilation and unit tests.
+- Learned: The SDK transport is isolated so commerce logic can migrate behind it without changing tool names.
