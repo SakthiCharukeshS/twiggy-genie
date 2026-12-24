@@ -1,5 +1,17 @@
 # Twiggy Genie build log
 
+## Conversational cart edits
+
+Added quantity changes and item removal through the authenticated MCP tool
+`set_cart_quantity`. Genie accepts a quantity edit for a single-item cart
+and requests an item ID when several items are present. Checkout cancellation
+clears the local preview. Search now applies dish keywords before limiting
+results. The server still validates the preview against the current cart.
+
+TypeScript and all 11 existing tests passed. The 40-case search evaluation
+still recorded 20 cases without detected issues. Multi-turn conversation
+coverage and real model usage remain unmeasured.
+
 ## Genie search evaluation
 
 Added a shared text-search endpoint and a separate evaluation report.

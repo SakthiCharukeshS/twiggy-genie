@@ -5,10 +5,11 @@ import { z } from "zod";
 
 const id = z.string().min(1);
 const schemas: Record<string, z.ZodRawShape> = {
-  search_restaurants: { city: id.optional(), max_price: z.number().nonnegative().optional(),
+  search_restaurants: { city: id.optional(), keywords: z.array(id).optional(), max_price: z.number().nonnegative().optional(),
     min_rating: z.number().min(0).max(5).optional(), allergens: z.array(id).optional() },
   get_menu: { restaurant_id: id },
   add_to_cart: { dish_id: id, quantity: z.number().int().min(1).max(100).default(1) },
+  set_cart_quantity: { dish_id: id, quantity: z.number().int().min(0).max(100) },
   view_cart: {}, preview_order: {},
   place_order: { confirmation_id: id, approved: z.boolean(), budget_approved: z.boolean().optional(),
     high_value_approved: z.boolean().optional() },

@@ -9,7 +9,8 @@ export function planSearch(text: string, profile: Profile) {
   }
   const price = query.match(/(?:under|below|less than|budget)\s*₹?\s*(\d+)/);
   const allergens = ["peanut", "dairy", "gluten", "shellfish", "soy", "egg", "tree_nut"]
-    .filter(name => query.includes(name));
+    .filter(name => new RegExp(name + "s?\\s*(?:free|mat|avoid)").test(query) ||
+      new RegExp("(?:without|no|avoid|allergic to)\\s+" + name).test(query));
   const foods = ["prawn", "egg", "chicken", "biryani", "dosa", "paneer", "rice", "curry"];
   return {
     search: { city: profile.city, max_price: price ? Math.min(Number(price[1]), profile.budget) : profile.budget, allergens },

@@ -56,6 +56,29 @@ async function ask() {
     say("Order placed. Type track for delivery progress."); return refreshCart();
   }
   if (/^track$/i.test(text) && orderId) return say((await tool("track_order",{order_id:orderId})).status);
+  if (/^(cancel|no|no thanks)$/i.test(text) && quote) {
+    quote = null;
+    return say("Checkout cancelled. Your cart is still available.");
+  }
+  if (/^(review|checkout)$/i.test(text)) return preview();
+  const quantity = text.match(/^(?:make it|quantity|set quantity to)\s+(\d+|two|three|one)$/i);
+  if (quantity) {
+    const items = await tool("view_cart");
+    if (items.length !== 1) return say("Which cart item should I change? Use the item ID and quantity.");
+    const words = {one:1,two:2,three:3};
+    const count = words[quantity[1].toLowerCase()] ?? Number(quantity[1]);
+    await tool("set_cart_quantity",{dish_id:items[0].dishId,quantity:count});
+    quote = null;
+    await refreshCart();
+    return say("Cart updated. Review again before ordering.");
+  }
+  const edit = text.match(/^set\s+(D\d+)\s+(\d+)$/i);
+  if (edit) {
+    await tool("set_cart_quantity",{dish_id:edit[1].toUpperCase(),quantity:Number(edit[2])});
+    quote = null;
+    await refreshCart();
+    return say("Cart updated.");
+  }
   const add = text.match(/^add\s+([1-3])$/i);
   if (add) {
     const dish = choices[Number(add[1])-1];

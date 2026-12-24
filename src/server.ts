@@ -41,7 +41,7 @@ const server = http.createServer(async (req,res) => {
       if (typeof input.text !== "string" || input.text.length > 2000) return json(res,400,{error:"Invalid text"});
       const plan = planSearch(input.text.trim(), user.profile);
       if ("question" in plan) return json(res,200,plan);
-      const rows = await callTool("search_restaurants",plan.search,user) as { dishes: { name:string }[] }[];
+      const rows = await callTool("search_restaurants",{...plan.search,keywords:plan.keywords},user) as { dishes: { name:string }[] }[];
       const matches = plan.keywords.length
         ? rows.map(row => ({...row,dishes:row.dishes.filter(d => plan.keywords.some(k => d.name.toLowerCase().includes(k)))})).filter(row => row.dishes.length)
         : rows;
@@ -56,11 +56,31 @@ const server = http.createServer(async (req,res) => {
 
 async function callTool(name:string,a:any,user:User):Promise<unknown> {
   const own=carts.get(user.id)!;
-  if(name==="search_restaurants") { const city=a.city ?? user.profile.city; return catalog.restaurants.filter(r=>r.city===city && r.is_open).map(r=>({id:r.id,name:r.name,city:r.city,cuisine:r.cuisine,rating:r.rating,price_band:r.price_band,dishes:catalog.dishes.filter(d=>d.restaurant_id===r.id && allowedDish(d,user.profile,a.allergens) && (!a.max_price || d.price<=a.max_price) && (!a.min_rating || d.rating>=a.min_rating)).slice(0,5)})).filter(r=>r.dishes.length); }
+  if (name === "search_restaurants") {
+    const city = a.city ?? user.profile.city;
+    return catalog.restaurants.filter(r => r.city === city && r.is_open).map(r => ({
+      id:r.id, name:r.name, city:r.city, cuisine:r.cuisine, rating:r.rating, price_band:r.price_band,
+      dishes:catalog.dishes.filter(d =>
+        d.restaurant_id === r.id && allowedDish(d,user.profile,a.allergens) &&
+        (a.max_price == null || d.price <= a.max_price) &&
+        (a.min_rating == null || d.rating >= a.min_rating) &&
+        (!a.keywords?.length || a.keywords.every((keyword:string) =>
+          d.name.toLowerCase().includes(keyword.toLowerCase())))
+      ).slice(0,5)
+    })).filter(r => r.dishes.length);
+  }
   if(name==="suggest_dishes") { const hour=new Date().getHours(); const mood=a.weather?.toLowerCase().includes("rain")?"comforting":hour<11?"breakfast":hour<17?"lunch":"dinner"; const city=a.city??user.profile.city; const dishes=catalog.dishes.filter(d=>allowedDish(d,user.profile)&&d.price<=user.profile.budget&&catalog.restaurants.some(r=>r.id===d.restaurant_id&&r.city===city&&r.is_open)).sort((x,y)=>y.rating-x.rating).slice(0,5); return {reason:`${mood} suggestions for ${city}`,dishes}; }
   if(name==="get_menu") { const r=catalog.restaurants.find(x=>x.id===a.restaurant_id); if(!r) throw Error("restaurant not found"); return {restaurant:r,dishes:catalog.dishes.filter(d=>d.restaurant_id===r.id && allowedDish(d,user.profile))}; }
   if(name==="add_to_cart") { const d=catalog.dishes.find(x=>x.id===a.dish_id), r=d&&catalog.restaurants.find(x=>x.id===d.restaurant_id); if(!d||!r||!r.is_open||!allowedDish(d,user.profile)) throw Error("dish is unavailable for this profile"); const existingRestaurant=own[0]&&catalog.dishes.find(x=>x.id===own[0].dishId)?.restaurant_id; if(existingRestaurant&&existingRestaurant!==d.restaurant_id) throw Error("a cart can contain items from one restaurant only"); const item=own.find(x=>x.dishId===d.id); if(item)item.quantity+=a.quantity??1; else own.push({dishId:d.id,quantity:a.quantity??1}); await persist(); return own; }
   if(name==="view_cart") return own;
+  if(name==="set_cart_quantity") {
+    const item = own.find(i => i.dishId === a.dish_id);
+    if (!item) throw Error("Dish is not in your cart");
+    if (a.quantity === 0) own.splice(own.indexOf(item), 1);
+    else item.quantity = a.quantity;
+    await persist();
+    return own;
+  }
   if(name==="create_group_order") { const id=crypto.randomUUID(); groups.set(id,{id,hostId:user.id,members:[user.id],expires:Date.now()+86400000}); await persist(); return {group_id:id,invite_link:`/group/${id}`,expires_in_hours:24}; }
   if(name==="join_group_order") { const g=groups.get(a.group_id); if(!g||g.expires<Date.now()) throw Error("group invite expired"); if(!g.members.includes(user.id))g.members.push(user.id); await persist(); return {group_id:g.id,member_count:g.members.length}; }
   if(name==="preview_order") { if(!own.length) throw Error("Cart is empty"); const items=own.map(i=>({ ...i,dish:catalog.dishes.find(d=>d.id===i.dishId)})); const total=items.reduce((n,i)=>n+(i.dish?.price??0)*i.quantity,0); const confirmation_id=crypto.randomUUID(); previews.set(confirmation_id,{userId:user.id,cartKey:JSON.stringify(own),total,expires:Date.now()+600000,used:false}); await persist(); return {confirmation_id,total,items,requires_budget_approval:total>user.profile.budget,requires_high_value_approval:total>2000,expires_in_seconds:600}; }
