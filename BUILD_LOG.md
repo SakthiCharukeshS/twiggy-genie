@@ -55,3 +55,10 @@
 - Why: Browser speech, hosted speech APIs, and future regional-language providers should feed one safe agent boundary.
 - Verified: Full TypeScript test suite and typecheck.
 - Learned: Voice is an input adapter; it does not get authority to place orders.
+
+## 2026-12-24 — contextual and group primitives
+
+- Changed: Added time/weather-aware suggestion ranking and expiring group-order invite primitives.
+- Why: Bonus features need backend contracts before UI polish.
+- Verified: Full test suite and typecheck.
+- Learned: Bonus features remain safe when they produce suggestions or scoped membership, while checkout stays centralized.

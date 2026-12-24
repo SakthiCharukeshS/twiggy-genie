@@ -17,6 +17,7 @@
 - [ ] Official MCP SDK Streamable HTTP transport.
 - [ ] Durable persistence and order simulator.
 - [ ] Genie chat, streaming tool trace, and live cart UI.
+- [x] Contextual suggestion and group-order tool primitives.
 
 ## Required MCP tools
 
