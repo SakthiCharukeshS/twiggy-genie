@@ -14,6 +14,10 @@ function toolList() { return ["search_restaurants","get_menu","add_to_cart","vie
 
 const server = http.createServer(async (req,res) => {
   try {
+    if (req.method === "GET" && req.url === "/") {
+      res.writeHead(200,{"content-type":"text/html; charset=utf-8"});
+      return res.end(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggy Genie</title><style>body{margin:0;background:#fff8e8;color:#173f32;font:16px system-ui}main{max-width:760px;margin:8vh auto;padding:32px}h1{font-size:48px;margin:0;color:#9d4b18}p{font-size:20px}.card{background:#f4e7c5;border-radius:20px;padding:24px;margin-top:24px}button{background:#173f32;color:white;border:0;border-radius:12px;padding:14px 20px;font-size:16px}</style></head><body><main><div>🌿 TWIGGY GENIE</div><h1>Food that feels like home.</h1><p>Tell Genie what you’re craving. It will respect your diet, allergens, budget, and delivery time.</p><div class="card"><strong>Try saying:</strong><p>“I want something spicy under ₹300, vegetarian, no peanuts.”</p><button onclick="alert('Chat UI is the next milestone. The commerce and MCP foundation is live.')">Start ordering</button></div></main></body></html>`);
+    }
     if (req.method === "POST" && req.url === "/api/eval/token") {
       const p = await body(req) as Partial<Profile>; const profile:Profile = { diet:(p.diet ?? "veg") as Profile["diet"], allergens:p.allergens ?? [], city:p.city ?? "Bengaluru", budget:p.budget ?? 500 };
       if (!["veg","jain","eggetarian","nonveg"].includes(profile.diet)) return json(res,400,{error:"invalid diet"});

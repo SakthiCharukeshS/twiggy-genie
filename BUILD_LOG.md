@@ -13,3 +13,10 @@
 - Why: Direct MCP callers must not bypass checkout approval or place duplicate/stale orders.
 - Verified: TypeScript compilation and domain guardrail tests.
 - Learned: Structured server checks are the safety boundary; chat wording is not.
+
+## 2026-12-24 — first product surface
+
+- Changed: Added a responsive warm Indian café landing surface at `/`.
+- Why: The product needs a recognizable, calm entry point while the functional ordering UI is built.
+- Verified: TypeScript compilation and repository tests.
+- Learned: Visual personality should remain subordinate to trust signals and checkout clarity.
