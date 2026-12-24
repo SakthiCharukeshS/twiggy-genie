@@ -27,3 +27,10 @@
 - Why: The commerce state must survive a restart before we move to a hosted database.
 - Verified: TypeScript compilation; writes use a temporary file and atomic rename.
 - Learned: Persistence is isolated behind a store module so PostgreSQL can replace it later.
+
+## 2026-12-24 — order lifecycle and smoke contract
+
+- Changed: Added persisted order progression and a public HTTP/MCP smoke script.
+- Why: Judges need order tracking to remain meaningful after checkout and the public contract needs repeatable verification.
+- Verified: Typecheck and unit tests; smoke script is ready for a running service.
+- Learned: Time-based simulation can remain deterministic without a separate worker for the first deployment.

@@ -1,0 +1,10 @@
+const base = process.env.BASE_URL ?? "http://localhost:3000";
+const tokenResponse = await fetch(`${base}/api/eval/token`, { method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({diet:"veg",allergens:["peanut"],city:"Bengaluru",budget:500}) });
+if (!tokenResponse.ok) throw new Error(`token endpoint failed: ${tokenResponse.status}`);
+const { token } = await tokenResponse.json();
+const call = async (name, args={}) => { const r=await fetch(`${base}/mcp`,{method:"POST",headers:{authorization:`Bearer ${token}`,"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/call",params:{name,arguments:args}})}); if(!r.ok) throw new Error(`${name} failed: ${r.status}`); return r.json(); };
+const discovery=await fetch(`${base}/mcp`,{method:"POST",headers:{authorization:`Bearer ${token}`,"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/list"})});
+if (!discovery.ok) throw new Error("MCP discovery failed");
+const list=await discovery.json(); const names=list.result.tools.map(t=>t.name);
+for (const name of ["search_restaurants","get_menu","add_to_cart","view_cart","preview_order","place_order","track_order","cancel_order"]) if(!names.includes(name)) throw new Error(`missing tool ${name}`);
+console.log(`Smoke passed: token auth, MCP discovery, ${names.length} tools`);
