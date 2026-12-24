@@ -27,4 +27,4 @@ See `ARCHITECTURE.md` and `BUILD_LOG.md`.
 
 ## Current status
 
-The current milestone provides dataset-backed search/menu/cart behavior, evaluator-token authentication, the eight required tool names, server-side dietary/allergen checks, expiring cart-bound checkout confirmations, and in-process order tracking. PostgreSQL, the full MCP SDK transport, Genie UI, and the evaluation runner are next milestones.
+Genie and external clients now share one durable checkout through the official MCP SDK. Open `/app`, search, type `add 1`, review the order, then type `confirm` and `track`. Run `npm test` for the cross-client restart test or `npm run smoke` against a running service. Model-driven conversation, the competition evaluation report and public deployment remain pending.

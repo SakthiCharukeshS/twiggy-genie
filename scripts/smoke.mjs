@@ -1,10 +1,16 @@
+import {Client} from "@modelcontextprotocol/sdk/client/index.js";
+import {StreamableHTTPClientTransport} from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+
 const base = process.env.BASE_URL ?? "http://localhost:3000";
-const tokenResponse = await fetch(`${base}/api/eval/token`, { method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({diet:"veg",allergens:["peanut"],city:"Bengaluru",budget:500}) });
-if (!tokenResponse.ok) throw new Error(`token endpoint failed: ${tokenResponse.status}`);
-const { token } = await tokenResponse.json();
-const call = async (name, args={}) => { const r=await fetch(`${base}/mcp`,{method:"POST",headers:{authorization:`Bearer ${token}`,"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/call",params:{name,arguments:args}})}); if(!r.ok) throw new Error(`${name} failed: ${r.status}`); return r.json(); };
-const discovery=await fetch(`${base}/mcp`,{method:"POST",headers:{authorization:`Bearer ${token}`,"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/list"})});
-if (!discovery.ok) throw new Error("MCP discovery failed");
-const list=await discovery.json(); const names=list.result.tools.map(t=>t.name);
-for (const name of ["search_restaurants","get_menu","add_to_cart","view_cart","preview_order","place_order","track_order","cancel_order"]) if(!names.includes(name)) throw new Error(`missing tool ${name}`);
-console.log(`Smoke passed: token auth, MCP discovery, ${names.length} tools`);
+const response = await fetch(new URL("/api/eval/token",base), {method:"POST",headers:{"content-type":"application/json"},body:"{}"});
+if (!response.ok) throw Error("Token provisioning failed: " + response.status);
+const {token} = await response.json();
+const client = new Client({name:"twiggy-smoke",version:"1"});
+try {
+  await client.connect(new StreamableHTTPClientTransport(new URL("/mcp",base),{requestInit:{headers:{Authorization:"Bearer "+token}}}));
+  const {tools} = await client.listTools();
+  for (const name of ["search_restaurants","get_menu","add_to_cart","view_cart","preview_order","place_order","track_order","cancel_order"]) {
+    if (!tools.some(t=>t.name===name)) throw Error("Missing tool: "+name);
+  }
+  console.log("Token provisioning, MCP initialization and required tool discovery passed.");
+} finally { await client.close(); }

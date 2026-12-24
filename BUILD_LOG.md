@@ -1,5 +1,9 @@
 # Twiggy Genie build log
 
+## 2026-12-25 — shared checkout integration
+
+The previous SDK entrypoint kept separate carts and generated independent receipts. Both start commands now run one HTTP service. The browser negotiates MCP and reads the server cart on refresh. A real SDK client and the served browser module completed one checkout together in the integration suite. The test also verifies rejected confirmations, user isolation, and tracking and cancellation across restarts. See ARCHITECTURE.md for the request flow and storage limits.
+
 ## 2026-12-24 — foundation
 
 - Changed: Added a TypeScript foundation and official dataset contract.

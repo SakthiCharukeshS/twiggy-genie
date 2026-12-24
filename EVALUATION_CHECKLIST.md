@@ -14,7 +14,7 @@
 - [x] Basic bearer token isolation.
 - [x] Allergy/diet/open-restaurant checks at cart mutation.
 - [x] Cart-bound expiring previews and explicit placement approval.
-- [ ] Official MCP SDK Streamable HTTP transport.
+- [x] Official MCP SDK Streamable HTTP transport verified locally with an independent SDK client.
 - [ ] Durable persistence and order simulator.
 - [ ] Genie chat, streaming tool trace, and live cart UI.
 - [x] Contextual suggestion and group-order tool primitives.
