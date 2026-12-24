@@ -20,3 +20,10 @@
 - Why: The product needs a recognizable, calm entry point while the functional ordering UI is built.
 - Verified: TypeScript compilation and repository tests.
 - Learned: Visual personality should remain subordinate to trust signals and checkout clarity.
+
+## 2026-12-24 — durable state foundation
+
+- Changed: Added atomic JSON persistence for evaluator users, carts, previews, and orders.
+- Why: The commerce state must survive a restart before we move to a hosted database.
+- Verified: TypeScript compilation; writes use a temporary file and atomic rename.
+- Learned: Persistence is isolated behind a store module so PostgreSQL can replace it later.

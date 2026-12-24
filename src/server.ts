@@ -1,12 +1,19 @@
 import http from "node:http";
 import crypto from "node:crypto";
 import { loadCatalog, allowedDish, type Profile, type User } from "./domain.js";
+import { loadState, saveState, type PersistedState } from "./store.js";
 
 const catalog = await loadCatalog();
 const users = new Map<string, User>();
 const carts = new Map<string, { dishId:string; quantity:number }[]>();
 const previews = new Map<string, { userId:string; cartKey:string; total:number; expires:number; used:boolean }>();
 const orders = new Map<string, { userId:string; status:string; items:unknown[]; createdAt:string }>();
+const persisted = await loadState();
+for (const u of persisted.users) users.set(u.token, u);
+for (const c of persisted.carts) carts.set(c.userId, c.items);
+for (const p of persisted.previews) previews.set(p.id, p);
+for (const o of persisted.orders) orders.set(o.order_id, o);
+const persist = () => saveState({ users:[...users.values()], carts:[...carts].map(([userId,items])=>({userId,items})), previews:[...previews].map(([id,p])=>({id,...p})), orders:[...orders.values()] } as PersistedState);
 const json = (res:http.ServerResponse, status:number, body:unknown) => { res.writeHead(status,{"content-type":"application/json"}); res.end(JSON.stringify(body)); };
 const body = async (req:http.IncomingMessage) => { let s=""; for await (const c of req) s+=c; return s ? JSON.parse(s) : {}; };
 const auth = (req:http.IncomingMessage) => users.get((req.headers.authorization ?? "").replace(/^Bearer\s+/i,""));
@@ -21,7 +28,7 @@ const server = http.createServer(async (req,res) => {
     if (req.method === "POST" && req.url === "/api/eval/token") {
       const p = await body(req) as Partial<Profile>; const profile:Profile = { diet:(p.diet ?? "veg") as Profile["diet"], allergens:p.allergens ?? [], city:p.city ?? "Bengaluru", budget:p.budget ?? 500 };
       if (!["veg","jain","eggetarian","nonveg"].includes(profile.diet)) return json(res,400,{error:"invalid diet"});
-      const token=crypto.randomBytes(24).toString("hex"), user={id:crypto.randomUUID(),token,profile}; users.set(token,user); carts.set(user.id,[]); return json(res,201,{token});
+      const token=crypto.randomBytes(24).toString("hex"), user={id:crypto.randomUUID(),token,profile}; users.set(token,user); carts.set(user.id,[]); await persist(); return json(res,201,{token});
     }
     const user=auth(req); if (!user) return json(res,401,{error:"Bearer token required"});
     if (req.method === "POST" && req.url === "/mcp") {
@@ -37,10 +44,10 @@ async function callTool(name:string,a:any,user:User):Promise<unknown> {
   const own=carts.get(user.id)!;
   if(name==="search_restaurants") { const city=a.city ?? user.profile.city; return catalog.restaurants.filter(r=>r.city===city && r.is_open).map(r=>({id:r.id,name:r.name,city:r.city,cuisine:r.cuisine,rating:r.rating,price_band:r.price_band,dishes:catalog.dishes.filter(d=>d.restaurant_id===r.id && allowedDish(d,user.profile,a.allergens) && (!a.max_price || d.price<=a.max_price) && (!a.min_rating || d.rating>=a.min_rating)).slice(0,5)})).filter(r=>r.dishes.length); }
   if(name==="get_menu") { const r=catalog.restaurants.find(x=>x.id===a.restaurant_id); if(!r) throw Error("restaurant not found"); return {restaurant:r,dishes:catalog.dishes.filter(d=>d.restaurant_id===r.id && allowedDish(d,user.profile))}; }
-  if(name==="add_to_cart") { const d=catalog.dishes.find(x=>x.id===a.dish_id), r=d&&catalog.restaurants.find(x=>x.id===d.restaurant_id); if(!d||!r||!r.is_open||!allowedDish(d,user.profile)) throw Error("dish is unavailable for this profile"); const existingRestaurant=own[0]&&catalog.dishes.find(x=>x.id===own[0].dishId)?.restaurant_id; if(existingRestaurant&&existingRestaurant!==d.restaurant_id) throw Error("a cart can contain items from one restaurant only"); const item=own.find(x=>x.dishId===d.id); if(item)item.quantity+=a.quantity??1; else own.push({dishId:d.id,quantity:a.quantity??1}); return own; }
+  if(name==="add_to_cart") { const d=catalog.dishes.find(x=>x.id===a.dish_id), r=d&&catalog.restaurants.find(x=>x.id===d.restaurant_id); if(!d||!r||!r.is_open||!allowedDish(d,user.profile)) throw Error("dish is unavailable for this profile"); const existingRestaurant=own[0]&&catalog.dishes.find(x=>x.id===own[0].dishId)?.restaurant_id; if(existingRestaurant&&existingRestaurant!==d.restaurant_id) throw Error("a cart can contain items from one restaurant only"); const item=own.find(x=>x.dishId===d.id); if(item)item.quantity+=a.quantity??1; else own.push({dishId:d.id,quantity:a.quantity??1}); await persist(); return own; }
   if(name==="view_cart") return own;
-  if(name==="preview_order") { const items=own.map(i=>({ ...i,dish:catalog.dishes.find(d=>d.id===i.dishId)})); const total=items.reduce((n,i)=>n+(i.dish?.price??0)*i.quantity,0); const confirmation_id=crypto.randomUUID(); previews.set(confirmation_id,{userId:user.id,cartKey:JSON.stringify(own),total,expires:Date.now()+600000,used:false}); return {confirmation_id,total,items,requires_budget_approval:total>user.profile.budget,requires_high_value_approval:total>2000,expires_in_seconds:600}; }
-  if(name==="place_order") { const p=previews.get(a.confirmation_id); if(!p||p.used||p.userId!==user.id||p.expires<Date.now()||p.cartKey!==JSON.stringify(own)||!a.approved||(p.total>user.profile.budget&&!a.budget_approved)||(p.total>2000&&!a.high_value_approved)) throw Error("valid explicit confirmation and budget approval required"); p.used=true; const order_id=crypto.randomUUID(); const order={order_id,userId:user.id,status:"PLACED",items:own.map(i=>({...i})),createdAt:new Date().toISOString()}; orders.set(order_id,order); return order; }
+  if(name==="preview_order") { const items=own.map(i=>({ ...i,dish:catalog.dishes.find(d=>d.id===i.dishId)})); const total=items.reduce((n,i)=>n+(i.dish?.price??0)*i.quantity,0); const confirmation_id=crypto.randomUUID(); previews.set(confirmation_id,{userId:user.id,cartKey:JSON.stringify(own),total,expires:Date.now()+600000,used:false}); await persist(); return {confirmation_id,total,items,requires_budget_approval:total>user.profile.budget,requires_high_value_approval:total>2000,expires_in_seconds:600}; }
+  if(name==="place_order") { const p=previews.get(a.confirmation_id); if(!p||p.used||p.userId!==user.id||p.expires<Date.now()||p.cartKey!==JSON.stringify(own)||!a.approved||(p.total>user.profile.budget&&!a.budget_approved)||(p.total>2000&&!a.high_value_approved)) throw Error("valid explicit confirmation and budget approval required"); p.used=true; const order_id=crypto.randomUUID(); const order={order_id,userId:user.id,status:"PLACED",items:own.map(i=>({...i})),createdAt:new Date().toISOString()}; orders.set(order_id,order); await persist(); return order; }
   if(name==="track_order") { const o=orders.get(a.order_id); if(!o||o.userId!==user.id) throw Error("order not found"); return {...o,events:[{status:o.status,at:o.createdAt}]}; }
   if(name==="cancel_order") { const o=orders.get(a.order_id); if(!o||o.userId!==user.id) throw Error("order not found"); if(o.status!=="PLACED") throw Error("order can no longer be cancelled"); o.status="CANCELLED"; return o; }
   throw Error("unknown tool");
