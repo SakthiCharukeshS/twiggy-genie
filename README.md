@@ -31,6 +31,13 @@ The local run recorded 40/40 direct safety checks passing, zero observed violati
 
 Genie currently uses a limited browser search flow. Original-text agent success, clarification, injection handling and conversational approval have not been evaluated end to end. Agent success and model cost are therefore unmeasured and reported as null. Direct safety results cannot establish the competition task success rate.
 
+The runner now also exercises the text search endpoint for all 40 requests.
+The latest search-only report records 20 cases without detected issues,
+0.85 tool calls per case and approximately 11 ms average latency.
+These checks flag unverified dialogue requirements and do not establish
+successful ordering or correct food matching. See `genie-results.json` for
+case-level issues. The search uses deterministic parsing and has no model cost.
+
 See `ARCHITECTURE.md` and `BUILD_LOG.md`.
 
 ## Current status

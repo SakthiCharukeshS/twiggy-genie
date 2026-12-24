@@ -19,6 +19,11 @@ try {
     const [code] = await once(runner,"exit");
     if (code) throw Error("Evaluation failed to execute");
   }
+  const genie = spawn(process.execPath,["scripts/evaluate-genie.mjs"],{
+    env:{...process.env,BASE_URL:base},stdio:"inherit"
+  });
+  const [code] = await once(genie,"exit");
+  if (code) throw Error("Genie evaluation failed to execute");
 } finally {
   const stopped = once(server,"exit");
   server.kill();

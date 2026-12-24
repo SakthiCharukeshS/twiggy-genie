@@ -63,8 +63,15 @@ async function ask() {
     await tool("add_to_cart",{dish_id:dish.id,quantity:1}); quote = null;
     await refreshCart(); return say("Added " + dish.name + ".");
   }
-  const limit = text.match(/(?:under|₹)\s*(\d+)/i);
-  const rows = await tool("search_restaurants",limit ? {max_price:Number(limit[1])} : {});
+  const response = await fetch("/api/genie/search", {
+    method:"POST", headers:{"Content-Type":"application/json",Authorization:"Bearer " + token},
+    body:JSON.stringify({text})
+  });
+  if (!response.ok) throw Error("Search failed.");
+  const plan = await response.json();
+  if (plan.question) return say(plan.question);
+  byId("tools").textContent = plan.tools.join(" · ");
+  const rows = plan.rows;
   choices = rows.flatMap(row => row.dishes).slice(0,3);
   choices.forEach(d => labels.set(d.id,d.name));
   say(choices.map((d,i) => (i+1)+". "+d.name+" · ₹"+d.price).join(" / ") || "No matching dishes.");

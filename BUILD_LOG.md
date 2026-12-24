@@ -1,5 +1,14 @@
 # Twiggy Genie build log
 
+## Genie search evaluation
+
+Added a shared text-search endpoint and a separate evaluation report.
+The browser sends user text to this endpoint. The service extracts a price
+limit and keywords and applies profile restrictions through commerce search.
+The 40-case run recorded 20 cases without detected issues. Dialogue, exact
+food matching and high-value approvals need further implementation and testing.
+The deterministic parser has no model usage to measure.
+
 ## 2026-12-25 — shared checkout integration
 
 The previous SDK entrypoint kept separate carts and generated independent receipts. Both start commands now run one HTTP service. The browser negotiates MCP and reads the server cart on refresh. A real SDK client and the served browser module completed one checkout together in the integration suite. The test also verifies rejected confirmations, user isolation, and tracking and cancellation across restarts. See ARCHITECTURE.md for the request flow and storage limits.

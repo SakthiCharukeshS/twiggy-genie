@@ -36,6 +36,17 @@ const server = http.createServer(async (req,res) => {
       const token=crypto.randomBytes(24).toString("hex"), user={id:crypto.randomUUID(),token,profile}; users.set(token,user); carts.set(user.id,[]); await persist(); return json(res,201,{token});
     }
     const user=auth(req); if (!user) return json(res,401,{error:"Bearer token required"});
+    if (req.method === "POST" && req.url === "/api/genie/search") {
+      const input = await body(req);
+      if (typeof input.text !== "string" || input.text.length > 2000) return json(res,400,{error:"Invalid text"});
+      const plan = planSearch(input.text.trim(), user.profile);
+      if ("question" in plan) return json(res,200,plan);
+      const rows = await callTool("search_restaurants",plan.search,user) as { dishes: { name:string }[] }[];
+      const matches = plan.keywords.length
+        ? rows.map(row => ({...row,dishes:row.dishes.filter(d => plan.keywords.some(k => d.name.toLowerCase().includes(k)))})).filter(row => row.dishes.length)
+        : rows;
+      return json(res,200,{rows:matches,tools:["search_restaurants"]});
+    }
     if (req.method === "POST" && req.url === "/mcp") {
       return await handleMcp(req,res,await body(req),(name,args)=>callTool(name,args,user));
     }
@@ -63,3 +74,4 @@ server.listen(Number(process.env.PORT ?? 3000), () => {
   const address = server.address();
   if (address && typeof address === "object") console.log("Twiggy Genie listening on http://localhost:" + address.port);
 });
+import { planSearch } from "./genie.js";
