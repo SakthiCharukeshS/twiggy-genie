@@ -62,3 +62,10 @@
 - Why: Bonus features need backend contracts before UI polish.
 - Verified: Full test suite and typecheck.
 - Learned: Bonus features remain safe when they produce suggestions or scoped membership, while checkout stays centralized.
+
+## 2026-12-25 — durable timeline checkpoint
+
+- Changed: Group members now persist as user IDs, and every simulated order status transition appends a durable event.
+- Why: Tracking should be inspectable and restart-safe rather than returning a fabricated current status.
+- Verified: Full test suite and typecheck.
+- Learned: Event history makes both UX updates and walkthrough evidence much clearer.
