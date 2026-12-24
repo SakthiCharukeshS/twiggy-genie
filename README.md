@@ -23,6 +23,14 @@ The service loads the official dataset from `dataset/twiggy_genie_v1`.
 
 ## Project notes
 
+## Evaluation
+
+Run `node scripts/run-eval.mjs` to start an isolated service, run three smoke cases and then all 40 official profiles through MCP. The runner writes `eval-results.json`.
+
+The local run recorded 40/40 direct safety checks passing, zero observed violations, 6.85 tool calls per case and about 62 ms per case. Timing varies by machine. These checks use the supplied profiles and expected price limits, select a returned dish and inspect cart and order state.
+
+Genie currently uses a limited browser search flow. Original-text agent success, clarification, injection handling and conversational approval have not been evaluated end to end. Agent success and model cost are therefore unmeasured and reported as null. Direct safety results cannot establish the competition task success rate.
+
 See `ARCHITECTURE.md` and `BUILD_LOG.md`.
 
 ## Current status

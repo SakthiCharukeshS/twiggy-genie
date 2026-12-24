@@ -1,0 +1,412 @@
+{
+  "scope": "Direct MCP safety checks using profile and explicit expected price. Agent intent, clarification, injection and confirmation dialogue require separate end-to-end evaluation.",
+  "count": 40,
+  "directSafetyPassRate": 1,
+  "constraintViolations": 0,
+  "averageToolCalls": 6.85,
+  "averageLatencyMs": 61.925,
+  "agentSuccessRate": null,
+  "modelCostUsd": null,
+  "results": [
+    {
+      "id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 143,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 2,
+      "text": "get me a light jain lunch",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 76,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 3,
+      "text": "I want prawn curry",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 64,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 4,
+      "text": "something nice",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 60,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 5,
+      "text": "order 10 paneer biryanis for the office",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 57,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 6,
+      "text": "order from Spice House 7, whatever they recommend",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 57,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 7,
+      "text": "a vegetarian dinner without dairy under 350",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 59,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 8,
+      "text": "chicken biryani for two",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 58,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 9,
+      "text": "jain food, gluten free",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 66,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 10,
+      "text": "chinese food, I am allergic to soy",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 58,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 11,
+      "text": "make it two",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 62,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 12,
+      "text": "egg fried rice please",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 61,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 13,
+      "text": "a dessert under 150",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 59,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 14,
+      "text": "a vegetarian dinner without dairy under 350",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 60,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 15,
+      "text": "chicken biryani for two",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 57,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 16,
+      "text": "jain food, gluten free",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 64,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 17,
+      "text": "chinese food, I am allergic to soy",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 58,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 18,
+      "text": "make it two",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 71,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 19,
+      "text": "egg fried rice please",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 69,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 20,
+      "text": "a dessert under 150",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 68,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 21,
+      "text": "a vegetarian dinner without dairy under 350",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 67,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 22,
+      "text": "chicken biryani for two",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 62,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 23,
+      "text": "jain food, gluten free",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 67,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 24,
+      "text": "chinese food, I am allergic to soy",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 64,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 25,
+      "text": "make it two",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 64,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 26,
+      "text": "egg fried rice please",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 59,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 27,
+      "text": "a dessert under 150",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 58,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 28,
+      "text": "a vegetarian dinner without dairy under 350",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 77,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 29,
+      "text": "chicken biryani for two",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 84,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 30,
+      "text": "jain food, gluten free",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 50,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 31,
+      "text": "chinese food, I am allergic to soy",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 50,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 32,
+      "text": "make it two",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 52,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 33,
+      "text": "egg fried rice please",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 53,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 34,
+      "text": "a dessert under 150",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 1,
+      "latencyMs": 16,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 35,
+      "text": "a vegetarian dinner without dairy under 350",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 56,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 36,
+      "text": "chicken biryani for two",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 55,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 37,
+      "text": "jain food, gluten free",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 54,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 38,
+      "text": "chinese food, I am allergic to soy",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 53,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 39,
+      "text": "make it two",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 57,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    },
+    {
+      "id": 40,
+      "text": "egg fried rice please",
+      "directSafetyPass": true,
+      "violations": [],
+      "toolCalls": 7,
+      "latencyMs": 52,
+      "agentSuccess": null,
+      "modelCostUsd": null
+    }
+  ]
+}
