@@ -48,3 +48,10 @@
 - Why: Models should propose typed actions; commerce code remains the authority for safety and checkout.
 - Verified: Parser tests cover Hinglish constraints, ambiguity, and instruction-like text.
 - Learned: A small deterministic boundary reduces model coupling and makes failures reproducible.
+
+## 2026-12-24 — voice contract
+
+- Changed: Added a provider-neutral voice transcript contract and normalization test.
+- Why: Browser speech, hosted speech APIs, and future regional-language providers should feed one safe agent boundary.
+- Verified: Full TypeScript test suite and typecheck.
+- Learned: Voice is an input adapter; it does not get authority to place orders.
