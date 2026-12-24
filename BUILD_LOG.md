@@ -34,3 +34,10 @@
 - Why: Judges need order tracking to remain meaningful after checkout and the public contract needs repeatable verification.
 - Verified: Typecheck and unit tests; smoke script is ready for a running service.
 - Learned: Time-based simulation can remain deterministic without a separate worker for the first deployment.
+
+## 2026-12-24 — Genie client checkpoint
+
+- Changed: Added `/app`, a responsive Genie client with catalogue search, visible tool progress, and live cart updates through `/mcp`.
+- Why: The product must demonstrate that Genie uses the same tool contract as external assistants.
+- Verified: TypeScript compilation and unit tests.
+- Learned: The UI deliberately renders structured tool results; later model integration should not own safety decisions.
