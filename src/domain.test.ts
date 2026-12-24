@@ -9,3 +9,4 @@ test("blocks profile allergens", () => assert.equal(allowedDish(dish,{...base,al
 test("jain requires jain-friendly vegetarian dish", () => assert.equal(allowedDish(dish,{...base,diet:"jain"}),true));
 test("eggetarian accepts vegetarian food", () => assert.equal(allowedDish(dish,{...base,diet:"eggetarian"}),true));
 test("non-veg profile is not incorrectly restricted", () => assert.equal(allowedDish({...dish,veg_type:"nonveg"},{...base,diet:"nonveg"}),true));
+test("allergen matching is case insensitive", () => assert.equal(allowedDish(dish,{...base,allergens:["PEANUT"]}),false));
