@@ -1,0 +1,84 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import vm from "node:vm";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+
+test("Genie and SDK share cart, approvals, receipts and restart history", {timeout:45000}, async t => {
+  const dir = await mkdtemp(join(tmpdir(),"twiggy-test-"));
+  let child, base;
+  async function boot() {
+    child = spawn(process.execPath,["--import","tsx","src/server.ts"],{env:{...process.env,PORT:"0",STATE_FILE:join(dir,"state.json")},stdio:["ignore","pipe","inherit"]});
+    const [message] = await Promise.race([once(child.stdout,"data"), once(child,"exit").then(()=>{throw Error("Service exited during startup")})]);
+    base = String(message).trim().match(/http:\/\/localhost:\d+/)[0].replace("localhost","127.0.0.1");
+  }
+  async function stop() {
+    if (!child || child.exitCode !== null || child.signalCode) return;
+    const done = once(child,"exit"); child.kill(); await done;
+  }
+  t.after(stop);
+  await boot();
+  async function issue() {
+    const response = await fetch(base+"/api/eval/token",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({city:"Bengaluru",diet:"veg",allergens:["peanut"],budget:1})});
+    assert.equal(response.status,201); return (await response.json()).token;
+  }
+  async function connect(token) {
+    const client = new Client({name:"checkout-test",version:"1"});
+    await client.connect(new StreamableHTTPClientTransport(new URL(base+"/mcp"),{requestInit:{headers:{Authorization:"Bearer "+token}}}));
+    t.after(()=>client.close());
+    return client;
+  }
+  const ownerToken = await issue(), guestToken = await issue();
+  let owner = await connect(ownerToken), guest = await connect(guestToken);
+  const invoke = (client,name,args={}) => client.callTool({name,arguments:args});
+  async function ok(client,name,args) {
+    const result = await invoke(client,name,args); assert.ok(!result.isError,result.content[0].text);
+    return JSON.parse(result.content[0].text);
+  }
+  const tools = (await owner.listTools()).tools.map(tool=>tool.name);
+  for (const name of ["search_restaurants","get_menu","add_to_cart","view_cart","preview_order","place_order","track_order","cancel_order"]) assert.ok(tools.includes(name));
+  assert.equal((await invoke(owner,"preview_order")).isError,true);
+  const dish = (await ok(owner,"search_restaurants"))[0].dishes[0];
+  await ok(owner,"add_to_cart",{dish_id:dish.id,quantity:1});
+  const stale = await ok(owner,"preview_order");
+  await ok(owner,"add_to_cart",{dish_id:dish.id,quantity:1});
+  const approve = id => ({confirmation_id:id,approved:true,budget_approved:true});
+  assert.equal((await invoke(owner,"place_order",approve(stale.confirmation_id))).isError,true);
+  assert.equal((await invoke(owner,"place_order",approve("invented"))).isError,true);
+  const current = await ok(owner,"preview_order");
+  assert.equal((await invoke(guest,"place_order",approve(current.confirmation_id))).isError,true);
+  assert.equal((await invoke(owner,"place_order",{confirmation_id:current.confirmation_id,approved:true})).isError,true);
+
+  // Run the actual served Genie module with minimal DOM and session adapters.
+  // HTTP requests, SDK negotiation, persistence and order placement are real.
+  const values = new Map([["twiggy.token",ownerToken]]);
+  const elements = new Map();
+  const element = id => {
+    if (!elements.has(id)) elements.set(id,{append(){},addEventListener(){},value:"",textContent:""});
+    return elements.get(id);
+  };
+  const window = {confirm:()=>true};
+  const context = {window,crypto:globalThis.crypto,document:{getElementById:element,createElement:()=>({})},
+    sessionStorage:{getItem:key=>values.get(key),setItem:(key,value)=>values.set(key,value)},
+    fetch:(url,options)=>fetch(base+url,options)};
+  const source = await (await fetch(base+"/client.js")).text();
+  vm.runInNewContext(source,context);
+  await window.preview();
+  element("q").value="confirm"; await window.ask();
+  const order_id = values.get("twiggy.order"); assert.ok(order_id);
+  assert.deepEqual(await ok(owner,"view_cart"),[]);
+  assert.equal((await invoke(owner,"place_order",approve(current.confirmation_id))).isError,true);
+  await stop(); await boot();
+  owner = await connect(ownerToken); guest = await connect(guestToken);
+  assert.equal((await ok(owner,"track_order",{order_id})).items[0].quantity,2);
+  assert.equal((await invoke(guest,"track_order",{order_id})).isError,true);
+  assert.equal((await invoke(guest,"cancel_order",{order_id})).isError,true);
+  await ok(owner,"cancel_order",{order_id});
+  await stop(); await boot(); owner = await connect(ownerToken);
+  assert.equal((await ok(owner,"track_order",{order_id})).events.at(-1).status,"CANCELLED");
+});
