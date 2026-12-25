@@ -102,8 +102,9 @@ as a guest. The direct ordering route remains `/app` for shared carts and
 demonstrations. Food photographs reveal regional notes on hover or keyboard
 focus, and open a sourced story on tap or click.
 
-The full-page background is a photograph of the Usha Kiran Palace restaurant
-in Gwalior. Photo authors, licenses and changes are listed at `/credits` and in
-`web/photo-credits.json`. The source script requires Python, requests and
-Pillow. Food notes link to the Ministry of Tourism's Incredible India guides.
+The heritage hall illustration is used across the ordering page. The four
+food images are real photographs with authors, licenses and changes listed at
+`/credits` and in `web/photo-credits.json`. The source script requires Python,
+requests and Pillow. Food notes link to the Ministry of Tourism's Incredible
+India guides.
 

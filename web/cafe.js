@@ -22,6 +22,20 @@ const stories = {
   }
 };
 const dialog = document.querySelector("#food-story");
+const scene = document.querySelector(".hero-scene");
+const lamp = document.querySelector("#lamp-toggle");
+lamp.addEventListener("click", () => {
+  const on = lamp.getAttribute("aria-pressed") !== "true";
+  lamp.setAttribute("aria-pressed", String(on));
+  scene.classList.toggle("lights-off", !on);
+});
+document.querySelectorAll("[data-fan]").forEach(fan => {
+  fan.addEventListener("click", () => {
+    const on = fan.getAttribute("aria-pressed") !== "true";
+    fan.setAttribute("aria-pressed", String(on));
+    fan.classList.toggle("fan-stopped", !on);
+  });
+});
 document.querySelectorAll("[data-story]").forEach(button => {
   const story = stories[button.dataset.story];
   if (!story) return;

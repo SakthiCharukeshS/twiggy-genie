@@ -34,7 +34,7 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
   const stylesheet = await fetch(base+"/cafe.css");
   assert.match(stylesheet.headers.get("content-type"),/^text\/css/);
   assert.match(await stylesheet.text(),/\.dish-card/);
-  const scene = await fetch(base+"/photo-hall.webp");
+  const scene = await fetch(base+"/cafe-hall.webp");
   assert.equal(scene.headers.get("content-type"),"image/webp");
   assert.ok((await scene.arrayBuffer()).byteLength > 1000);
   const cafeScript = await fetch(base+"/cafe.js");
