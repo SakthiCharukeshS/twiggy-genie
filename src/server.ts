@@ -123,7 +123,7 @@ const server = http.createServer(async (req,res) => {
       res.setHeader("content-type","text/html; charset=utf-8");
       return res.end(await readFile("web/credits.html"));
     }
-    if (req.method === "GET" && ["/app","/client.js","/account.js","/cafe.js","/signin.js","/welcome.js"].includes(req.url ?? "")) {
+    if (req.method === "GET" && ["/app","/client.js","/account.js","/cafe.js","/signin.js"].includes(req.url ?? "")) {
       const script = req.url?.endsWith(".js");
       res.setHeader("content-type", script ? "text/javascript" : "text/html; charset=utf-8");
       return res.end(await readFile(script ? "web" + req.url : "web/index.html"));
