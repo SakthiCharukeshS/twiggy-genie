@@ -270,11 +270,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 body { background: #63381e; }
 body::before {
   content: ""; position: fixed; inset: 0; z-index: -1;
-  background: linear-gradient(#3d210f36, #3d210f4d), url("/cafe-hall.webp") center / cover;
+  background: linear-gradient(#3d210f24, #3d210f4d), url("/cafe-hall.webp") center top / cover;
   pointer-events: none;
 }
+.hero { background: transparent; }
 .hero-inner { max-width: none; }
 .hero-scene { inset: 0; }
+.hero-scene img { display: none; }
+.hero-scene.lights-off { background: #1d100972; }
 .hero-scene::after { display: none; }
 .hero-scene img { object-fit: cover; object-position: center 30%; }
 .hero-copy { z-index: 3; }
