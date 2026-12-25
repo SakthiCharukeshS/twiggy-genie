@@ -9,6 +9,7 @@ import vm from "node:vm";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { accountSmoke } from "./account-smoke.mjs";
+import { checkoutSmoke } from "./mcp-checkout-smoke.mjs";
 
 test("Genie and SDK share cart, approvals, receipts and restart history", {timeout:45000}, async t => {
   const dir = await mkdtemp(join(tmpdir(),"twiggy-test-"));
@@ -26,6 +27,7 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
   t.after(stop);
   await boot();
   await accountSmoke(base);
+  await checkoutSmoke(base);
   assert.equal((await fetch(base+"/healthz")).status,200);
   for (const [payload,status] of [["{",400],["[]",400],['{"budget":-1}',400],["x".repeat(65537),413]]) {
     const response = await fetch(base+"/api/eval/token",{method:"POST",body:payload});

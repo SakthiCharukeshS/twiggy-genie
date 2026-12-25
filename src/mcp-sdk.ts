@@ -4,6 +4,45 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { z } from "zod";
 
 const id = z.string().min(1);
+const eta = z.object({minutes:z.number().int().positive(),basis:z.enum(["city_center","delivery_address"])});
+const dish = z.object({
+  id, restaurant_id:id, name:id, veg_type:z.enum(["veg","egg","nonveg"]),
+  jain_friendly:z.boolean(), spice_level:z.number(), allergens:z.array(z.string()),
+  price:z.number().nonnegative(), prep_minutes:z.number().nonnegative(), rating:z.number(),
+  eta:eta.optional()
+});
+const restaurant = z.object({
+  id,name:id,city:id,cuisine:id,rating:z.number(),price_band:z.number()
+});
+const cartLine = z.object({
+  dishId:id,quantity:z.number().int().positive(),
+  maxTotal:z.number().nonnegative().optional(),allergens:z.array(z.string()).optional()
+});
+const delivery = z.object({city:id,addressLabel:z.string().optional()});
+const status = z.enum(["PLACED","ACCEPTED","PREPARING","OUT_FOR_DELIVERY","DELIVERED","CANCELLED"]);
+const order = {
+  order_id:id,userId:id,status,eta:eta.optional(),delivery:delivery.optional(),
+  items:z.array(cartLine),createdAt:z.string(),
+  events:z.array(z.object({status,at:z.string()}))
+};
+const outputs: Record<string,z.ZodRawShape> = {
+  search_restaurants:{restaurants:z.array(restaurant.extend({dishes:z.array(dish)}))},
+  get_menu:{restaurant:restaurant.extend({
+    lat:z.number(),lng:z.number(),open_hours:z.string(),is_open:z.boolean()
+  }),dishes:z.array(dish)},
+  add_to_cart:{items:z.array(cartLine)},
+  view_cart:{items:z.array(cartLine)},
+  preview_order:{
+    items:z.array(cartLine.extend({dish,eta:eta.optional()})),total:z.number().nonnegative(),
+    max_total:z.number().nonnegative().optional(),eta:eta.optional(),delivery,
+    confirmation_id:id,requires_budget_approval:z.boolean(),
+    requires_high_value_approval:z.boolean(),expires_in_seconds:z.number().int().positive()
+  },
+  place_order:order,track_order:order,cancel_order:order
+};
+const arrayOutput: Record<string,string> = {
+  search_restaurants:"restaurants",add_to_cart:"items",view_cart:"items"
+};
 const schemas: Record<string, z.ZodRawShape> = {
   search_restaurants: { city: id.optional(), keywords: z.array(id).optional(), max_price: z.number().nonnegative().optional(),
     min_rating: z.number().min(0).max(5).optional(), allergens: z.array(id).optional(),
@@ -26,9 +65,17 @@ export async function handleMcp(req: IncomingMessage, res: ServerResponse, body:
   execute: (name: string, args: Record<string, unknown>) => Promise<unknown>) {
   const server = new McpServer({ name: "twiggy-genie", version: "0.2.0" });
   for (const [name, inputSchema] of Object.entries(schemas)) {
-    server.registerTool(name, { inputSchema }, async args => {
+    const outputSchema = outputs[name];
+    server.registerTool(name, { inputSchema, outputSchema }, async args => {
       const value = await execute(name, args);
-      return { content: [{ type: "text", text: JSON.stringify(value) }] };
+      const text = JSON.stringify(value);
+      const content = [{type:"text" as const,text}];
+      if (!outputSchema) return {content};
+      // MCP structured results use objects. Preserve the existing text payload
+      // so Genie and clients that consume legacy arrays keep working.
+      const body = JSON.parse(text);
+      const key = arrayOutput[name];
+      return {content,structuredContent:key ? {[key]:body} : body};
     });
   }
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
