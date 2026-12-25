@@ -70,7 +70,7 @@ const server = http.createServer(async (req,res) => {
     res.setHeader("X-Content-Type-Options","nosniff");
     if (req.method === "GET" && req.url === "/healthz") return json(res,200,{status:"ready"});
     if (req.method === "POST" && req.headers.origin) {
-      const expected = process.env.PUBLIC_ORIGIN ?? ("http://" + req.headers.host);
+      const expected = process.env.PUBLIC_ORIGIN ?? process.env.RENDER_EXTERNAL_URL ?? ("http://" + req.headers.host);
       if (req.headers.origin !== expected) return json(res,403,{error:"Origin denied"});
     }
     if (req.method === "GET" && ["/","/app","/client.js"].includes(req.url ?? "")) {
