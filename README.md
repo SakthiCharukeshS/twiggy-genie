@@ -4,6 +4,13 @@ AI-native food ordering over MCP for India AI Open Round 2.
 
 ## Local development
 
+For hosting, use Node 22.12 or newer, run `npm ci && npm run build`, and
+start the compiled server with `npm start` from the repository root. Set
+`PUBLIC_ORIGIN` to the exact public HTTPS origin and mount a private
+persistent volume for `STATE_FILE`. Use one replica with this file-backed
+store. The host can probe `GET /healthz` after startup. Run `npm run smoke`
+with `BASE_URL` pointing to the public URL to verify external MCP discovery.
+
 ```bash
 npm install
 npm run dev

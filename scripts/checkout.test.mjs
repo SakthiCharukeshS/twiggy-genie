@@ -23,6 +23,13 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
   }
   t.after(stop);
   await boot();
+  assert.equal((await fetch(base+"/healthz")).status,200);
+  for (const [payload,status] of [["{",400],["[]",400],['{"budget":-1}',400],["x".repeat(65537),413]]) {
+    const response = await fetch(base+"/api/eval/token",{method:"POST",body:payload});
+    assert.equal(response.status,status);
+  }
+  const crossOrigin = await fetch(base+"/api/eval/token",{method:"POST",headers:{origin:"https://example.invalid"},body:"{}"});
+  assert.equal(crossOrigin.status,403);
   async function issue() {
     const response = await fetch(base+"/api/eval/token",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({city:"Bengaluru",diet:"veg",allergens:["peanut"],budget:1})});
     assert.equal(response.status,201); return (await response.json()).token;

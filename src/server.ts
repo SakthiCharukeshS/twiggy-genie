@@ -2,6 +2,7 @@ import { handleMcp } from "./mcp-sdk.js";
 import { readFile } from "node:fs/promises";
 import http from "node:http";
 import crypto from "node:crypto";
+import { z } from "zod";
 import { loadCatalog, allowedDish, type Profile, type User } from "./domain.js";
 import { loadState, saveState, type PersistedState } from "./store.js";
 
@@ -35,19 +36,52 @@ function invalidatePreviews(userId: string) {
 const lifecycle = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
 setInterval(() => { let changed=false; for (const order of orders.values()) { const age=Date.now()-Date.parse(order.createdAt); const next=Math.min(Math.floor(age/15000), lifecycle.length-1); const status=lifecycle[next]; if(order.status!==status && order.status!=="CANCELLED") { order.status=status; order.events.push({status,at:new Date().toISOString()}); changed=true; } } if(changed) void persist(); }, 5000).unref();
 const json = (res:http.ServerResponse, status:number, body:unknown) => { res.writeHead(status,{"content-type":"application/json"}); res.end(JSON.stringify(body)); };
-const body = async (req:http.IncomingMessage) => { let s=""; for await (const c of req) s+=c; return s ? JSON.parse(s) : {}; };
-const auth = (req:http.IncomingMessage) => users.get((req.headers.authorization ?? "").replace(/^Bearer\s+/i,""));
+class InputError extends Error {
+  constructor(readonly status: number, message: string) { super(message); }
+}
+async function body(req: http.IncomingMessage) {
+  const chunks: Buffer[] = [];
+  let bytes = 0;
+  for await (const chunk of req.iterator({destroyOnReturn:false})) {
+    bytes += chunk.length;
+    if (bytes > 65536) throw new InputError(413,"Request exceeds 64 KiB");
+    chunks.push(chunk);
+  }
+  try {
+    const parsed = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw Error();
+    return parsed;
+  } catch { throw new InputError(400,"Expected a JSON object"); }
+}
+const profileSchema = z.object({
+  diet:z.enum(["veg","nonveg","jain","eggetarian"]).default("veg"),
+  allergens:z.array(z.string().trim().min(1).max(64)).max(64).default([]),
+  city:z.string().trim().min(1).max(100).default("Bengaluru"),
+  budget:z.number().finite().nonnegative().default(500)
+});
+function auth(req: http.IncomingMessage) {
+  const match = /^Bearer ([a-f0-9]{48})$/i.exec(req.headers.authorization ?? "");
+  return match ? users.get(match[1]) : undefined;
+}
 
 const server = http.createServer(async (req,res) => {
   try {
+    res.setHeader("Cache-Control","no-store");
+    res.setHeader("X-Content-Type-Options","nosniff");
+    if (req.method === "GET" && req.url === "/healthz") return json(res,200,{status:"ready"});
+    if (req.method === "POST" && req.headers.origin) {
+      const expected = process.env.PUBLIC_ORIGIN ?? ("http://" + req.headers.host);
+      if (req.headers.origin !== expected) return json(res,403,{error:"Origin denied"});
+    }
     if (req.method === "GET" && ["/","/app","/client.js"].includes(req.url ?? "")) {
       const script = req.url === "/client.js";
       res.setHeader("content-type", script ? "text/javascript" : "text/html; charset=utf-8");
       return res.end(await readFile(script ? "web/client.js" : "web/index.html"));
     }
     if (req.method === "POST" && req.url === "/api/eval/token") {
-      const p = await body(req) as Partial<Profile>; const profile:Profile = { diet:(p.diet ?? "veg") as Profile["diet"], allergens:p.allergens ?? [], city:p.city ?? "Bengaluru", budget:p.budget ?? 500 };
-      if (!["veg","jain","eggetarian","nonveg"].includes(profile.diet)) return json(res,400,{error:"invalid diet"});
+      const parsed = profileSchema.safeParse(await body(req));
+      if (!parsed.success) return json(res,400,{error:"Invalid evaluator profile"});
+      const profile = parsed.data;
       const token=crypto.randomBytes(24).toString("hex"), user={id:crypto.randomUUID(),token,profile}; users.set(token,user); carts.set(user.id,[]); await persist(); return json(res,201,{token});
     }
     const user=auth(req); if (!user) return json(res,401,{error:"Bearer token required"});
@@ -66,7 +100,10 @@ const server = http.createServer(async (req,res) => {
       return await handleMcp(req,res,await body(req),(name,args)=>callTool(name,args,user));
     }
     json(res,404,{error:"not found"});
-  } catch (e) { json(res,500,{error:e instanceof Error ? e.message : "internal error"}); }
+  } catch (e) {
+    if (!res.headersSent) json(res,e instanceof InputError ? e.status : 500,
+      {error:e instanceof InputError ? e.message : "Internal server error"});
+  }
 });
 
 async function callTool(name:string,a:any,user:User):Promise<unknown> {
