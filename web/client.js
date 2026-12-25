@@ -2,6 +2,8 @@ const byId = id => document.getElementById(id);
 let token, version, quote, choices = [], orderId = sessionStorage.getItem("twiggy.order");
 const labels = new Map();
 let cart = [], lastSearch = "", replacementId, selectedId;
+let group;
+let speakReplies = false;
 function estimateText(eta) {
   if (!eta) return "";
   return " · est. " + eta.minutes + " min" + (eta.basis === "city_center" ? " to city centre" : "");
@@ -13,6 +15,12 @@ function say(text, who = "bot") {
   line.className = "msg " + who;
   line.textContent = text;
   byId("messages").append(line);
+  if (who === "bot" && speakReplies && window.speechSynthesis) {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = byId("voice-language").value;
+    window.speechSynthesis.speak(utterance);
+  }
 }
 function activity(name,state) {
   const line = document.createElement("div");
@@ -53,7 +61,16 @@ async function tool(name, args = {}) {
   }
 }
 async function refreshCart() {
-  cart = await tool("view_cart");
+  if (group) {
+    try {
+      group = await tool("view_group_cart",{group_id:group.group_id});
+      cart = group.items;
+    } catch {
+      group = undefined;
+      byId("group-status").textContent = "This shared cart has closed. Your personal cart is shown.";
+      cart = await tool("view_cart");
+    }
+  } else cart = await tool("view_cart");
   const panel = byId("cart");
   panel.textContent = cart.length ? "" : "Your cart is empty.";
   for (const item of cart) {
@@ -62,7 +79,8 @@ async function refreshCart() {
     const name = item.name ?? labels.get(item.dishId) ?? item.dishId;
     const label = document.createElement("span");
     label.textContent = name + " × " + item.quantity + (item.price == null ? "" : " · ₹" + (item.price * item.quantity));
-    line.append?.(label,
+    if (group && !group.host) line.append?.(label);
+    else line.append?.(label,
       button("−",()=>editQuantity(item.dishId,item.quantity-1)),
       button("+",()=>editQuantity(item.dishId,item.quantity+1)),
       button("Replace",()=>{
@@ -108,6 +126,7 @@ async function start() {
   window.dispatchEvent?.(new Event("twiggy-ready"));
 }
 async function preview() {
+  if (group && !group.host) return say("Only the group host can check out.");
   quote = await tool("preview_order");
   const limits = quote.max_total == null ? "" : " Your spending limit is ₹" + quote.max_total + ".";
   const extra = quote.requires_high_value_approval ? " This order requires a second approval." : "";
@@ -125,6 +144,10 @@ async function confirmOrder() {
   const result = await tool("place_order",{confirmation_id:quote.confirmation_id,approved:true,
     budget_approved:quote.requires_budget_approval,high_value_approved:quote.requires_high_value_approval});
   orderId = result.order_id;
+  if (group) {
+    group = undefined;
+    byId("group-status").textContent = "Group order placed. This invite is closed.";
+  }
   sessionStorage.setItem("twiggy.order",orderId);
   replacementId = selectedId = undefined;
   clearQuote();
@@ -153,18 +176,21 @@ async function ask() {
   if (/^confirm$/i.test(text)) return confirmOrder();
   if (/^track$/i.test(text)) return track();
   if (/^(cancel|no|no thanks)$/i.test(text) && quote) return cancelPreview();
-  if (/^(review|checkout)$/i.test(text)) return preview();
-  const quantity = text.match(/^(?:make it|quantity|set quantity to)\s+(\d+|two|three|one)$/i);
+  if (/^(review|checkout|cart dikhao)$/i.test(text)) return preview();
+  const quantity = text.match(/^(?:make it|quantity|set quantity to)\s+(\d+|two|three|one)$/i) ??
+    text.match(/^(ek|do|teen|chaar|\d+)\s+kar do$/i);
   if (quantity) {
+    if (group && !group.host) return say("Ask the host to edit quantities in the shared cart.");
     const items = await tool("view_cart");
     const item = items.find(i=>i.dishId===selectedId) ?? (items.length === 1 ? items[0] : undefined);
     if (!item) return say("Which cart item should I change? Use its quantity buttons.");
-    const words = {one:1,two:2,three:3};
+    const words = {one:1,two:2,three:3,ek:1,do:2,teen:3,chaar:4};
     const count = words[quantity[1].toLowerCase()] ?? Number(quantity[1]);
     return editQuantity(item.dishId,count);
   }
   const edit = text.match(/^set\s+(D\d+)\s+(\d+)$/i);
   if (edit) {
+    if (group && !group.host) return say("Ask the host to edit quantities in the shared cart.");
     return editQuantity(edit[1].toUpperCase(),Number(edit[2]));
   }
   const pick = text.match(/^(add|replace)\s+([1-6])$/i);
@@ -174,6 +200,7 @@ async function ask() {
   }
   const substitute = text.match(/^(?:replace it|swap it|substitute)\s+(?:with|for)\s+(.+)$/i);
   if (substitute) {
+    if (group && !group.host) return say("Ask the host to replace a shared cart item.");
     const target = cart.find(item => item.dishId === selectedId) ?? (cart.length === 1 ? cart[0] : undefined);
     if (!target) return say("Which cart item should I replace? Use Replace beside that item.");
     replacementId = target.dishId;
@@ -199,7 +226,8 @@ async function choose(index) {
     byId("results").textContent = "";
     say("Replaced with " + dish.name + ".");
   } else {
-    await tool("add_to_cart",{dish_id:dish.id,quantity:searchQuantity,...searchConstraints});
+    await tool(group ? "add_group_item" : "add_to_cart",{dish_id:dish.id,quantity:searchQuantity,
+      ...searchConstraints,...(group ? {group_id:group.group_id} : {})});
     say("Added " + (searchQuantity > 1 ? searchQuantity + " × " : "") + dish.name + ".");
   }
   selectedId = dish.id;
@@ -212,7 +240,7 @@ async function search(text) {
   byId("results").textContent = "";
   const response = await fetch("/api/genie/search", {
     method:"POST", headers:{"Content-Type":"application/json",Accept:"application/x-ndjson",Authorization:"Bearer " + token},
-    body:JSON.stringify({text})
+    body:JSON.stringify({text,group_id:group?.group_id})
   });
   if (!response.ok || !response.body) throw Error("Search failed.");
   const reader = response.body.getReader();
@@ -237,19 +265,92 @@ async function search(text) {
   lastSearch = text;
   choices = plan.rows.flatMap(row => row.dishes.map(dish => ({...dish,restaurant:row.name})))
     .filter(dish => dish.id !== replacementId).slice(0,6);
+  renderChoices();
+  say(choices.length ? "Choose a dish below or type " + (replacementId ? "replace 1." : "add 1.") :
+    plan.emptyMessage ?? "No matching dishes.");
+}
+function renderChoices() {
   const panel = byId("results");
+  panel.textContent = "";
   choices.forEach((dish,index) => {
     labels.set(dish.id,dish.name);
     const card = document.createElement("article");
     const label = document.createElement("p");
-    label.textContent = dish.name + " · " + dish.restaurant + " · ₹" + dish.price + estimateText(dish.eta);
+    label.textContent = [dish.name,dish.restaurant,"₹" + dish.price].filter(Boolean).join(" · ") + estimateText(dish.eta);
     const action = replacementId ? "Replace with " : searchQuantity > 1 ? "Add " + searchQuantity + " × " : "Add ";
     card.append(label,button(action + dish.name,()=>choose(index)));
     panel.append(card);
   });
-  say(choices.length ? "Choose a dish below or type " + (replacementId ? "replace 1." : "add 1.") :
-    plan.emptyMessage ?? "No matching dishes.");
 }
+
+async function enterGroup(id) {
+  group = await tool("join_group_order",{group_id:id});
+  clearQuote();
+  choices = [];
+  replacementId = selectedId = undefined;
+  renderChoices();
+  byId("group-status").textContent = group.host
+    ? "You host this shared cart. Only you can check out."
+    : "Joined shared cart in " + group.city + ". Add dishes or refresh to see updates.";
+  await refreshCart();
+}
+window.createGroup = () => run(async () => {
+  const invite = await tool("create_group_order");
+  await enterGroup(invite.group_id);
+  byId("share-link").value = new URL(invite.invite_link,location.origin).href;
+  byId("share-link").hidden = false;
+  byId("share-link").select();
+});
+window.joinGroup = () => run(async () => {
+  const id = new URLSearchParams(location.hash.slice(1)).get("group");
+  if (!id) return say("Open a group invite link first.");
+  await enterGroup(id);
+});
+window.refreshGroup = () => run(refreshCart);
+window.suggestMeal = () => run(async () => {
+  const useWeather = byId("use-weather").checked;
+  const suggestion = await tool("suggest_dishes",{use_weather:useWeather,...(group ? {city:group.city} : {})});
+  choices = suggestion.dishes.filter(d=>d.id!==replacementId);
+  searchConstraints = {};
+  searchQuantity = 1;
+  renderChoices();
+  say(suggestion.reason + (suggestion.weatherAvailable ? " · Weather: " + suggestion.weather :
+    useWeather ? " · Weather unavailable. Showing time-based suggestions." : "") + ".");
+});
+
+window.listenForOrder = () => {
+  const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
+  const status = byId("voice-status");
+  if (!Recognition) {
+    status.textContent = "Speech recognition is unavailable here. You can type your order.";
+    return;
+  }
+  const recognition = new Recognition();
+  recognition.lang = byId("voice-language").value;
+  recognition.onresult = event => {
+    byId("q").value = event.results[0][0].transcript;
+    status.textContent = "Check the transcript, then press Send.";
+  };
+  recognition.onerror = () => { status.textContent = "Could not recognize speech. Check microphone access or type instead."; };
+  recognition.onend = () => {
+    if (status.textContent === "Listening…") status.textContent = "Listening ended. Try again or type.";
+  };
+  try {
+    status.textContent = "Listening…";
+    recognition.start();
+  } catch { status.textContent = "Microphone could not start. Type instead."; }
+};
+window.toggleReplies = () => {
+  const control = byId("spoken-replies");
+  if (!window.speechSynthesis) {
+    control.checked = false;
+    byId("voice-status").textContent = "Speech playback is unavailable here.";
+    return;
+  }
+  speakReplies = control.checked;
+  if (speakReplies) say("Spoken replies are on.");
+  else window.speechSynthesis.cancel();
+};
 // Wait for negotiation before sending commerce requests. Both buttons read
 // server state again after mutation so an external client can share the cart.
 const ready = start();

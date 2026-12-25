@@ -60,8 +60,11 @@ const schemas: Record<string, z.ZodRawShape> = {
   place_order: { confirmation_id: id, approved: z.boolean(), budget_approved: z.boolean().optional(),
     high_value_approved: z.boolean().optional() },
   track_order: { order_id: id }, cancel_order: { order_id: id },
-  suggest_dishes: { city: id.optional(), weather: id.optional() },
-  create_group_order: {}, join_group_order: { group_id: id }
+  suggest_dishes: { city: id.optional(), weather: id.optional(), use_weather:z.boolean().optional() },
+  create_group_order: {}, join_group_order: { group_id: id },
+  view_group_cart:{group_id:id},
+  add_group_item:{group_id:id,dish_id:id,quantity:z.number().int().min(1).max(100).default(1),
+    max_total:z.number().nonnegative().optional(),allergens:z.array(id.max(64)).max(64).optional()}
 };
 
 // Each HTTP request gets its own transport. The caller binds execute to the

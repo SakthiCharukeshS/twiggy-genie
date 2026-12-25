@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 import { z } from "zod";
 import { loadCatalog, allowedDish, deliveryEstimate, isDessert, type Profile, type User } from "./domain.js";
 import { loadState, saveState, type PersistedState } from "./store.js";
+import { cityWeather, mealContext } from "./suggestions.js";
 
 const catalog = await loadCatalog();
 const cityNames = [...new Set(catalog.restaurants.map(restaurant => restaurant.city))];
@@ -151,7 +152,10 @@ const server = http.createServer(async (req,res) => {
       if (!user.account) return json(res,403,{error:"Log in to save a delivery address"});
       const parsed = deliverySchema.safeParse(await body(req));
       if (!parsed.success) return json(res,400,{error:"Enter a supported city and a valid address"});
-      if (parsed.data.city !== user.profile.city) carts.set(user.id,[]);
+      if (parsed.data.city !== user.profile.city) {
+        carts.set(user.id,[]);
+        closeGroups(user.id);
+      }
       user.profile = {...user.profile,...parsed.data,address:parsed.data.address};
       invalidatePreviews(user.id);
       await persist();
@@ -160,7 +164,16 @@ const server = http.createServer(async (req,res) => {
     if (req.method === "POST" && req.url === "/api/genie/search") {
       const input = await body(req);
       if (typeof input.text !== "string" || input.text.length > 2000) return json(res,400,{error:"Invalid text"});
-      const plan = planSearch(input.text.trim(), user.profile);
+      let profile = user.profile;
+      if (input.group_id) {
+        const group = groups.get(input.group_id);
+        const host = group && [...users.values()].find(person=>person.id===group.hostId);
+        if (!host || !group?.members.includes(user.id) || group.expires <= Date.now()) {
+          return json(res,403,{error:"Shared cart is unavailable"});
+        }
+        profile = {...profile,city:host.profile.city,address:host.profile.address};
+      }
+      const plan = planSearch(input.text.trim(), profile);
       const stream = req.headers.accept === "application/x-ndjson";
       if (stream) res.writeHead(200,{"content-type":"application/x-ndjson; charset=utf-8","x-accel-buffering":"no"});
       const event = (data:unknown) => res.write(JSON.stringify(data) + "\n");
@@ -172,7 +185,7 @@ const server = http.createServer(async (req,res) => {
       if ("question" in plan) return finish(plan);
       if (stream) event({type:"tool",name:"search_restaurants",state:"running"});
       try {
-        const rows = await callTool("search_restaurants",{...plan.search,keywords:plan.keywords},user);
+        const rows = await callTool("search_restaurants",{...plan.search,keywords:plan.keywords},{...user,profile});
         if (stream) event({type:"tool",name:"search_restaurants",state:"done"});
         return finish({rows,tools:["search_restaurants"],emptyMessage:plan.search.restaurant_name
           ? "No matching dishes from that restaurant. Check its name or try another."
@@ -218,6 +231,10 @@ function quoteCart(lines: CartLine[], profile: Profile) {
   return {items,total,eta,max_total:Number.isFinite(cap) ? cap : undefined};
 }
 
+function closeGroups(hostId:string) {
+  for (const [id,group] of groups) if (group.hostId === hostId) groups.delete(id);
+}
+
 async function callTool(name:string,a:any,user:User):Promise<unknown> {
   const own=carts.get(user.id)!;
   if (name === "search_restaurants") {
@@ -238,7 +255,17 @@ async function callTool(name:string,a:any,user:User):Promise<unknown> {
         .filter(d => a.max_eta_minutes == null || (d.eta && d.eta.minutes <= a.max_eta_minutes)).slice(0,5)
     })).filter(r => r.dishes.length);
   }
-  if(name==="suggest_dishes") { const hour=new Date().getHours(); const mood=a.weather?.toLowerCase().includes("rain")?"comforting":hour<11?"breakfast":hour<17?"lunch":"dinner"; const city=a.city??user.profile.city; const dishes=catalog.dishes.filter(d=>allowedDish(d,user.profile)&&d.price<=user.profile.budget&&catalog.restaurants.some(r=>r.id===d.restaurant_id&&r.city===city&&r.is_open)).sort((x,y)=>y.rating-x.rating).slice(0,5); return {reason:`${mood} suggestions for ${city}`,dishes}; }
+  if (name === "suggest_dishes") {
+    const city = a.city ?? user.profile.city;
+    const weather = a.weather?.toLowerCase().includes("rain") ? {code:61,temperature:25} :
+      a.use_weather ? await cityWeather(city) : undefined;
+    const context = mealContext(new Date(),weather);
+    const open = new Set(catalog.restaurants.filter(r=>r.city===city && r.is_open).map(r=>r.id));
+    const dishes = catalog.dishes.filter(d=>open.has(d.restaurant_id) && allowedDish(d,user.profile) &&
+      d.price<=user.profile.budget).sort((l,r)=>context.priority(r)-context.priority(l) || r.rating-l.rating).slice(0,5);
+    return {reason:context.period + " suggestions for " + city,period:context.period,
+      weather:context.weather,weatherAvailable:Boolean(weather),dishes};
+  }
   if(name==="get_menu") { const r=catalog.restaurants.find(x=>x.id===a.restaurant_id); if(!r) throw Error("restaurant not found"); const {description: _untrusted, ...restaurant} = r; return {restaurant,dishes:catalog.dishes.filter(d=>d.restaurant_id===r.id && allowedDish(d,user.profile))}; }
   if (name === "add_to_cart") {
     const dish = catalog.dishes.find(d => d.id === a.dish_id);
@@ -296,8 +323,35 @@ async function callTool(name:string,a:any,user:User):Promise<unknown> {
     await persist();
     return updated;
   }
-  if(name==="create_group_order") { const id=crypto.randomUUID(); groups.set(id,{id,hostId:user.id,members:[user.id],expires:Date.now()+86400000}); await persist(); return {group_id:id,invite_link:`/group/${id}`,expires_in_hours:24}; }
-  if(name==="join_group_order") { const g=groups.get(a.group_id); if(!g||g.expires<Date.now()) throw Error("group invite expired"); if(!g.members.includes(user.id))g.members.push(user.id); await persist(); return {group_id:g.id,member_count:g.members.length}; }
+  if (name === "create_group_order") {
+    const id = crypto.randomUUID();
+    closeGroups(user.id);
+    groups.set(id,{id,hostId:user.id,members:[user.id],expires:Date.now()+86400000});
+    await persist();
+    return {group_id:id,invite_link:"/app#group="+id,expires_in_hours:24};
+  }
+  if (name === "join_group_order" || name === "view_group_cart" || name === "add_group_item") {
+    const group = groups.get(a.group_id);
+    if (!group || group.expires <= Date.now()) throw Error("Group invite expired or checkout completed");
+    const host = [...users.values()].find(person=>person.id===group.hostId);
+    if (!host) throw Error("Group host is unavailable");
+    if (name === "join_group_order" && !group.members.includes(user.id)) {
+      group.members.push(user.id);
+      await persist();
+    }
+    if (!group.members.includes(user.id)) throw Error("Join this group before opening its cart");
+    if (name === "add_group_item") {
+      const dish = catalog.dishes.find(item=>item.id===a.dish_id);
+      const restaurant = dish && catalog.restaurants.find(r=>r.id===dish.restaurant_id);
+      if (!dish || restaurant?.city !== host.profile.city || !allowedDish(dish,user.profile,a.allergens)) {
+        throw Error("Dish does not meet group location or member restrictions");
+      }
+      // Preserve member allergen exclusions even when the host places the order.
+      await callTool("add_to_cart",{...a,allergens:[...user.profile.allergens,...(a.allergens ?? [])]},host);
+    }
+    return {group_id:group.id,member_count:group.members.length,host:user.id===host.id,city:host.profile.city,
+      items:await callTool("view_cart",{},host)};
+  }
   if (name === "preview_order") {
     if (!own.length) throw Error("Cart is empty");
     const quote = quoteCart(own,user.profile);
@@ -326,6 +380,7 @@ async function callTool(name:string,a:any,user:User):Promise<unknown> {
       items:own.map(item=>({...item})),createdAt,events:[{status:"PLACED",at:createdAt}]};
     orders.set(order_id,order);
     carts.set(user.id,[]);
+    closeGroups(user.id);
     await persist();
     return order;
   }
