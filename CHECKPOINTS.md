@@ -31,3 +31,13 @@ read a menu, added a dish, verified the cart, and previewed ₹286. Placement
 without approval failed. Approved placement cleared the cart. Tracking showed
 the simulated order and its cancellation event after cleanup. The same smoke
 scenario runs under `npm test`.
+
+Checkpoint 4 was exercised in the live browser at commit `30561f5`.
+Genie retained the dosa search when given a follow-up budget. The server
+rejected a quantity increase above the cap. A cheaper choice could be
+increased to two, then substituted without losing quantity. The browser
+reviewed and approved the simulated ₹544 order, showed an empty cart, and
+tracked it as placed. The UI displayed streamed search events and status
+updates for cart and checkout tool calls. Chat uses deterministic follow-up
+rules for budget, exclusions, quantity and substitutions. Broader intent
+coverage and the official end-to-end evaluation remain checkpoint 5 work.
