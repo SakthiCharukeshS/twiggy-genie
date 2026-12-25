@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#8b431d">
+  <title>Sign in | Twiggy Genie</title>
+  <link rel="stylesheet" href="/cafe.css">
+</head>
+<body class="signin-page">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/"><span class="brand-icon" aria-hidden="true">✦</span> Twiggy <em>Genie</em></a>
+      <nav><a href="/app">Continue as guest</a></nav>
+    </div>
+  </header>
+  <main class="signin-layout">
+    <div class="signin-art" aria-hidden="true"></div>
+    <section class="signin-card" aria-labelledby="signin-title">
+      <span class="eyebrow">CAFÉ ACCOUNT</span>
+      <h1 id="signin-title">Welcome back.</h1>
+      <p id="signin-description">Sign in to save your delivery details and food preferences.</p>
+      <form id="signin-form">
+        <label>Email <input name="email" type="email" autocomplete="email" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" minlength="10" maxlength="128" required></label>
+        <button type="submit" id="signin-submit">Sign in</button>
+      </form>
+      <p id="signin-status" role="status" aria-live="polite"></p>
+      <button type="button" class="mode-switch" id="mode-switch">Create an account</button>
+      <a class="guest-link" href="/app">Browse as a guest →</a>
+    </section>
+  </main>
+  <script src="/signin.js" type="module"></script>
+</body>
+</html>

@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#133d32">
+  <meta name="theme-color" content="#a65a20">
   <title>Twiggy Genie | The Café Counter</title>
   <link rel="stylesheet" href="/cafe.css">
 </head>
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="/app" aria-label="Twiggy Genie café home">
+      <a class="brand" href="/" aria-label="Twiggy Genie café entrance">
         <span class="brand-icon" aria-hidden="true">✦</span>
         <span>Twiggy <em>Genie</em></span>
       </a>
@@ -24,12 +24,15 @@
   <div class="hero">
     <div class="hero-inner">
       <div class="hero-scene" aria-label="Interactive café scene">
-        <img src="/cafe-evening.webp" alt="" width="1536" height="1024" fetchpriority="high">
+        <img src="/cafe-hall.webp" alt="" width="1536" height="1024" fetchpriority="high">
         <span class="aroma" aria-hidden="true"></span>
         <button class="scene-pin lamp-pin" id="lamp-toggle" type="button" aria-pressed="true">☼ <span>Lights on</span></button>
-        <button class="scene-pin fan-pin" id="fan-toggle" type="button" aria-pressed="true"><span class="fan-symbol" aria-hidden="true">✣</span> <span class="fan-label">Fan on</span></button>
+        <button class="scene-pin fan-pin left-fan" data-fan type="button" aria-pressed="true"><span class="fan-symbol" aria-hidden="true">✣</span> <span class="fan-label">Left fan on</span></button>
+        <button class="scene-pin fan-pin right-fan" data-fan type="button" aria-pressed="true"><span class="fan-symbol" aria-hidden="true">✣</span> <span class="fan-label">Right fan on</span></button>
         <button class="scene-pin food-pin" type="button" data-story="banana">✦ <span>Banana leaf meal</span></button>
         <button class="scene-pin art-pin" type="button" data-story="dosa">✦ <span>Dosa painting</span></button>
+        <button class="scene-pin idli-pin" type="button" data-story="idli">✦ <span>Idli painting</span></button>
+        <button class="scene-pin biryani-pin" type="button" data-story="biryani">✦ <span>Biryani painting</span></button>
       </div>
       <div class="hero-copy">
         <span class="eyebrow">TWIGGY GENIE · SOUTH INDIAN CAFÉ</span>

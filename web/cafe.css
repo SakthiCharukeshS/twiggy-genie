@@ -1,14 +1,14 @@
 :root {
   color-scheme: light;
-  --forest: #133d32;
-  --forest-dark: #0e3027;
-  --ink: #21362d;
-  --muted: #556455;
-  --cream: #f6f0e3;
-  --paper: #fffdf7;
-  --line: #e4d8c3;
-  --spice: #a33e27;
-  --gold: #ebbb70;
+  --forest: #75401f;
+  --forest-dark: #542b17;
+  --ink: #422715;
+  --muted: #76563d;
+  --cream: #f8e8c8;
+  --paper: #fff5df;
+  --line: #dfbf89;
+  --spice: #a6461b;
+  --gold: #ffd080;
   font-family: "DM Sans", system-ui, sans-serif;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -178,4 +178,90 @@ footer { display: flex; justify-content: space-between; gap: 10px; padding: 12px
   .brand { gap: 6px; font-size: 1.15rem; }
   .brand-icon { width: 26px; height: 26px; }
   .counter { padding: 15px; }
+}
+
+/* Amber plaster, brass and timber carry the hall palette into the controls. */
+body { background: radial-gradient(ellipse at top, #ffe4a8, transparent 48%), var(--cream); }
+.site-header { background: #ffedc7; border-bottom-color: #a65b26; }
+.brand-icon, .counter-icon { color: #ffe1a1; }
+.cart-link { border-color: #ba8246; }
+.hero { background: #653415; border-bottom-color: #a45d26; }
+.hero-inner { min-height: 0; height: clamp(340px, 46vw, 560px); display: block; }
+.hero-scene { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+.hero-scene img { object-fit: fill; }
+.hero-scene::after { background: none; }
+.hero-scene.lights-off::after { background: #38200d24; }
+.hero-copy {
+  position: absolute; bottom: 3%; left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: 46%; padding: 14px 22px; text-align: center;
+  color: #fff3d7; background: #50280fe8; border: 1px solid #e4a954;
+  border-radius: 13px; box-shadow: 0 6px 20px #351b0d55; pointer-events: auto;
+}
+.hero-copy h1 { font-size: clamp(1.65rem, 3vw, 2.5rem); margin: 4px 0; }
+.hero-copy h1 em { color: #ffd089; }
+.hero-copy p { color: #ffebc7; font-size: .82rem; }
+.hero-copy .hero-action { margin-top: 8px; padding: 6px 12px; }
+.scene-pin { background: #633516ed; border-color: #ffd183; color: #fff1cc; }
+.scene-pin:hover { background: #89491d; }
+.left-fan { top: 7%; left: 15%; }
+.right-fan { top: 7%; left: auto; right: 15%; }
+.lamp-pin { top: 20%; left: 51%; right: auto; }
+.art-pin { top: 38%; left: 8%; right: auto; }
+.idli-pin { top: 55%; left: 8%; }
+.biryani-pin { top: 38%; right: 7%; }
+.food-pin { bottom: 7%; left: 5%; right: auto; }
+.aroma { left: 9%; right: auto; bottom: 17%; }
+.order-heading { color: #fff1d5; }
+.bot, .cafe-shortcuts button { background: #f5e1b7; color: var(--ink); }
+.cafe-shortcuts button { border-color: var(--line); }
+.cafe-shortcuts button:hover, .quick-picks button:hover { background: #f0d49e; }
+.dish-card, .quick-picks button { background: #fff0cf; }
+button:hover { background: #925128; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+  outline-color: #a6461b;
+}
+
+/* The entrance is optional for guests and never gates direct ordering links. */
+.entrance { position: relative; min-height: 100svh; display: grid; place-items: end center; overflow: hidden; background: #8a431a; }
+.entrance-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.door-hit { position: absolute; top: 0; bottom: 0; width: 15%; z-index: 1; }
+.left-door { left: 0; }
+.right-door { right: 0; }
+.door-hit:focus-visible { outline: 3px solid #ffe5a9; outline-offset: -5px; }
+.entrance-card {
+  position: relative; z-index: 2; width: min(90%, 480px); margin: 24px;
+  padding: 20px 24px; text-align: center; border: 1px solid #e5ad61; border-radius: 16px;
+  background: #4e270feF; color: #fff0cf; box-shadow: 0 8px 30px #32170466;
+}
+.entrance-card .eyebrow { color: var(--gold); }
+.entrance-card h1 { margin: 6px 0; }
+.entrance-card p { margin: 6px 0 12px; }
+.entrance-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 16px; }
+.entrance-actions .hero-action { margin: 0; }
+.guest-link { font-weight: 700; font-size: .9rem; }
+.signin-layout {
+  max-width: 1050px; margin: clamp(16px, 5vw, 65px) auto; padding: 0 16px;
+  display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; align-items: stretch;
+}
+.signin-art { min-height: 410px; border-radius: 16px; background: #a65a20 url("/cafe-door.webp") center / cover; }
+.signin-card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: clamp(20px, 4vw, 40px); }
+.signin-card h1 { font-size: clamp(2rem, 4vw, 3rem); }
+.signin-card form label { display: block; margin: 12px 0; font-weight: 650; }
+.signin-card form input { display: block; margin-top: 4px; }
+.signin-card form button { width: 100%; background: var(--spice); }
+.mode-switch { display: block; margin: 12px 0; color: var(--forest); background: transparent; border-color: var(--line); }
+.mode-switch:hover { color: var(--ink); background: #f2d7a5; }
+@media (max-width: 760px) {
+  .hero-inner { height: auto; }
+  .hero-scene { position: relative; height: auto; aspect-ratio: 1.5; }
+  .hero-scene img { object-fit: fill; }
+  .hero-copy { position: relative; bottom: auto; left: auto; transform: none; width: 100%; max-width: none; border: 0; border-radius: 0; }
+  .scene-pin { font-size: .58rem; padding: 3px 5px; }
+  .lamp-pin { top: 21%; }
+  .signin-layout { grid-template-columns: 1fr; gap: 12px; }
+  .signin-art { min-height: 150px; }
+  .entrance-card { margin: 12px; }
+  .entrance { display: flex; flex-direction: column; justify-content: center; background: linear-gradient(#b96621, #542b17); }
+  .entrance-art { position: relative; width: 100%; height: auto; object-fit: contain; }
+  .door-hit { bottom: auto; height: 66.6667vw; }
 }

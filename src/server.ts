@@ -99,10 +99,10 @@ const server = http.createServer(async (req,res) => {
       res.setHeader("content-type","text/css; charset=utf-8");
       return res.end(await readFile("web/cafe.css"));
     }
-    if (req.method === "GET" && req.url === "/cafe-evening.webp") {
+    if (req.method === "GET" && ["/cafe-evening.webp","/cafe-hall.webp","/cafe-door.webp"].includes(req.url ?? "")) {
       res.setHeader("content-type","image/webp");
       res.setHeader("Cache-Control","public, max-age=86400");
-      return res.end(await readFile("web/cafe-evening.webp"));
+      return res.end(await readFile("web" + req.url));
     }
     if (req.method === "GET" && req.url === "/healthz") {
       return json(res,200,{status:"ready",revision:process.env.RENDER_GIT_COMMIT});
@@ -111,7 +111,15 @@ const server = http.createServer(async (req,res) => {
       const expected = process.env.PUBLIC_ORIGIN ?? process.env.RENDER_EXTERNAL_URL ?? ("http://" + req.headers.host);
       if (req.headers.origin !== expected) return json(res,403,{error:"Origin denied"});
     }
-    if (req.method === "GET" && ["/","/app","/client.js","/account.js","/cafe.js"].includes(req.url ?? "")) {
+    if (req.method === "GET" && req.url === "/") {
+      res.setHeader("content-type","text/html; charset=utf-8");
+      return res.end(await readFile("web/welcome.html"));
+    }
+    if (req.method === "GET" && req.url === "/signin") {
+      res.setHeader("content-type","text/html; charset=utf-8");
+      return res.end(await readFile("web/signin.html"));
+    }
+    if (req.method === "GET" && ["/app","/client.js","/account.js","/cafe.js","/signin.js"].includes(req.url ?? "")) {
       const script = req.url?.endsWith(".js");
       res.setHeader("content-type", script ? "text/javascript" : "text/html; charset=utf-8");
       return res.end(await readFile(script ? "web" + req.url : "web/index.html"));

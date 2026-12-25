@@ -95,3 +95,11 @@ Codex assisted with implementation, code review, documentation and
 verification. Luna, Sol and Astra were used during development, including
 early specialist analyses of the rubric, architecture and UX. The deployed
 Genie uses deterministic rules and makes no model API calls.
+# Café entry
+
+The site root opens the illustrated café doors. Choose **Enter & sign in**
+to open the account page, or **Continue as guest** to browse immediately.
+The direct ordering route remains `/app` for shared carts and demonstrations.
+The hall includes independent fan indicators, a lighting toggle and food
+stories. The illustrated fans remain static while their indicators animate.
+
