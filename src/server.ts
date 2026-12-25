@@ -99,7 +99,7 @@ const server = http.createServer(async (req,res) => {
       res.setHeader("content-type","text/css; charset=utf-8");
       return res.end(await readFile("web/cafe.css"));
     }
-    if (req.method === "GET" && ["/cafe-evening.webp","/cafe-hall.webp","/cafe-door.webp"].includes(req.url ?? "")) {
+    if (req.method === "GET" && ["/photo-hall.webp","/photo-dosa.webp","/photo-idli.webp","/photo-biryani.webp","/photo-dhokla.webp"].includes(req.url ?? "")) {
       res.setHeader("content-type","image/webp");
       res.setHeader("Cache-Control","public, max-age=86400");
       return res.end(await readFile("web" + req.url));
@@ -118,6 +118,10 @@ const server = http.createServer(async (req,res) => {
     if (req.method === "GET" && req.url === "/signin") {
       res.setHeader("content-type","text/html; charset=utf-8");
       return res.end(await readFile("web/signin.html"));
+    }
+    if (req.method === "GET" && req.url === "/credits") {
+      res.setHeader("content-type","text/html; charset=utf-8");
+      return res.end(await readFile("web/credits.html"));
     }
     if (req.method === "GET" && ["/app","/client.js","/account.js","/cafe.js","/signin.js"].includes(req.url ?? "")) {
       const script = req.url?.endsWith(".js");

@@ -23,23 +23,18 @@
 
   <div class="hero">
     <div class="hero-inner">
-      <div class="hero-scene" aria-label="Interactive café scene">
-        <img src="/cafe-hall.webp" alt="" width="1536" height="1024" fetchpriority="high">
-        <span class="aroma" aria-hidden="true"></span>
-        <button class="scene-pin lamp-pin" id="lamp-toggle" type="button" aria-pressed="true">☼ <span>Lights on</span></button>
-        <button class="scene-pin fan-pin left-fan" data-fan type="button" aria-pressed="true"><span class="fan-symbol" aria-hidden="true">✣</span> <span class="fan-label">Left fan on</span></button>
-        <button class="scene-pin fan-pin right-fan" data-fan type="button" aria-pressed="true"><span class="fan-symbol" aria-hidden="true">✣</span> <span class="fan-label">Right fan on</span></button>
-        <button class="scene-pin food-pin" type="button" data-story="banana">✦ <span>Banana leaf meal</span></button>
-        <button class="scene-pin art-pin" type="button" data-story="dosa">✦ <span>Dosa painting</span></button>
-        <button class="scene-pin idli-pin" type="button" data-story="idli">✦ <span>Idli painting</span></button>
-        <button class="scene-pin biryani-pin" type="button" data-story="biryani">✦ <span>Biryani painting</span></button>
-      </div>
       <div class="hero-copy">
-        <span class="eyebrow">TWIGGY GENIE · SOUTH INDIAN CAFÉ</span>
-        <h1>Vanakkam.<br><em>Pull up a chair.</em></h1>
-        <p>Explore comforting favourites, order with Genie, and let us bring the café to you.</p>
+        <span class="eyebrow">TWIGGY GENIE · INDIAN CAFÉ</span>
+        <h1>Namaste.</h1>
+        <p>Discover regional favourites and order with Genie.</p>
         <a class="hero-action" href="#q" onclick="document.getElementById('q').focus()">Explore the menu <span aria-hidden="true">↗</span></a>
       </div>
+      <section class="photo-gallery" aria-label="Explore Indian food stories">
+        <button class="photo-frame" type="button" data-story="dosa" aria-describedby="note-dosa"><img src="/photo-dosa.webp" alt="Dosa with sambar and chutney"><span class="photo-note" id="note-dosa" role="tooltip"></span></button>
+        <button class="photo-frame" type="button" data-story="idli" aria-describedby="note-idli"><img src="/photo-idli.webp" alt="Idli with sambar"><span class="photo-note" id="note-idli" role="tooltip"></span></button>
+        <button class="photo-frame" type="button" data-story="biryani" aria-describedby="note-biryani"><img src="/photo-biryani.webp" alt="Biryani in Hyderabad"><span class="photo-note" id="note-biryani" role="tooltip"></span></button>
+        <button class="photo-frame" type="button" data-story="dhokla" aria-describedby="note-dhokla"><img src="/photo-dhokla.webp" alt="Gujarati khaman dhokla"><span class="photo-note" id="note-dhokla" role="tooltip"></span></button>
+      </section>
     </div>
   </div>
   <dialog id="food-story" aria-labelledby="story-title">
@@ -48,6 +43,8 @@
       <h2 id="story-title"></h2>
       <p id="story-region"></p>
       <p id="story-text"></p>
+      <p><a id="story-source" target="_blank" rel="noopener noreferrer">Read the regional source ↗</a></p>
+      <p><a id="story-credit" href="/credits">Photo credits</a></p>
       <form method="dialog"><button>Back to the café</button></form>
     </div>
   </dialog>
@@ -150,7 +147,7 @@
       </div>
     </aside>
   </main>
-  <footer>TWIGGY GENIE <span>Simulated orders · No payment required</span></footer>
+  <footer>TWIGGY GENIE <span><a href="/credits">Photo credits</a> · Simulated orders · No payment required</span></footer>
   <script src="/client.js" type="module"></script>
   <script src="/account.js" type="module"></script>
   <script src="/cafe.js" type="module"></script>

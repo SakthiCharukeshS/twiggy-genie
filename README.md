@@ -97,9 +97,13 @@ early specialist analyses of the rubric, architecture and UX. The deployed
 Genie uses deterministic rules and makes no model API calls.
 # Café entry
 
-The site root opens the illustrated café doors. Choose **Enter & sign in**
-to open the account page, or **Continue as guest** to browse immediately.
-The direct ordering route remains `/app` for shared carts and demonstrations.
-The hall includes independent fan indicators, a lighting toggle and food
-stories. The illustrated fans remain static while their indicators animate.
+The site root opens a photographic café welcome screen. Sign in or continue
+as a guest. The direct ordering route remains `/app` for shared carts and
+demonstrations. Food photographs reveal regional notes on hover or keyboard
+focus, and open a sourced story on tap or click.
+
+The full-page background is a photograph of the Usha Kiran Palace restaurant
+in Gwalior. Photo authors, licenses and changes are listed at `/credits` and in
+`web/photo-credits.json`. The source script requires Python, requests and
+Pillow. Food notes link to the Ministry of Tourism's Incredible India guides.
 

@@ -1,0 +1,42 @@
+{
+  "hall": {
+    "title": "File:Restaurant interior at Usha Kiran Palace hotel, Gwalior.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Restaurant_interior_at_Usha_Kiran_Palace_hotel,_Gwalior.jpg",
+    "author": "Deepak-nsk",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "changes": "Resized and converted to WebP"
+  },
+  "dosa": {
+    "title": "File:Dosa Sambar Chutney.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Dosa_Sambar_Chutney.jpg",
+    "author": "Vedicankesh",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized and converted to WebP"
+  },
+  "idli": {
+    "title": "File:Idli with sambar.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Idli_with_sambar.jpg",
+    "author": "Priyaradhakrishnan",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized and converted to WebP"
+  },
+  "biryani": {
+    "title": "File:Biryani in Hyderabad.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Biryani_in_Hyderabad.jpg",
+    "author": "Medhi jyoti",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "changes": "Resized and converted to WebP"
+  },
+  "dhokla": {
+    "title": "File:Gujarati Dhokla (Khaman Dhokla).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Gujarati_Dhokla_(Khaman_Dhokla).jpg",
+    "author": "Bhavana Homecook",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "changes": "Resized and converted to WebP"
+  }
+}
