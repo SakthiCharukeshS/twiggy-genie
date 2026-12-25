@@ -1,5 +1,17 @@
 import type { Profile } from "./domain.js";
 
+export function requestedDishList(text:string) {
+  if (!/\band\b|,/.test(text)) return [];
+  const phrase = /\b(?:(one|two|three|[0-9]{1,3})\s+(?:normal\s+)?)?(masala dosa|plain (?:roast|dosa)|paneer butter masala|chicken biryani|paneer biryani|egg fried rice|prawn curry|idli)\b/gi;
+  const words:Record<string,number> = {one:1,two:2,three:3};
+  const matches = [...text.matchAll(phrase)].map(([,count,name])=>({
+    name:name.toLowerCase(),
+    keyword:name.toLowerCase(),
+    quantity:count ? words[count.toLowerCase()] ?? Number(count) : 1
+  }));
+  return matches.length > 1 ? matches : [];
+}
+
 // Interpret user text conservatively. Profile restrictions remain authoritative
 // and checkout requires a separate explicit action through MCP.
 export function planSearch(text: string, profile: Profile) {

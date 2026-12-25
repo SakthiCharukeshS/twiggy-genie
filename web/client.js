@@ -260,9 +260,10 @@ async function choose(index) {
     byId("results").textContent = "";
     say("Replaced with " + dish.name + ".");
   } else {
-    await tool(group ? "add_group_item" : "add_to_cart",{dish_id:dish.id,quantity:searchQuantity,
+    const quantity = dish.quantity ?? searchQuantity;
+    await tool(group ? "add_group_item" : "add_to_cart",{dish_id:dish.id,quantity,
       ...searchConstraints,...(group ? {group_id:group.group_id} : {})});
-    say("Added " + (searchQuantity > 1 ? searchQuantity + " × " : "") + dish.name + ".");
+    say("Added " + (quantity > 1 ? quantity + " × " : "") + dish.name + ".");
   }
   selectedId = dish.id;
   clearQuote();
@@ -288,7 +289,7 @@ async function search(text) {
     buffer = lines.pop();
     for (const line of lines) {
       const event = JSON.parse(line);
-      if (event.type === "tool") activity(event.name,event.state);
+      if (event.type === "tool") activity(event.name,event.detail ? event.state + " · " + event.detail : event.state);
       if (event.type === "result") plan = event.data;
     }
   }
@@ -297,6 +298,20 @@ async function search(text) {
   searchQuantity = plan.quantity ?? 1;
   if (plan.question) return say(plan.question);
   lastSearch = text;
+  if (plan.groups) {
+    const missing = [];
+    choices = plan.groups.flatMap(group => {
+      const matches = group.rows.flatMap(row => row.dishes.map(dish => ({
+        ...dish,restaurant:row.name,requested:group.name,quantity:group.quantity
+      }))).filter(dish => dish.id !== replacementId).slice(0,Math.max(1,Math.floor(6/plan.groups.length)));
+      if (!matches.length) missing.push(group.name);
+      return matches;
+    });
+    renderChoices();
+    if (missing.length) say("No catalog match for: " + missing.join(", ") + ".");
+    if (choices.length) say("Here are the available prices. A cart can contain dishes from one restaurant.");
+    return;
+  }
   choices = plan.rows.flatMap(row => row.dishes.map(dish => ({...dish,restaurant:row.name})))
     .filter(dish => dish.id !== replacementId).slice(0,6);
   renderChoices();
@@ -311,7 +326,8 @@ function renderChoices() {
     const card = document.createElement("article");
     const label = document.createElement("p");
     label.textContent = [dish.name,dish.restaurant,"₹" + dish.price].filter(Boolean).join(" · ") + estimateText(dish.eta);
-    const action = replacementId ? "Replace with " : searchQuantity > 1 ? "Add " + searchQuantity + " × " : "Add ";
+    const quantity = dish.quantity ?? searchQuantity;
+    const action = replacementId ? "Replace with " : quantity > 1 ? "Add " + quantity + " × " : "Add ";
     card.append(label,button(action + dish.name,()=>choose(index)));
     panel.append(card);
   });

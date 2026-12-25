@@ -37,8 +37,8 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
   }
   const crossOrigin = await fetch(base+"/api/eval/token",{method:"POST",headers:{origin:"https://example.invalid"},body:"{}"});
   assert.equal(crossOrigin.status,403);
-  async function issue() {
-    const response = await fetch(base+"/api/eval/token",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({city:"Bengaluru",diet:"veg",allergens:["peanut"],budget:1})});
+  async function issue(budget=1) {
+    const response = await fetch(base+"/api/eval/token",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({city:"Bengaluru",diet:"veg",allergens:["peanut"],budget})});
     assert.equal(response.status,201); return (await response.json()).token;
   }
   async function connect(token) {
@@ -75,6 +75,15 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
   assert.match(stream.headers.get("content-type"),/ndjson/);
   assert.deepEqual((await stream.text()).trim().split("\n").map(line=>JSON.parse(line).type),
     ["tool","tool","result"]);
+  const basketSearch = await fetch(base+"/api/genie/search",{
+    method:"POST",headers:{Authorization:"Bearer "+await issue(500),"content-type":"application/json"},
+    body:JSON.stringify({text:"Bro I need one Masala Dosa and one normal plain roast and paneer butter Masala please check then give me the prices"})
+  }).then(response=>response.json());
+  assert.deepEqual(basketSearch.groups.map(({name,quantity})=>[name,quantity]),
+    [["masala dosa",1],["plain roast",1],["paneer butter masala",1]]);
+  assert.ok(basketSearch.groups[0].rows.length);
+  assert.deepEqual(basketSearch.groups[1].rows,[]);
+  assert.ok(basketSearch.groups[2].rows.length);
   const substitute = firstRestaurant.dishes.find(candidate=>candidate.id !== dish.id);
   assert.ok(substitute);
   await ok(guest,"add_to_cart",{dish_id:dish.id,quantity:2});

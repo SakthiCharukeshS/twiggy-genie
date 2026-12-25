@@ -183,8 +183,26 @@ const server = http.createServer(async (req,res) => {
         res.end();
       };
       if ("question" in plan) return finish(plan);
-      if (stream) event({type:"tool",name:"search_restaurants",state:"running"});
       try {
+        const requested = requestedDishList(input.text);
+        if (requested.length) {
+          if (requested.length > 8 || requested.some(item=>item.quantity<1 || item.quantity>100)) {
+            return finish({question:"Enter up to eight dishes with quantities between 1 and 100."});
+          }
+          const groups = [];
+          for (const item of requested) {
+            if (stream) event({type:"tool",name:"search_restaurants",state:"running",detail:item.name});
+            const rows = await callTool("search_restaurants",{
+              ...plan.search,keywords:[item.keyword],
+              max_price:Math.min(profile.budget,(plan.maxTotal ?? Infinity)/item.quantity)
+            },{...user,profile});
+            if (stream) event({type:"tool",name:"search_restaurants",state:"done",detail:item.name});
+            groups.push({...item,rows});
+          }
+          return finish({groups,rows:[],tools:requested.map(()=> "search_restaurants"),
+            constraints:{max_total:plan.maxTotal,allergens:plan.search.allergens}});
+        }
+        if (stream) event({type:"tool",name:"search_restaurants",state:"running"});
         const rows = await callTool("search_restaurants",{...plan.search,keywords:plan.keywords},{...user,profile});
         if (stream) event({type:"tool",name:"search_restaurants",state:"done"});
         return finish({rows,tools:["search_restaurants"],emptyMessage:plan.search.restaurant_name
@@ -393,4 +411,4 @@ server.listen(Number(process.env.PORT ?? 3000), () => {
   const address = server.address();
   if (address && typeof address === "object") console.log("Twiggy Genie listening on http://localhost:" + address.port);
 });
-import { planSearch } from "./genie.js";
+import { planSearch, requestedDishList } from "./genie.js";
