@@ -52,6 +52,18 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
   for (const name of ["search_restaurants","get_menu","add_to_cart","view_cart","preview_order","place_order","track_order","cancel_order"]) assert.ok(tools.includes(name));
   assert.equal((await invoke(owner,"preview_order")).isError,true);
   const dish = (await ok(owner,"search_restaurants"))[0].dishes[0];
+  assert.equal((await invoke(guest,"add_to_cart",{dish_id:dish.id,quantity:2,max_total:dish.price})).isError,true);
+  assert.deepEqual(await ok(guest,"view_cart"),[]);
+  await ok(guest,"add_to_cart",{dish_id:dish.id,max_total:dish.price});
+  assert.equal((await invoke(guest,"set_cart_quantity",{dish_id:dish.id,quantity:2})).isError,true);
+  assert.equal((await ok(guest,"view_cart"))[0].quantity,1);
+  assert.equal((await ok(guest,"preview_order")).max_total,dish.price);
+  await ok(guest,"set_cart_quantity",{dish_id:dish.id,quantity:0});
+  await ok(guest,"add_to_cart",{dish_id:dish.id,quantity:Math.ceil(2001/dish.price)});
+  const highValue = await ok(guest,"preview_order");
+  assert.equal(highValue.requires_high_value_approval,true);
+  assert.equal((await invoke(guest,"place_order",{confirmation_id:highValue.confirmation_id,
+    approved:true,budget_approved:true})).isError,true);
   await ok(owner,"add_to_cart",{dish_id:dish.id,quantity:1});
   const stale = await ok(owner,"preview_order");
   await ok(owner,"set_cart_quantity",{dish_id:dish.id,quantity:2});

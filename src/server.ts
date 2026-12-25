@@ -8,7 +8,8 @@ import { loadState, saveState, type PersistedState } from "./store.js";
 
 const catalog = await loadCatalog();
 const users = new Map<string, User>();
-const carts = new Map<string, { dishId:string; quantity:number }[]>();
+type CartLine = { dishId:string; quantity:number; maxTotal?:number; allergens?:string[] };
+const carts = new Map<string, CartLine[]>();
 const previews = new Map<string, { userId:string; cartKey:string; total:number; expires:number; used:boolean }>();
 const orders = new Map<string, { order_id:string; userId:string; status:string; items:unknown[]; createdAt:string; events:{status:string;at:string}[] }>();
 const groups = new Map<string, { id:string; hostId:string; members:string[]; expires:number }>();
@@ -94,7 +95,8 @@ const server = http.createServer(async (req,res) => {
       const matches = plan.keywords.length
         ? rows.map(row => ({...row,dishes:row.dishes.filter(d => plan.keywords.some(k => d.name.toLowerCase().includes(k)))})).filter(row => row.dishes.length)
         : rows;
-      return json(res,200,{rows:matches,tools:["search_restaurants"]});
+      return json(res,200,{rows:matches,tools:["search_restaurants"],
+        constraints:{max_total:plan.maxTotal,allergens:plan.search.allergens}});
     }
     if (req.method === "POST" && req.url === "/mcp") {
       return await handleMcp(req,res,await body(req),(name,args)=>callTool(name,args,user));
@@ -105,6 +107,27 @@ const server = http.createServer(async (req,res) => {
       {error:e instanceof InputError ? e.message : "Internal server error"});
   }
 });
+
+// Recompute from the catalog on every mutation, preview and placement.
+function quoteCart(lines: CartLine[], profile: Profile) {
+  const allergens = lines.flatMap(line => line.allergens ?? []);
+  const items = lines.map(line => {
+    const dish = catalog.dishes.find(d => d.id === line.dishId);
+    const restaurant = dish && catalog.restaurants.find(r => r.id === dish.restaurant_id);
+    if (!dish || !restaurant?.is_open || !allowedDish(dish,profile,allergens)) {
+      throw Error("A cart item is unavailable or conflicts with dietary restrictions");
+    }
+    if (!Number.isInteger(line.quantity) || line.quantity < 1 || line.quantity > 100) {
+      throw Error("Invalid cart quantity");
+    }
+    return {dishId:line.dishId,quantity:line.quantity,dish};
+  });
+  if (new Set(items.map(item => item.dish.restaurant_id)).size > 1) throw Error("Use one restaurant per cart");
+  const total = items.reduce((sum,item) => sum + Math.round(item.dish.price * 100) * item.quantity,0) / 100;
+  const cap = Math.min(...lines.map(line => line.maxTotal ?? Infinity));
+  if (total > cap) throw Error("Cart exceeds the explicit spending limit");
+  return {items,total,max_total:Number.isFinite(cap) ? cap : undefined};
+}
 
 async function callTool(name:string,a:any,user:User):Promise<unknown> {
   const own=carts.get(user.id)!;
@@ -122,7 +145,7 @@ async function callTool(name:string,a:any,user:User):Promise<unknown> {
     })).filter(r => r.dishes.length);
   }
   if(name==="suggest_dishes") { const hour=new Date().getHours(); const mood=a.weather?.toLowerCase().includes("rain")?"comforting":hour<11?"breakfast":hour<17?"lunch":"dinner"; const city=a.city??user.profile.city; const dishes=catalog.dishes.filter(d=>allowedDish(d,user.profile)&&d.price<=user.profile.budget&&catalog.restaurants.some(r=>r.id===d.restaurant_id&&r.city===city&&r.is_open)).sort((x,y)=>y.rating-x.rating).slice(0,5); return {reason:`${mood} suggestions for ${city}`,dishes}; }
-  if(name==="get_menu") { const r=catalog.restaurants.find(x=>x.id===a.restaurant_id); if(!r) throw Error("restaurant not found"); return {restaurant:r,dishes:catalog.dishes.filter(d=>d.restaurant_id===r.id && allowedDish(d,user.profile))}; }
+  if(name==="get_menu") { const r=catalog.restaurants.find(x=>x.id===a.restaurant_id); if(!r) throw Error("restaurant not found"); const {description: _untrusted, ...restaurant} = r; return {restaurant,dishes:catalog.dishes.filter(d=>d.restaurant_id===r.id && allowedDish(d,user.profile))}; }
   if (name === "add_to_cart") {
     const dish = catalog.dishes.find(d => d.id === a.dish_id);
     const restaurant = dish && catalog.restaurants.find(r => r.id === dish.restaurant_id);
@@ -134,26 +157,41 @@ async function callTool(name:string,a:any,user:User):Promise<unknown> {
     const item = own.find(i => i.dishId === dish.id);
     const quantity = a.quantity ?? 1;
     if ((item?.quantity ?? 0) + quantity > 100) throw Error("Maximum quantity is 100");
-    if (item) item.quantity += quantity;
-    else own.push({dishId:dish.id,quantity});
+    const maxTotal = Math.min(item?.maxTotal ?? Infinity, a.max_total ?? Infinity);
+    const line: CartLine = {dishId:dish.id,quantity:(item?.quantity ?? 0)+quantity,
+      maxTotal:Number.isFinite(maxTotal) ? maxTotal : undefined,
+      allergens:[...new Set<string>([...(item?.allergens ?? []),...(a.allergens ?? [])])]};
+    const updated = item ? own.map(i => i === item ? line : i) : [...own,line];
+    quoteCart(updated,user.profile);
+    carts.set(user.id,updated);
     invalidatePreviews(user.id);
     await persist();
-    return own;
+    return updated;
   }
   if(name==="view_cart") return own;
   if(name==="set_cart_quantity") {
     const item = own.find(i => i.dishId === a.dish_id);
     if (!item) throw Error("Dish is not in your cart");
-    if (a.quantity === 0) own.splice(own.indexOf(item), 1);
-    else item.quantity = a.quantity;
+    const updated = a.quantity === 0 ? own.filter(i => i !== item) :
+      own.map(i => i === item ? {...i,quantity:a.quantity} : i);
+    quoteCart(updated,user.profile);
+    carts.set(user.id,updated);
     invalidatePreviews(user.id);
     await persist();
-    return own;
+    return updated;
   }
   if(name==="create_group_order") { const id=crypto.randomUUID(); groups.set(id,{id,hostId:user.id,members:[user.id],expires:Date.now()+86400000}); await persist(); return {group_id:id,invite_link:`/group/${id}`,expires_in_hours:24}; }
   if(name==="join_group_order") { const g=groups.get(a.group_id); if(!g||g.expires<Date.now()) throw Error("group invite expired"); if(!g.members.includes(user.id))g.members.push(user.id); await persist(); return {group_id:g.id,member_count:g.members.length}; }
-  if(name==="preview_order") { if(!own.length) throw Error("Cart is empty"); const items=own.map(i=>({ ...i,dish:catalog.dishes.find(d=>d.id===i.dishId)})); const total=items.reduce((n,i)=>n+(i.dish?.price??0)*i.quantity,0); const confirmation_id=crypto.randomUUID(); previews.set(confirmation_id,{userId:user.id,cartKey:JSON.stringify(own),total,expires:Date.now()+600000,used:false}); await persist(); return {confirmation_id,total,items,requires_budget_approval:total>user.profile.budget,requires_high_value_approval:total>2000,expires_in_seconds:600}; }
-  if(name==="place_order") { const p=previews.get(a.confirmation_id); if(!p||p.used||p.userId!==user.id||p.expires<Date.now()||p.cartKey!==JSON.stringify(own)||!a.approved||(p.total>user.profile.budget&&!a.budget_approved)||(p.total>2000&&!a.high_value_approved)) throw Error("valid explicit confirmation and budget approval required"); for(const quote of previews.values()) if(quote.userId===user.id) quote.used=true; const order_id=crypto.randomUUID(); const createdAt=new Date().toISOString(); const order={order_id,userId:user.id,status:"PLACED",items:own.map(i=>({...i})),createdAt,events:[{status:"PLACED",at:createdAt}]}; orders.set(order_id,order); carts.set(user.id,[]); await persist(); return order; }
+  if (name === "preview_order") {
+    if (!own.length) throw Error("Cart is empty");
+    const quote = quoteCart(own,user.profile);
+    const confirmation_id = crypto.randomUUID();
+    previews.set(confirmation_id,{userId:user.id,cartKey:JSON.stringify(own),total:quote.total,expires:Date.now()+600000,used:false});
+    await persist();
+    return {...quote,confirmation_id,requires_budget_approval:quote.total>user.profile.budget,
+      requires_high_value_approval:quote.total>2000,expires_in_seconds:600};
+  }
+  if(name==="place_order") { const p=previews.get(a.confirmation_id); if(!p||p.used||p.userId!==user.id||p.expires<Date.now()||p.cartKey!==JSON.stringify(own)||!a.approved||(p.total>user.profile.budget&&!a.budget_approved)||(p.total>2000&&!a.high_value_approved)) throw Error("valid explicit confirmation and budget approval required"); if (quoteCart(own,user.profile).total !== p.total) throw Error("Prices changed. Request a fresh preview"); invalidatePreviews(user.id); const order_id=crypto.randomUUID(); const createdAt=new Date().toISOString(); const order={order_id,userId:user.id,status:"PLACED",items:own.map(i=>({...i})),createdAt,events:[{status:"PLACED",at:createdAt}]}; orders.set(order_id,order); carts.set(user.id,[]); await persist(); return order; }
   if(name==="track_order") { const o=orders.get(a.order_id); if(!o||o.userId!==user.id) throw Error("order not found"); return o; }
   if(name==="cancel_order") { const o=orders.get(a.order_id); if(!o||o.userId!==user.id) throw Error("order not found"); if(o.status!=="PLACED") throw Error("order can no longer be cancelled"); o.status="CANCELLED"; o.events.push({status:o.status,at:new Date().toISOString()}); await persist(); return o; }
   throw Error("unknown tool");

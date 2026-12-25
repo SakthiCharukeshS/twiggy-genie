@@ -14,6 +14,7 @@ export function planSearch(text: string, profile: Profile) {
   const foods = ["prawn", "egg", "chicken", "biryani", "dosa", "paneer", "rice", "curry"];
   return {
     search: { city: profile.city, max_price: price ? Math.min(Number(price[1]), profile.budget) : profile.budget, allergens },
-    keywords: foods.filter(food => query.includes(food))
+    keywords: foods.filter(food => query.includes(food)),
+    maxTotal: price ? Number(price[1]) : undefined
   };
 }

@@ -1,0 +1,14 @@
+# Round 2 build checkpoints
+
+The live project and walkthrough each contribute 50% of the result. The project rubric awards up to 100 core points and lists up to 30 bonus points collectively.
+
+| Checkpoint | Rubric | Exit evidence |
+|---|---|---|
+| 1. Checkout invariants | Guardrails 15, Commerce 15 | Server rejects unsafe items, explicit cap violations and stale quotes. UI shows the actual server quote. Integration tests verify direct MCP and browser behavior. |
+| 2. Profiles and discovery | Auth/data 10, Commerce 15 continued | User isolation, editable profile and address, cuisine and distance-based ETA filters, and restart-safe order status. |
+| 3. MCP contract | MCP 20 | Eight named tools with typed inputs and outputs. Verify discovery and checkout from an independent client on the public URL. |
+| 4. Ordering UI and conversation | Agent 20 | Dish selection, substitutions, clarification, streaming tool activity, cart review and tracking in a mobile-friendly flow. |
+| 5. Evidence and release | Evals 10, Engineering 10 | At least 25 official intents run through Genie, measured results, incognito and restart checks, and final submission docs. |
+| 6. Bonuses and theme | Up to +30 | Live voice in/out, Hinglish, shared group carts, and time or weather suggestions. Cricket mode and café theme follow the functional flows. |
+
+Commerce appears in two checkpoints and contributes 15 points total. Each checkpoint needs observable evidence before it can be marked complete.

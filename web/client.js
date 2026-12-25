@@ -1,6 +1,7 @@
 const byId = id => document.getElementById(id);
 let token, version, quote, choices = [], orderId = sessionStorage.getItem("twiggy.order");
 const labels = new Map();
+let searchConstraints = {};
 function say(text, who = "bot") {
   const line = document.createElement("p");
   line.className = "msg " + who;
@@ -42,7 +43,9 @@ async function start() {
 }
 async function preview() {
   quote = await tool("preview_order");
-  say(quote.items.map(i => i.quantity + " × " + i.dish.name).join(", ") + ". Total ₹" + quote.total + ". Type confirm to approve this cart.");
+  const limits = quote.max_total == null ? "" : " Your spending limit is ₹" + quote.max_total + ".";
+  const extra = quote.requires_high_value_approval ? " This order requires a second approval." : "";
+  say(quote.items.map(i => i.quantity + " × " + i.dish.name).join(", ") + ". Total ₹" + quote.total + "." + limits + extra + " Type confirm to approve this cart.");
 }
 async function ask() {
   const text = byId("q").value.trim();
@@ -83,7 +86,7 @@ async function ask() {
   if (add) {
     const dish = choices[Number(add[1])-1];
     if (!dish) return say("Search first and choose one of the listed dishes.");
-    await tool("add_to_cart",{dish_id:dish.id,quantity:1}); quote = null;
+    await tool("add_to_cart",{dish_id:dish.id,quantity:1,...searchConstraints}); quote = null;
     await refreshCart(); return say("Added " + dish.name + ".");
   }
   const response = await fetch("/api/genie/search", {
@@ -92,6 +95,8 @@ async function ask() {
   });
   if (!response.ok) throw Error("Search failed.");
   const plan = await response.json();
+  choices = [];
+  searchConstraints = plan.constraints ?? {};
   if (plan.question) return say(plan.question);
   byId("tools").textContent = plan.tools.join(" · ");
   const rows = plan.rows;
