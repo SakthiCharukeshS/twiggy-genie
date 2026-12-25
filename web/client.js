@@ -4,6 +4,8 @@ const labels = new Map();
 let cart = [], lastSearch = "", replacementId, selectedId;
 let group;
 let speakReplies = false;
+let activeRecognition;
+let lastSpokenReply = "Hello from Twiggy Genie. Your speaker test is working.";
 function estimateText(eta) {
   if (!eta) return "";
   return " · est. " + eta.minutes + " min" + (eta.basis === "city_center" ? " to city centre" : "");
@@ -15,12 +17,44 @@ function say(text, who = "bot") {
   line.className = "msg " + who;
   line.textContent = text;
   byId("messages").append(line);
-  if (who === "bot" && speakReplies && window.speechSynthesis) {
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = byId("voice-language").value;
-    window.speechSynthesis.speak(utterance);
+  if (who === "bot") {
+    lastSpokenReply = text;
+    if (speakReplies) speak(text);
   }
+}
+function speak(text) {
+  const status = byId("playback-status");
+  const engine = window.speechSynthesis;
+  if (!engine) {
+    status.textContent = "Speech playback is unavailable in this browser.";
+    return;
+  }
+  const language = byId("voice-language").value;
+  const voices = engine.getVoices?.() ?? [];
+  const voice = voices.find(candidate=>candidate.lang.toLowerCase()===language.toLowerCase()) ??
+    voices.find(candidate=>candidate.lang.split("-")[0]===language.split("-")[0]);
+  const utterance = new SpeechSynthesisUtterance(text);
+  // When the selected language is missing, let the installed default voice
+  // speak the text instead of requesting an unavailable voice.
+  if (voice) {
+    utterance.voice = voice;
+    utterance.lang = voice.lang;
+  }
+  engine.cancel();
+  status.textContent = "Starting speech playback…";
+  const timer = setTimeout(()=>{
+    if (status.textContent === "Starting speech playback…") {
+      status.textContent = "Playback did not start. Try the speaker test in Chrome or Edge.";
+    }
+  },3500);
+  utterance.onstart = () => { clearTimeout(timer); status.textContent = "Speaking…"; };
+  utterance.onend = () => { clearTimeout(timer); status.textContent = "Playback finished."; };
+  utterance.onerror = event => {
+    clearTimeout(timer);
+    if (event.error === "canceled" || event.error === "interrupted") return;
+    status.textContent = "Speech playback failed (" + (event.error ?? "unknown") + "). Try Chrome or Edge with an installed voice.";
+  };
+  engine.speak(utterance);
 }
 function activity(name,state) {
   const line = document.createElement("div");
@@ -325,21 +359,43 @@ window.listenForOrder = () => {
     status.textContent = "Speech recognition is unavailable here. You can type your order.";
     return;
   }
+  if (activeRecognition) {
+    activeRecognition.stop();
+    return;
+  }
   const recognition = new Recognition();
+  activeRecognition = recognition;
   recognition.lang = byId("voice-language").value;
+  recognition.onstart = () => { status.textContent = "Listening… Press the microphone button again to stop."; };
   recognition.onresult = event => {
     byId("q").value = event.results[0][0].transcript;
     status.textContent = "Check the transcript, then press Send.";
   };
-  recognition.onerror = () => { status.textContent = "Could not recognize speech. Check microphone access or type instead."; };
+  recognition.onerror = event => {
+    const messages = {
+      "not-allowed":"Microphone permission was denied. Allow it in site settings or type instead.",
+      "service-not-allowed":"This browser blocks its speech service. Open the app in Chrome or Edge.",
+      "audio-capture":"No microphone was detected. Check your input device or type instead.",
+      "network":"The browser speech service could not connect. Try Chrome or Edge, or type instead.",
+      "no-speech":"No speech detected. Try again or type instead.",
+      "language-not-supported":"This browser does not support the selected recognition language."
+    };
+    status.textContent = messages[event.error] ?? "Speech recognition failed (" + (event.error ?? "unknown") + "). You can still type.";
+  };
   recognition.onend = () => {
-    if (status.textContent === "Listening…") status.textContent = "Listening ended. Try again or type.";
+    activeRecognition = undefined;
+    if (/^(Starting microphone|Listening)/.test(status.textContent)) status.textContent = "Listening ended. Try again or type.";
   };
   try {
-    status.textContent = "Listening…";
+    status.textContent = "Starting microphone…";
     recognition.start();
-  } catch { status.textContent = "Microphone could not start. Type instead."; }
+  } catch {
+    activeRecognition = undefined;
+    status.textContent = "Microphone could not start. Type instead.";
+  }
 };
+window.testSpeaker = () => speak("Hello from Twiggy Genie. Your speaker test is working.");
+window.replayReply = () => speak(lastSpokenReply);
 window.toggleReplies = () => {
   const control = byId("spoken-replies");
   if (!window.speechSynthesis) {

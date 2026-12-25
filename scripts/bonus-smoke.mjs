@@ -75,10 +75,11 @@ export async function bonusSmoke(base,{liveWeather=false}={}) {
     const spoken = [];
     const window = {
       SpeechRecognition:class { start() { this.onresult({results:[[{transcript:text}]]}); } },
-      speechSynthesis:{cancel(){},speak(value){spoken.push(value.text);}}
+      speechSynthesis:{cancel(){},speak(value){spoken.push(value.text);value.onstart?.();value.onend?.();}}
     };
     vm.runInNewContext(source,{
-      window,crypto:{randomUUID},document:{getElementById:element,createElement:()=>({})},
+      window,crypto:{randomUUID},setTimeout,clearTimeout,
+      document:{getElementById:element,createElement:()=>({})},
       sessionStorage:{getItem:key=>key==="twiggy.token" ? host.token : null},
       fetch:(url,options)=>fetch(new URL(url,base),options),
       SpeechSynthesisUtterance:class {constructor(text){this.text=text;}}
@@ -90,6 +91,7 @@ export async function bonusSmoke(base,{liveWeather=false}={}) {
     element("spoken-replies").checked = true;
     window.toggleReplies();
     assert.deepEqual(spoken,["Spoken replies are on."]);
+    assert.equal(element("playback-status").textContent,"Playback finished.");
     await window.refreshGroup();
     return {groupMembers:added.member_count,hinglishQuantity:search.quantity,weatherAvailable:meal.weatherAvailable,period:meal.period};
   } finally { await Promise.all(clients.map(client=>client.close())); }
