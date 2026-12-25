@@ -159,13 +159,26 @@ const server = http.createServer(async (req,res) => {
       const input = await body(req);
       if (typeof input.text !== "string" || input.text.length > 2000) return json(res,400,{error:"Invalid text"});
       const plan = planSearch(input.text.trim(), user.profile);
-      if ("question" in plan) return json(res,200,plan);
-      const rows = await callTool("search_restaurants",{...plan.search,keywords:plan.keywords},user) as { dishes: { name:string }[] }[];
-      const matches = plan.keywords.length
-        ? rows.map(row => ({...row,dishes:row.dishes.filter(d => plan.keywords.some(k => d.name.toLowerCase().includes(k)))})).filter(row => row.dishes.length)
-        : rows;
-      return json(res,200,{rows:matches,tools:["search_restaurants"],
-        constraints:{max_total:plan.maxTotal,allergens:plan.search.allergens}});
+      const stream = req.headers.accept === "application/x-ndjson";
+      if (stream) res.writeHead(200,{"content-type":"application/x-ndjson; charset=utf-8","x-accel-buffering":"no"});
+      const event = (data:unknown) => res.write(JSON.stringify(data) + "\n");
+      const finish = (data:unknown) => {
+        if (!stream) return json(res,200,data);
+        event({type:"result",data});
+        res.end();
+      };
+      if ("question" in plan) return finish(plan);
+      if (stream) event({type:"tool",name:"search_restaurants",state:"running"});
+      try {
+        const rows = await callTool("search_restaurants",{...plan.search,keywords:plan.keywords},user);
+        if (stream) event({type:"tool",name:"search_restaurants",state:"done"});
+        return finish({rows,tools:["search_restaurants"],
+          constraints:{max_total:plan.maxTotal,allergens:plan.search.allergens}});
+      } catch (error) {
+        if (!stream) throw error;
+        event({type:"tool",name:"search_restaurants",state:"failed"});
+        return finish({error:"Search failed"});
+      }
     }
     if (req.method === "POST" && req.url === "/mcp") {
       return await handleMcp(req,res,await body(req),(name,args)=>callTool(name,args,user));
@@ -242,7 +255,29 @@ async function callTool(name:string,a:any,user:User):Promise<unknown> {
     await persist();
     return updated;
   }
-  if(name==="view_cart") return own;
+  if (name === "view_cart") return own.map(item => {
+    const dish = catalog.dishes.find(d => d.id === item.dishId);
+    return {...item,name:dish?.name,price:dish?.price};
+  });
+  if (name === "replace_cart_item") {
+    const original = own.find(item => item.dishId === a.dish_id);
+    if (!original) throw Error("Dish is not in your cart");
+    if (a.dish_id === a.replacement_id) throw Error("Choose a different dish");
+    const existing = own.find(item => item.dishId === a.replacement_id);
+    const cap = Math.min(original.maxTotal ?? Infinity,existing?.maxTotal ?? Infinity,a.max_total ?? Infinity);
+    const replacement: CartLine = {
+      dishId:a.replacement_id,quantity:original.quantity + (existing?.quantity ?? 0),
+      maxTotal:Number.isFinite(cap) ? cap : undefined,
+      allergens:[...new Set<string>([...(original.allergens ?? []),...(existing?.allergens ?? []),...(a.allergens ?? [])])]
+    };
+    const updated = own.filter(item => item !== existing)
+      .map(item => item === original ? replacement : item);
+    quoteCart(updated,user.profile);
+    carts.set(user.id,updated);
+    invalidatePreviews(user.id);
+    await persist();
+    return updated;
+  }
   if(name==="set_cart_quantity") {
     const item = own.find(i => i.dishId === a.dish_id);
     if (!item) throw Error("Dish is not in your cart");

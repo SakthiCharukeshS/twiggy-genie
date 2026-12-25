@@ -7,7 +7,8 @@ export function planSearch(text: string, profile: Profile) {
   if (/^(something nice|make it two|order|help)[.! ]*$/.test(query)) {
     return { question: "What dish or cuisine would you like?" };
   }
-  const price = query.match(/(?:under|below|less than|budget)\s*₹?\s*(\d+)/);
+  const prices = [...query.matchAll(/(?:under|below|less than|budget)\s*₹?\s*(\d+)/g)];
+  const maxTotal = prices.length ? Math.min(...prices.map(price => Number(price[1]))) : undefined;
   const eta = query.match(/(?:in|within)\s+(\d+)\s*(?:minutes?|mins?)\b/);
   const cuisine = ["south indian","north indian","chinese","continental","street food"]
     .find(name => query.includes(name));
@@ -16,9 +17,9 @@ export function planSearch(text: string, profile: Profile) {
       new RegExp("(?:without|no|avoid|allergic to)\\s+" + name).test(query));
   const foods = ["prawn", "egg", "chicken", "biryani", "dosa", "paneer", "rice", "curry"];
   return {
-    search: { city: profile.city, max_price: price ? Math.min(Number(price[1]), profile.budget) : profile.budget,
+    search: { city: profile.city, max_price: Math.min(maxTotal ?? Infinity, profile.budget),
       max_eta_minutes:eta && Number(eta[1]) > 0 ? Number(eta[1]) : undefined, cuisine, allergens },
     keywords: foods.filter(food => query.includes(food)),
-    maxTotal: price ? Number(price[1]) : undefined
+    maxTotal
   };
 }

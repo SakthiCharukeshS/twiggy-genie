@@ -31,7 +31,8 @@ const outputs: Record<string,z.ZodRawShape> = {
     lat:z.number(),lng:z.number(),open_hours:z.string(),is_open:z.boolean()
   }),dishes:z.array(dish)},
   add_to_cart:{items:z.array(cartLine)},
-  view_cart:{items:z.array(cartLine)},
+  view_cart:{items:z.array(cartLine.extend({name:id.optional(),price:z.number().nonnegative().optional()}))},
+  replace_cart_item:{items:z.array(cartLine)},
   preview_order:{
     items:z.array(cartLine.extend({dish,eta:eta.optional()})),total:z.number().nonnegative(),
     max_total:z.number().nonnegative().optional(),eta:eta.optional(),delivery,
@@ -41,7 +42,7 @@ const outputs: Record<string,z.ZodRawShape> = {
   place_order:order,track_order:order,cancel_order:order
 };
 const arrayOutput: Record<string,string> = {
-  search_restaurants:"restaurants",add_to_cart:"items",view_cart:"items"
+  search_restaurants:"restaurants",add_to_cart:"items",view_cart:"items",replace_cart_item:"items"
 };
 const schemas: Record<string, z.ZodRawShape> = {
   search_restaurants: { city: id.optional(), keywords: z.array(id).optional(), max_price: z.number().nonnegative().optional(),
@@ -51,6 +52,8 @@ const schemas: Record<string, z.ZodRawShape> = {
   add_to_cart: { dish_id: id, quantity: z.number().int().min(1).max(100).default(1),
     max_total: z.number().finite().nonnegative().optional(), allergens: z.array(id.max(64)).max(64).optional() },
   set_cart_quantity: { dish_id: id, quantity: z.number().int().min(0).max(100) },
+  replace_cart_item: { dish_id:id, replacement_id:id, max_total:z.number().nonnegative().optional(),
+    allergens:z.array(id.max(64)).max(64).optional() },
   view_cart: {}, preview_order: {},
   place_order: { confirmation_id: id, approved: z.boolean(), budget_approved: z.boolean().optional(),
     high_value_approved: z.boolean().optional() },

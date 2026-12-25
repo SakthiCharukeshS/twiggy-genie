@@ -62,6 +62,25 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
   assert.deepEqual(await ok(owner,"search_restaurants",{max_eta_minutes:1}),[]);
   const cuisineMatches = await ok(owner,"search_restaurants",{cuisine:firstRestaurant.cuisine});
   assert.ok(cuisineMatches.length && cuisineMatches.every(row=>row.cuisine===firstRestaurant.cuisine));
+  const stream = await fetch(base+"/api/genie/search",{
+    method:"POST",headers:{Authorization:"Bearer "+ownerToken,Accept:"application/x-ndjson","content-type":"application/json"},
+    body:JSON.stringify({text:"dosa under 300"})
+  });
+  assert.match(stream.headers.get("content-type"),/ndjson/);
+  assert.deepEqual((await stream.text()).trim().split("\n").map(line=>JSON.parse(line).type),
+    ["tool","tool","result"]);
+  const substitute = firstRestaurant.dishes.find(candidate=>candidate.id !== dish.id);
+  assert.ok(substitute);
+  await ok(guest,"add_to_cart",{dish_id:dish.id,quantity:2});
+  const beforeSwap = await ok(guest,"preview_order");
+  assert.equal((await invoke(guest,"replace_cart_item",{dish_id:dish.id,replacement_id:substitute.id,max_total:0})).isError,true);
+  assert.equal((await ok(guest,"view_cart"))[0].dishId,dish.id);
+  await ok(guest,"replace_cart_item",{dish_id:dish.id,replacement_id:substitute.id});
+  const [replacement] = await ok(guest,"view_cart");
+  assert.equal(replacement.dishId,substitute.id);
+  assert.equal(replacement.quantity,2);
+  assert.equal((await invoke(guest,"place_order",{confirmation_id:beforeSwap.confirmation_id,approved:true,budget_approved:true})).isError,true);
+  await ok(guest,"set_cart_quantity",{dish_id:substitute.id,quantity:0});
   assert.equal((await invoke(guest,"add_to_cart",{dish_id:dish.id,quantity:2,max_total:dish.price})).isError,true);
   assert.deepEqual(await ok(guest,"view_cart"),[]);
   await ok(guest,"add_to_cart",{dish_id:dish.id,max_total:dish.price});
