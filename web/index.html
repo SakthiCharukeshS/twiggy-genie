@@ -97,13 +97,19 @@
           <form id="address-form" hidden>
             <label>City <select name="city" required></select></label>
             <label>Delivery address <input name="addressLabel" minlength="3" maxlength="240" required></label>
+            <label>Diet <select name="diet">
+              <option value="veg">Vegetarian</option><option value="nonveg">Non-vegetarian</option>
+              <option value="jain">Jain</option><option value="eggetarian">Eggetarian</option>
+            </select></label>
+            <label>Allergens, separated by commas <input name="allergens" placeholder="peanut, dairy"></label>
+            <label>Default budget in ₹ <input name="budget" type="number" min="0" step="any" required></label>
             <details>
               <summary>Optional delivery coordinates</summary>
               <label>Latitude <input name="lat" type="number" step="any" min="-90" max="90"></label>
               <label>Longitude <input name="lng" type="number" step="any" min="-180" max="180"></label>
             </details>
-            <p>Changing city clears your current cart.</p>
-            <button>Save address</button>
+            <p>Changing city or making the current cart incompatible with your diet clears it.</p>
+            <button>Save profile</button>
           </form>
           <button id="signout" type="button" hidden>Sign out</button>
         </details>

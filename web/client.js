@@ -209,7 +209,7 @@ async function ask() {
   const text = byId("q").value.trim();
   if (!text) return;
   byId("q").value = ""; say(text,"user");
-  if (/^confirm$/i.test(text)) return confirmOrder();
+  if (/^(?:confirm|yes|yes please)[.!]?$/i.test(text)) return confirmOrder();
   if (/^track$/i.test(text)) return track();
   if (/^(cancel|no|no thanks)$/i.test(text) && quote) return cancelPreview();
   if (/^(review|checkout|cart dikhao)$/i.test(text)) return preview();
@@ -234,13 +234,16 @@ async function ask() {
     if (pick[1].toLowerCase() === "replace" && !replacementId) return say("Select Replace beside a cart item first.");
     return choose(Number(pick[2])-1);
   }
-  const substitute = text.match(/^(?:replace it|swap it|substitute)\s+(?:with|for)\s+(.+)$/i);
+  const substitute = text.match(/^(?:replace|swap)\s+(.+?)\s+(?:with|for)\s+(.+)$/i);
   if (substitute) {
     if (group && !group.host) return say("Ask the host to replace a shared cart item.");
-    const target = cart.find(item => item.dishId === selectedId) ?? (cart.length === 1 ? cart[0] : undefined);
+    const reference = substitute[1].replace(/^the\s+/i,"").toLowerCase();
+    const relevant = reference === "it" ? [] : cart.filter(item=>item.name?.toLowerCase().includes(reference));
+    const target = reference === "it" ? cart.find(item => item.dishId === selectedId) ??
+      (cart.length === 1 ? cart[0] : undefined) : relevant.length === 1 ? relevant[0] : undefined;
     if (!target) return say("Which cart item should I replace? Use Replace beside that item.");
     replacementId = target.dishId;
-    return search(substitute[1]);
+    return search(substitute[2]);
   }
   if (/^cancel replacement$/i.test(text)) {
     replacementId = undefined;

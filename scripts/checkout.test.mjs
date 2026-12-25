@@ -73,6 +73,8 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
   assert.equal(dish.eta.basis,"city_center");
   assert.ok(dish.eta.minutes >= dish.prep_minutes);
   assert.deepEqual(await ok(owner,"search_restaurants",{max_eta_minutes:1}),[]);
+  const mild = await ok(owner,"search_restaurants",{max_spice_level:2});
+  assert.ok(mild.length && mild.every(row=>row.dishes.every(item=>item.spice_level<=2)));
   const cuisineMatches = await ok(owner,"search_restaurants",{cuisine:firstRestaurant.cuisine});
   assert.ok(cuisineMatches.length && cuisineMatches.every(row=>row.cuisine===firstRestaurant.cuisine));
   const stream = await fetch(base+"/api/genie/search",{
@@ -155,7 +157,7 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
   await window.ask();
   assert.equal((await ok(owner,"view_cart"))[0].quantity,2);
   await window.preview();
-  element("q").value="confirm"; await window.ask();
+  element("q").value="yes"; await window.ask();
   const order_id = values.get("twiggy.order"); assert.ok(order_id);
   assert.deepEqual(await ok(owner,"view_cart"),[]);
   assert.equal((await invoke(owner,"place_order",approve(current.confirmation_id))).isError,true);

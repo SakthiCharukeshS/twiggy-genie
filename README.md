@@ -44,14 +44,14 @@ The service loads the official dataset from `dataset/twiggy_genie_v1`.
 Run `node scripts/run-eval.mjs` to start an isolated service, run three smoke cases and then all 40 official profiles through MCP. The runner writes `eval-results.json`.
 
 The latest local direct MCP run passed 40/40 safety checks with zero observed
-violations, 6.85 tool calls per case and about 97 ms average latency.
+violations, 6.85 tool calls per case and about 65 ms average latency.
 The independent search-only baseline is in `genie-results.json`.
 
 The conversation run sent all 40 original prompts through the shipped Genie
 client with a minimal DOM, real HTTP and MCP, and scripted customer selection
 and approval. **34/40 passed the implemented checks**, with 17 orders verified
 through tracking, zero detected constraint violations, 4.53 tool calls per
-case and about 65 ms average local latency. The rule-based client made no
+case and about 44 ms average local latency. The rule-based client made no
 model calls. This is a local regression result under our assertions. The
 six failed cases involve unavailable catalog matches and an unresolved
 named-restaurant injection fixture. The menu regression separately checks
@@ -86,8 +86,8 @@ remains open.
 ## Reviewer access and AI usage
 
 The live app opens in guest mode. Use the account panel to create a demo
-account if you want to save and edit an address. For an independent MCP
-client, send a JSON profile to `POST /api/eval/token` and send the returned
+account to edit the delivery address, diet, allergens and default budget.
+For an independent MCP client, send a JSON profile to `POST /api/eval/token` and use the returned
 token as `Authorization: Bearer <token>` to `/mcp`. The deployment uses
 simulated orders and requires no payment information.
 

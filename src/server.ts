@@ -72,7 +72,10 @@ const accountSchema = z.object({
 const deliverySchema = z.object({
   city:z.string().refine(city => cityNames.includes(city)),
   addressLabel:z.string().trim().min(3).max(240),
-  address:profileSchema.shape.address
+  address:profileSchema.shape.address,
+  diet:profileSchema.shape.diet.unwrap().optional(),
+  allergens:profileSchema.shape.allergens.unwrap().optional(),
+  budget:profileSchema.shape.budget.unwrap().optional()
 });
 const dummySalt = crypto.randomBytes(16).toString("hex");
 let activePasswordChecks = 0;
@@ -160,7 +163,16 @@ const server = http.createServer(async (req,res) => {
         carts.set(user.id,[]);
         closeGroups(user.id);
       }
-      user.profile = {...user.profile,...parsed.data,address:parsed.data.address};
+      const profile = {...user.profile,...parsed.data,address:parsed.data.address};
+      const cart = carts.get(user.id) ?? [];
+      if (cart.some(item => {
+        const dish = catalog.dishes.find(candidate=>candidate.id===item.dishId);
+        return !dish || !allowedDish(dish,profile);
+      })) {
+        carts.set(user.id,[]);
+        closeGroups(user.id);
+      }
+      user.profile = profile;
       invalidatePreviews(user.id);
       await persist();
       return json(res,200,{profile:user.profile});
@@ -270,6 +282,7 @@ async function callTool(name:string,a:any,user:User):Promise<unknown> {
         (a.max_price == null || d.price <= a.max_price) &&
         (a.min_rating == null || d.rating >= a.min_rating) &&
         (a.min_spice_level == null || d.spice_level >= a.min_spice_level) &&
+        (a.max_spice_level == null || d.spice_level <= a.max_spice_level) &&
         (a.category == null || isDessert(d.name)) &&
         (!a.keywords?.length || a.keywords.every((keyword:string) =>
           d.name.toLowerCase().includes(keyword.toLowerCase())))

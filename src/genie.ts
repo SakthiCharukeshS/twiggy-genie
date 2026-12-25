@@ -48,6 +48,7 @@ export function planSearch(text: string, profile: Profile) {
     search: { city: profile.city, max_price: Math.min((maxTotal ?? Infinity) / quantity, profile.budget),
       category:/\bdesserts?\b/.test(query) ? "dessert" : undefined, restaurant_name:restaurantName,
       min_spice_level:/\bspicy\b/.test(query) && !/\b(?:not|less) spicy\b/.test(query) ? 4 : undefined,
+      max_spice_level:/\b(?:mild|less spicy|not spicy)\b/.test(query) ? 2 : undefined,
       max_eta_minutes:eta && Number(eta[1]) > 0 ? Number(eta[1]) : undefined, cuisine, allergens },
     keywords: foods.filter(food => query.includes(food)),
     maxTotal,quantity

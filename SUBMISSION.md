@@ -13,6 +13,11 @@ Twiggy Genie helps you find food by diet, allergens, budget and delivery estimat
 The TypeScript web app shares authenticated checkout with external MCP clients, and Neon preserves order state across Render deployments.  
 Next I’d broaden conversational coverage and extend the ordering flow with voice and shared carts.
 
-Before locking the links, the entrant should review the project in a fresh
-browser session, confirm the organizer's deadline, and rehearse an approval
-decision and an honest evaluation failure.
+The live guest flow passed in Chrome Incognito. The signed-in dashboard
+shows 27 December at 11:59 PM IST, while the public rules show 26 December
+at 11:59 PM IST. Use the earlier cutoff for planning. The live link must
+remain available through 31 January.
+
+Before locking the links, the entrant should rehearse a checkout approval
+and one honest evaluation failure and confirm that they can explain
+the code and AI usage.

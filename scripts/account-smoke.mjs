@@ -33,7 +33,8 @@ export async function accountSmoke(base) {
     const dish = (await call("search_restaurants"))[0].dishes[0];
     await call("add_to_cart",{dish_id:dish.id});
     const quote = await call("preview_order");
-    const address = {city:"Bengaluru",addressLabel:"Simulated delivery address",address:{lat:12.98,lng:77.60}};
+    const address = {city:"Bengaluru",addressLabel:"Simulated delivery address",
+      address:{lat:12.98,lng:77.60},diet:"veg",allergens:["peanut"],budget:800};
     await request("profile",200,address,token);
     const stale = await client.callTool({name:"place_order",arguments:{confirmation_id:quote.confirmation_id,approved:true,budget_approved:true}});
     assert.equal(stale.isError,true);
@@ -44,6 +45,8 @@ export async function accountSmoke(base) {
     const profile = (await request("profile",200,undefined,login.token)).profile;
     assert.equal(profile.addressLabel,address.addressLabel);
     assert.deepEqual(profile.address,address.address);
+    assert.deepEqual(profile.allergens,["peanut"]);
+    assert.equal(profile.budget,800);
     const changed = await request("profile",200,{city:"Chennai",addressLabel:"Updated simulated address"},login.token);
     assert.equal(changed.profile.address,undefined);
     assert.equal(changed.profile.city,"Chennai");

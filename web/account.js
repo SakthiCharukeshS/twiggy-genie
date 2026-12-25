@@ -27,6 +27,9 @@ async function refreshAccount() {
   fields.city.replaceChildren(...cities.map(city => new Option(city,city)));
   fields.city.value = profile.city;
   fields.addressLabel.value = profile.addressLabel ?? "";
+  fields.diet.value = profile.diet;
+  fields.allergens.value = profile.allergens.join(", ");
+  fields.budget.value = profile.budget;
   fields.lat.value = profile.address?.lat ?? "";
   fields.lng.value = profile.address?.lng ?? "";
 }
@@ -57,6 +60,8 @@ handle(addressForm,async () => {
   const lat = input.get("lat"), lng = input.get("lng");
   if (Boolean(lat) !== Boolean(lng)) throw Error("Enter both latitude and longitude or leave both blank");
   await request("profile",{city:input.get("city"),addressLabel:input.get("addressLabel"),
+    diet:input.get("diet"),allergens:String(input.get("allergens")).split(",").map(value=>value.trim()).filter(Boolean),
+    budget:Number(input.get("budget")),
     address:lat && lng ? {lat:Number(lat),lng:Number(lng)} : undefined});
   sessionStorage.setItem("twiggy.addressSaved","1");
   location.reload();
@@ -76,7 +81,7 @@ window.addEventListener("twiggy-ready",() => {
     if (sessionStorage.getItem("twiggy.addressSaved")) {
       sessionStorage.removeItem("twiggy.addressSaved");
       document.getElementById("account").open = true;
-      status.textContent = "Address saved. " + status.textContent;
+      status.textContent = "Profile saved. " + status.textContent;
     }
   }).catch(error => { status.textContent = error.message; });
 });

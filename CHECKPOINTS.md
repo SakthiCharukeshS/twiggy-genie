@@ -67,3 +67,9 @@ Masala Dosa quick search, added a dish, reviewed and confirmed a simulated
 ₹286 order, then fetched its tracking status. At 390 px the cart stacked
 below the counter with no horizontal overflow. Account and voice controls
 were reachable at that width. The local build and all 11 tests passed.
+
+Final rehearsal used a new Chrome Incognito window with an empty guest cart.
+Search, the ₹286 checkout preview, approval, cart clearing and tracking passed.
+The rubric review added editable diet, allergens and default budget, natural
+`yes` approval after preview, and a mild-dish filter for substitutions.
+All 11 tests passed and the rerun scored 34 of 40 implemented checks.
