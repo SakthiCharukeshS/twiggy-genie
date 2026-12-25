@@ -315,7 +315,7 @@ window.suggestMeal = () => run(async () => {
   searchQuantity = 1;
   renderChoices();
   say(suggestion.reason + (suggestion.weatherAvailable ? " · Weather: " + suggestion.weather :
-    useWeather ? " · Weather unavailable. Showing time-based suggestions." : "") + ".");
+    useWeather ? " · Weather unavailable, showing time-based suggestions" : "") + ".");
 });
 
 window.listenForOrder = () => {

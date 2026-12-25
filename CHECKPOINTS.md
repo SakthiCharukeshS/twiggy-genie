@@ -49,3 +49,15 @@ runtime, then recovered the same bearer session, order item, placement event
 and empty cart from Neon on revision `594fd80`. Public MCP discovery passed
 after the redeploy. [Submission notes](SUBMISSION.md) collect the links and
 draft description. The final incognito rehearsal and submission remain open.
+
+Checkpoint 6 shipped at `1c62166`. The live browser verified a guest joining
+by invite, ordering two dosas in Hinglish, and the host seeing both after
+refreshing. The public SDK smoke verified host checkout and invite closure.
+Time-based suggestions worked in the live browser. The current-weather
+provider returned no data, so the UI showed its time fallback. A rain
+fixture exercised weather-based ranking.
+
+The deployed browser entered listening mode and showed the spoken-reply
+toggle. Adapter tests using the deployed JavaScript verified transcript
+handoff and the speech-synthesis call. Real microphone transcription and
+audible playback still need manual verification.

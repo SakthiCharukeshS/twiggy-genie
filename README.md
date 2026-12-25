@@ -69,6 +69,20 @@ against a running service. A Render redeploy rehearsal recovered an existing
 order and its original session from Neon. Broader conversational coverage
 remains open.
 
+## Bonus flows
+
+- **Voice:** Open Voice and recommendations, choose English (India) or Hindi,
+  dictate and review the editable transcript before pressing Send.
+  Spoken replies are opt-in. Browser support and microphone permission vary.
+- **Hinglish:** Try `mujhe do dosa 600 ke andar, moongfali mat daalna`.
+  After adding a dish, try `teen kar do`.
+- **Groups:** Create a shared cart, open the invite in a second session,
+  join and add dishes. The host refreshes the shared cart and checks out.
+  Checkout closes the invite. Each cart uses one restaurant.
+- **Suggestions:** Uses India local time with optional city-level weather.
+  If weather is unavailable, time-based suggestions still work.
+  Weather data by [Open-Meteo](https://open-meteo.com/).
+
 ## Reviewer access and AI usage
 
 The live app opens in guest mode. Use the account panel to create a demo
