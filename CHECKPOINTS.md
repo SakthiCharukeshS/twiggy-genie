@@ -61,3 +61,9 @@ The deployed browser entered listening mode and showed the spoken-reply
 toggle. Adapter tests using the deployed JavaScript verified transcript
 handoff and the speech-synthesis call. Real microphone transcription and
 audible playback still need manual verification.
+
+The café redesign shipped at `3524bd9`. A fresh live session used the
+Masala Dosa quick search, added a dish, reviewed and confirmed a simulated
+₹286 order, then fetched its tracking status. At 390 px the cart stacked
+below the counter with no horizontal overflow. Account and voice controls
+were reachable at that width. The local build and all 11 tests passed.
