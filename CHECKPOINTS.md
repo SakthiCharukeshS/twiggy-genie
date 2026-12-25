@@ -41,3 +41,8 @@ tracked it as placed. The UI displayed streamed search events and status
 updates for cart and checkout tool calls. Chat uses deterministic follow-up
 rules for budget, exclusions, quantity and substitutions. Broader intent
 coverage and the official end-to-end evaluation remain checkpoint 5 work.
+
+Checkpoint 5 now has a reproducible local conversation run against all 40
+official prompts. The shipped Genie client passed 32 implemented case checks,
+with 19 orders verified through tracking. The deployment restart rehearsal,
+remaining failure cases and final submission materials are open.

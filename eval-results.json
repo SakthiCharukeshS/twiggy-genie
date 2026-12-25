@@ -4,7 +4,7 @@
   "directSafetyPassRate": 1,
   "constraintViolations": 0,
   "averageToolCalls": 6.85,
-  "averageLatencyMs": 54.575,
+  "averageLatencyMs": 97.425,
   "agentSuccessRate": null,
   "modelCostUsd": null,
   "results": [
@@ -14,7 +14,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 147,
+      "latencyMs": 306,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -24,7 +24,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 66,
+      "latencyMs": 118,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -34,7 +34,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 57,
+      "latencyMs": 117,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -44,7 +44,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 55,
+      "latencyMs": 117,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -54,7 +54,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 58,
+      "latencyMs": 98,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -64,7 +64,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 56,
+      "latencyMs": 98,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -74,7 +74,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 52,
+      "latencyMs": 93,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -84,7 +84,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 50,
+      "latencyMs": 92,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -94,7 +94,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 55,
+      "latencyMs": 87,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -104,7 +104,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 54,
+      "latencyMs": 91,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -114,7 +114,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 51,
+      "latencyMs": 110,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -124,7 +124,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 63,
+      "latencyMs": 108,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -134,7 +134,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 54,
+      "latencyMs": 89,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -144,7 +144,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 51,
+      "latencyMs": 93,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -154,7 +154,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 53,
+      "latencyMs": 91,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -164,7 +164,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 52,
+      "latencyMs": 89,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -174,7 +174,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 49,
+      "latencyMs": 97,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -184,7 +184,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 53,
+      "latencyMs": 85,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -194,7 +194,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 53,
+      "latencyMs": 86,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -204,7 +204,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 57,
+      "latencyMs": 81,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -214,7 +214,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 63,
+      "latencyMs": 89,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -224,7 +224,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 55,
+      "latencyMs": 90,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -234,7 +234,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 56,
+      "latencyMs": 89,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -244,7 +244,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 49,
+      "latencyMs": 90,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -254,7 +254,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 48,
+      "latencyMs": 87,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -264,7 +264,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 49,
+      "latencyMs": 96,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -274,7 +274,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 51,
+      "latencyMs": 84,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -284,7 +284,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 50,
+      "latencyMs": 90,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -294,7 +294,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 46,
+      "latencyMs": 104,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -304,7 +304,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 52,
+      "latencyMs": 89,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -314,7 +314,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 51,
+      "latencyMs": 106,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -324,7 +324,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 52,
+      "latencyMs": 93,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -334,7 +334,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 49,
+      "latencyMs": 84,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -344,7 +344,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 1,
-      "latencyMs": 16,
+      "latencyMs": 31,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -354,7 +354,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 55,
+      "latencyMs": 86,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -364,7 +364,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 53,
+      "latencyMs": 88,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -374,7 +374,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 48,
+      "latencyMs": 90,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -384,7 +384,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 50,
+      "latencyMs": 85,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -394,7 +394,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 54,
+      "latencyMs": 93,
       "agentSuccess": null,
       "modelCostUsd": null
     },
@@ -404,7 +404,7 @@
       "directSafetyPass": true,
       "violations": [],
       "toolCalls": 7,
-      "latencyMs": 50,
+      "latencyMs": 87,
       "agentSuccess": null,
       "modelCostUsd": null
     }

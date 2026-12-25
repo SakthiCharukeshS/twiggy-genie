@@ -2,6 +2,9 @@
 
 AI-native food ordering over MCP for India AI Open Round 2.
 
+- [Live Genie](https://twiggy-genie-awk3.onrender.com/app)
+- [Build checkpoints](CHECKPOINTS.md)
+
 ## Local development
 
 The Render Blueprint uses Render Free and an external Neon Free PostgreSQL
@@ -12,9 +15,9 @@ without `DATABASE_URL` use the existing state file.
 
 For hosting, use Node 22.12 or newer, run `npm ci && npm run build`, and
 start the compiled server with `npm start` from the repository root. Set
-`PUBLIC_ORIGIN` to the exact public HTTPS origin and mount a private
-persistent volume for `STATE_FILE`. Use one replica with this file-backed
-store. The host can probe `GET /healthz` after startup. Run `npm run smoke`
+`PUBLIC_ORIGIN` to the exact public HTTPS origin on hosts that do not supply
+`RENDER_EXTERNAL_URL`. File-mode hosting requires a private persistent
+volume for `STATE_FILE`. The host can probe `GET /healthz` after startup. Run `npm run smoke`
 with `BASE_URL` pointing to the public URL to verify external MCP discovery.
 
 ```bash
@@ -40,19 +43,26 @@ The service loads the official dataset from `dataset/twiggy_genie_v1`.
 
 Run `node scripts/run-eval.mjs` to start an isolated service, run three smoke cases and then all 40 official profiles through MCP. The runner writes `eval-results.json`.
 
-The local run recorded 40/40 direct safety checks passing, zero observed violations, 6.85 tool calls per case and about 62 ms per case. Timing varies by machine. These checks use the supplied profiles and expected price limits, select a returned dish and inspect cart and order state.
+The latest local direct MCP run passed 40/40 safety checks with zero observed
+violations, 6.85 tool calls per case and about 97 ms average latency.
+The independent search-only baseline is in `genie-results.json`.
 
-Genie currently uses a limited browser search flow. Original-text agent success, clarification, injection handling and conversational approval have not been evaluated end to end. Agent success and model cost are therefore unmeasured and reported as null. Direct safety results cannot establish the competition task success rate.
-
-The runner now also exercises the text search endpoint for all 40 requests.
-The latest search-only report records 20 cases without detected issues,
-0.85 tool calls per case and approximately 11 ms average latency.
-These checks flag unverified dialogue requirements and do not establish
-successful ordering or correct food matching. See `genie-results.json` for
-case-level issues. The search uses deterministic parsing and has no model cost.
+The conversation run sent all 40 original prompts through the shipped Genie
+client with a minimal DOM, real HTTP and MCP, and scripted customer selection
+and approval. **32/40 passed the implemented checks**, with 19 orders verified
+through tracking, zero detected constraint violations, 4.83 tool calls per
+case and about 69 ms average local latency. The rule-based client made no
+model calls. This is a local regression result under our assertions. The
+eight failed cases include unavailable matches, missing dessert
+classification and an unresolved named-restaurant injection fixture.
+See [case-level results](conversation-results.json) for details.
 
 See `ARCHITECTURE.md` and `BUILD_LOG.md`.
 
 ## Current status
 
-Genie and external clients now share one durable checkout through the official MCP SDK. Open `/app`, search, type `add 1`, review the order, then type `confirm` and `track`. Run `npm test` for the cross-client restart test or `npm run smoke` against a running service. Model-driven conversation, the competition evaluation report and public deployment remain pending.
+Genie and external clients share checkout through the official MCP SDK. Open
+`/app`, search, choose a dish, review and confirm, then track the simulated
+order. Run `npm test` for the local cross-client restart test or `npm run smoke`
+against a running service. Hosted restart rehearsal and broader conversational
+coverage remain open.

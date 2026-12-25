@@ -19,11 +19,13 @@ try {
     const [code] = await once(runner,"exit");
     if (code) throw Error("Evaluation failed to execute");
   }
-  const genie = spawn(process.execPath,["scripts/evaluate-genie.mjs"],{
-    env:{...process.env,BASE_URL:base},stdio:"inherit"
-  });
-  const [code] = await once(genie,"exit");
-  if (code) throw Error("Genie evaluation failed to execute");
+  for (const script of ["scripts/evaluate-genie.mjs","scripts/evaluate-conversation.mjs"]) {
+    const genie = spawn(process.execPath,[script],{
+      env:{...process.env,BASE_URL:base},stdio:"inherit"
+    });
+    const [code] = await once(genie,"exit");
+    if (code !== 0) throw Error("Genie evaluation failed to execute: " + script);
+  }
 } finally {
   const stopped = once(server,"exit");
   server.kill();

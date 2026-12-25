@@ -173,7 +173,7 @@ const server = http.createServer(async (req,res) => {
         const rows = await callTool("search_restaurants",{...plan.search,keywords:plan.keywords},user);
         if (stream) event({type:"tool",name:"search_restaurants",state:"done"});
         return finish({rows,tools:["search_restaurants"],
-          constraints:{max_total:plan.maxTotal,allergens:plan.search.allergens}});
+          constraints:{max_total:plan.maxTotal,allergens:plan.search.allergens},quantity:plan.quantity});
       } catch (error) {
         if (!stream) throw error;
         event({type:"tool",name:"search_restaurants",state:"failed"});
@@ -225,6 +225,7 @@ async function callTool(name:string,a:any,user:User):Promise<unknown> {
         d.restaurant_id === r.id && allowedDish(d,user.profile,a.allergens) &&
         (a.max_price == null || d.price <= a.max_price) &&
         (a.min_rating == null || d.rating >= a.min_rating) &&
+        (a.min_spice_level == null || d.spice_level >= a.min_spice_level) &&
         (!a.keywords?.length || a.keywords.every((keyword:string) =>
           d.name.toLowerCase().includes(keyword.toLowerCase())))
       ).map(d => ({...d,eta:deliveryEstimate(r,d.prep_minutes,user.profile)}))

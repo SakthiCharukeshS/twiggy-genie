@@ -7,6 +7,7 @@ function estimateText(eta) {
   return " · est. " + eta.minutes + " min" + (eta.basis === "city_center" ? " to city centre" : "");
 }
 let searchConstraints = {};
+let searchQuantity = 1;
 function say(text, who = "bot") {
   const line = document.createElement("p");
   line.className = "msg " + who;
@@ -198,8 +199,8 @@ async function choose(index) {
     byId("results").textContent = "";
     say("Replaced with " + dish.name + ".");
   } else {
-    await tool("add_to_cart",{dish_id:dish.id,quantity:1,...searchConstraints});
-    say("Added " + dish.name + ".");
+    await tool("add_to_cart",{dish_id:dish.id,quantity:searchQuantity,...searchConstraints});
+    say("Added " + (searchQuantity > 1 ? searchQuantity + " × " : "") + dish.name + ".");
   }
   selectedId = dish.id;
   clearQuote();
@@ -231,6 +232,7 @@ async function search(text) {
   }
   if (!plan || plan.error) throw Error(plan?.error ?? "Search did not return a result.");
   searchConstraints = plan.constraints ?? {};
+  searchQuantity = plan.quantity ?? 1;
   if (plan.question) return say(plan.question);
   lastSearch = text;
   choices = plan.rows.flatMap(row => row.dishes.map(dish => ({...dish,restaurant:row.name})))
@@ -241,7 +243,8 @@ async function search(text) {
     const card = document.createElement("article");
     const label = document.createElement("p");
     label.textContent = dish.name + " · " + dish.restaurant + " · ₹" + dish.price + estimateText(dish.eta);
-    card.append(label,button((replacementId ? "Replace with " : "Add ") + dish.name,()=>choose(index)));
+    const action = replacementId ? "Replace with " : searchQuantity > 1 ? "Add " + searchQuantity + " × " : "Add ";
+    card.append(label,button(action + dish.name,()=>choose(index)));
     panel.append(card);
   });
   say(choices.length ? "Choose a dish below or type " + (replacementId ? "replace 1." : "add 1.") : "No matching dishes.");
