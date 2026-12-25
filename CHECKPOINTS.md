@@ -23,3 +23,11 @@ rejection, invalid-password rejection, logout, re-login, address persistence,
 address-based ETA and stale approval rejection. Independent MCP discovery
 also passed. A browser walkthrough of the new forms and a hosted database
 restart rehearsal remain open.
+
+Checkpoint 3 passed on Render at commit `0d13d0a`. An independent MCP SDK
+client discovered typed outputs for all eight core tools and checked that
+structured results matched their legacy JSON text payloads. It searched,
+read a menu, added a dish, verified the cart, and previewed ₹286. Placement
+without approval failed. Approved placement cleared the cart. Tracking showed
+the simulated order and its cancellation event after cleanup. The same smoke
+scenario runs under `npm test`.
