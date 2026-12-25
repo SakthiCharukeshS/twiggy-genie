@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import http from "node:http";
 import crypto from "node:crypto";
 import { z } from "zod";
-import { loadCatalog, allowedDish, type Profile, type User } from "./domain.js";
+import { loadCatalog, allowedDish, deliveryEstimate, type Profile, type User } from "./domain.js";
 import { loadState, saveState, type PersistedState } from "./store.js";
 
 const catalog = await loadCatalog();
@@ -58,6 +58,7 @@ const profileSchema = z.object({
   diet:z.enum(["veg","nonveg","jain","eggetarian"]).default("veg"),
   allergens:z.array(z.string().trim().min(1).max(64)).max(64).default([]),
   city:z.string().trim().min(1).max(100).default("Bengaluru"),
+  address:z.object({lat:z.number().min(-90).max(90),lng:z.number().min(-180).max(180)}).optional(),
   budget:z.number().finite().nonnegative().default(500)
 });
 function auth(req: http.IncomingMessage) {
@@ -120,20 +121,24 @@ function quoteCart(lines: CartLine[], profile: Profile) {
     if (!Number.isInteger(line.quantity) || line.quantity < 1 || line.quantity > 100) {
       throw Error("Invalid cart quantity");
     }
-    return {dishId:line.dishId,quantity:line.quantity,dish};
+    return {dishId:line.dishId,quantity:line.quantity,dish,
+      eta:deliveryEstimate(restaurant,dish.prep_minutes,profile)};
   });
   if (new Set(items.map(item => item.dish.restaurant_id)).size > 1) throw Error("Use one restaurant per cart");
   const total = items.reduce((sum,item) => sum + Math.round(item.dish.price * 100) * item.quantity,0) / 100;
   const cap = Math.min(...lines.map(line => line.maxTotal ?? Infinity));
   if (total > cap) throw Error("Cart exceeds the explicit spending limit");
-  return {items,total,max_total:Number.isFinite(cap) ? cap : undefined};
+  const eta = items.reduce<(typeof items)[number]["eta"]>((slowest,item) =>
+    item.eta && (!slowest || item.eta.minutes > slowest.minutes) ? item.eta : slowest,undefined);
+  return {items,total,eta,max_total:Number.isFinite(cap) ? cap : undefined};
 }
 
 async function callTool(name:string,a:any,user:User):Promise<unknown> {
   const own=carts.get(user.id)!;
   if (name === "search_restaurants") {
     const city = a.city ?? user.profile.city;
-    return catalog.restaurants.filter(r => r.city === city && r.is_open).map(r => ({
+    return catalog.restaurants.filter(r => r.city === city && r.is_open &&
+      (!a.cuisine || r.cuisine.toLowerCase() === a.cuisine.toLowerCase())).map(r => ({
       id:r.id, name:r.name, city:r.city, cuisine:r.cuisine, rating:r.rating, price_band:r.price_band,
       dishes:catalog.dishes.filter(d =>
         d.restaurant_id === r.id && allowedDish(d,user.profile,a.allergens) &&
@@ -141,7 +146,8 @@ async function callTool(name:string,a:any,user:User):Promise<unknown> {
         (a.min_rating == null || d.rating >= a.min_rating) &&
         (!a.keywords?.length || a.keywords.every((keyword:string) =>
           d.name.toLowerCase().includes(keyword.toLowerCase())))
-      ).slice(0,5)
+      ).map(d => ({...d,eta:deliveryEstimate(r,d.prep_minutes,user.profile)}))
+        .filter(d => a.max_eta_minutes == null || (d.eta && d.eta.minutes <= a.max_eta_minutes)).slice(0,5)
     })).filter(r => r.dishes.length);
   }
   if(name==="suggest_dishes") { const hour=new Date().getHours(); const mood=a.weather?.toLowerCase().includes("rain")?"comforting":hour<11?"breakfast":hour<17?"lunch":"dinner"; const city=a.city??user.profile.city; const dishes=catalog.dishes.filter(d=>allowedDish(d,user.profile)&&d.price<=user.profile.budget&&catalog.restaurants.some(r=>r.id===d.restaurant_id&&r.city===city&&r.is_open)).sort((x,y)=>y.rating-x.rating).slice(0,5); return {reason:`${mood} suggestions for ${city}`,dishes}; }
@@ -191,7 +197,7 @@ async function callTool(name:string,a:any,user:User):Promise<unknown> {
     return {...quote,confirmation_id,requires_budget_approval:quote.total>user.profile.budget,
       requires_high_value_approval:quote.total>2000,expires_in_seconds:600};
   }
-  if(name==="place_order") { const p=previews.get(a.confirmation_id); if(!p||p.used||p.userId!==user.id||p.expires<Date.now()||p.cartKey!==JSON.stringify(own)||!a.approved||(p.total>user.profile.budget&&!a.budget_approved)||(p.total>2000&&!a.high_value_approved)) throw Error("valid explicit confirmation and budget approval required"); if (quoteCart(own,user.profile).total !== p.total) throw Error("Prices changed. Request a fresh preview"); invalidatePreviews(user.id); const order_id=crypto.randomUUID(); const createdAt=new Date().toISOString(); const order={order_id,userId:user.id,status:"PLACED",items:own.map(i=>({...i})),createdAt,events:[{status:"PLACED",at:createdAt}]}; orders.set(order_id,order); carts.set(user.id,[]); await persist(); return order; }
+  if(name==="place_order") { const p=previews.get(a.confirmation_id); if(!p||p.used||p.userId!==user.id||p.expires<Date.now()||p.cartKey!==JSON.stringify(own)||!a.approved||(p.total>user.profile.budget&&!a.budget_approved)||(p.total>2000&&!a.high_value_approved)) throw Error("valid explicit confirmation and budget approval required"); const priced = quoteCart(own,user.profile); if (priced.total !== p.total) throw Error("Prices changed. Request a fresh preview"); invalidatePreviews(user.id); const order_id=crypto.randomUUID(); const createdAt=new Date().toISOString(); const order={order_id,userId:user.id,status:"PLACED",eta:priced.eta,items:own.map(i=>({...i})),createdAt,events:[{status:"PLACED",at:createdAt}]}; orders.set(order_id,order); carts.set(user.id,[]); await persist(); return order; }
   if(name==="track_order") { const o=orders.get(a.order_id); if(!o||o.userId!==user.id) throw Error("order not found"); return o; }
   if(name==="cancel_order") { const o=orders.get(a.order_id); if(!o||o.userId!==user.id) throw Error("order not found"); if(o.status!=="PLACED") throw Error("order can no longer be cancelled"); o.status="CANCELLED"; o.events.push({status:o.status,at:new Date().toISOString()}); await persist(); return o; }
   throw Error("unknown tool");

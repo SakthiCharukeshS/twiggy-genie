@@ -51,7 +51,13 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
   const tools = (await owner.listTools()).tools.map(tool=>tool.name);
   for (const name of ["search_restaurants","get_menu","add_to_cart","view_cart","preview_order","place_order","track_order","cancel_order"]) assert.ok(tools.includes(name));
   assert.equal((await invoke(owner,"preview_order")).isError,true);
-  const dish = (await ok(owner,"search_restaurants"))[0].dishes[0];
+  const [firstRestaurant] = await ok(owner,"search_restaurants");
+  const dish = firstRestaurant.dishes[0];
+  assert.equal(dish.eta.basis,"city_center");
+  assert.ok(dish.eta.minutes >= dish.prep_minutes);
+  assert.deepEqual(await ok(owner,"search_restaurants",{max_eta_minutes:1}),[]);
+  const cuisineMatches = await ok(owner,"search_restaurants",{cuisine:firstRestaurant.cuisine});
+  assert.ok(cuisineMatches.length && cuisineMatches.every(row=>row.cuisine===firstRestaurant.cuisine));
   assert.equal((await invoke(guest,"add_to_cart",{dish_id:dish.id,quantity:2,max_total:dish.price})).isError,true);
   assert.deepEqual(await ok(guest,"view_cart"),[]);
   await ok(guest,"add_to_cart",{dish_id:dish.id,max_total:dish.price});
@@ -110,7 +116,9 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
   assert.equal((await invoke(owner,"place_order",approve(current.confirmation_id))).isError,true);
   await stop(); await boot();
   owner = await connect(ownerToken); guest = await connect(guestToken);
-  assert.equal((await ok(owner,"track_order",{order_id})).items[0].quantity,2);
+  const tracked = await ok(owner,"track_order",{order_id});
+  assert.equal(tracked.items[0].quantity,2);
+  assert.deepEqual(tracked.eta,dish.eta);
   assert.equal((await invoke(guest,"track_order",{order_id})).isError,true);
   assert.equal((await invoke(guest,"cancel_order",{order_id})).isError,true);
   await ok(owner,"cancel_order",{order_id});

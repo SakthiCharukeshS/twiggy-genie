@@ -1,6 +1,10 @@
 const byId = id => document.getElementById(id);
 let token, version, quote, choices = [], orderId = sessionStorage.getItem("twiggy.order");
 const labels = new Map();
+function estimateText(eta) {
+  if (!eta) return "";
+  return " · est. " + eta.minutes + " min" + (eta.basis === "city_center" ? " to city centre" : "");
+}
 let searchConstraints = {};
 function say(text, who = "bot") {
   const line = document.createElement("p");
@@ -45,7 +49,7 @@ async function preview() {
   quote = await tool("preview_order");
   const limits = quote.max_total == null ? "" : " Your spending limit is ₹" + quote.max_total + ".";
   const extra = quote.requires_high_value_approval ? " This order requires a second approval." : "";
-  say(quote.items.map(i => i.quantity + " × " + i.dish.name).join(", ") + ". Total ₹" + quote.total + "." + limits + extra + " Type confirm to approve this cart.");
+  say(quote.items.map(i => i.quantity + " × " + i.dish.name).join(", ") + ". Total ₹" + quote.total + estimateText(quote.eta) + "." + limits + extra + " Type confirm to approve this cart.");
 }
 async function ask() {
   const text = byId("q").value.trim();
@@ -58,7 +62,11 @@ async function ask() {
     orderId = result.order_id; sessionStorage.setItem("twiggy.order",orderId); quote = null;
     say("Order placed. Type track for delivery progress."); return refreshCart();
   }
-  if (/^track$/i.test(text) && orderId) return say((await tool("track_order",{order_id:orderId})).status);
+  if (/^track$/i.test(text) && orderId) {
+    const order = await tool("track_order",{order_id:orderId});
+    const timeline = order.events.map(event => event.status.replaceAll("_"," ")).join(" → ");
+    return say(timeline + (order.status === "DELIVERED" || order.status === "CANCELLED" ? "" : estimateText(order.eta)));
+  }
   if (/^(cancel|no|no thanks)$/i.test(text) && quote) {
     quote = null;
     return say("Checkout cancelled. Your cart is still available.");
@@ -102,7 +110,7 @@ async function ask() {
   const rows = plan.rows;
   choices = rows.flatMap(row => row.dishes).slice(0,3);
   choices.forEach(d => labels.set(d.id,d.name));
-  say(choices.map((d,i) => (i+1)+". "+d.name+" · ₹"+d.price).join(" / ") || "No matching dishes.");
+  say(choices.map((d,i) => (i+1)+". "+d.name+" · ₹"+d.price+estimateText(d.eta)).join(" / ") || "No matching dishes.");
   if (choices.length) say("Type add followed by the item number.");
 }
 // Wait for negotiation before sending commerce requests. Both buttons read
