@@ -17,3 +17,9 @@ Checkpoint 2 now includes account sign-up, login, sign-out, persisted address
 editing and cuisine/ETA discovery. Changing an address invalidates pending
 approval. Changing city also clears the previous city's cart. A street address
 without coordinates uses the labeled city-centre ETA fallback.
+
+The public Render account smoke test passed sign-up, duplicate sign-up
+rejection, invalid-password rejection, logout, re-login, address persistence,
+address-based ETA and stale approval rejection. Independent MCP discovery
+also passed. A browser walkthrough of the new forms and a hosted database
+restart rehearsal remain open.
