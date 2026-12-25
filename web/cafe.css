@@ -328,3 +328,66 @@ footer { color: #fff2d9; }
   .photo-note { width: 170px; }
   .photo-frame:nth-child(1) .photo-note, .photo-frame:nth-child(2) .photo-note { left: 0; transform: none; }
 }
+
+/* The entrance begins with closed timber doors, then reveals the café. */
+.entrance { isolation: isolate; perspective: 1400px; align-items: center; }
+.doorway { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.wood-door {
+  position: absolute; top: 0; bottom: 0; width: 50%; padding: 0; border-radius: 0;
+  border: 9px solid #3b1f11; color: #d6a15b; pointer-events: auto;
+  background:
+    radial-gradient(ellipse at 50% 50%, #b37430 0, #673716 46%, #3a1c0c 100%),
+    repeating-linear-gradient(90deg, #713d1d 0 12px, #532a12 12px 17px);
+  box-shadow: inset 0 0 0 9px #a3672b, inset 0 0 0 13px #32190e, inset 0 0 50px #1b0b04;
+  transition: transform .78s cubic-bezier(.2,.7,.2,1);
+  backface-visibility: hidden;
+}
+.wood-door::before {
+  content: ""; position: absolute; inset: 8% 10%;
+  border: 7px ridge #b67832; box-shadow: inset 0 0 0 10px #4d2712, 0 0 0 4px #38200e;
+  background: repeating-linear-gradient(90deg, #894c20 0 15px, #743b18 15px 20px, #ad682a 20px 23px);
+}
+.wood-door::after {
+  content: ""; position: absolute; left: 16%; right: 16%; top: 18%; height: 37%;
+  border: 5px ridge #c38943; background: radial-gradient(circle at center, #ad7437, #593015);
+  box-shadow: 0 0 0 8px #4b250f;
+}
+.wood-door-left { left: 0; transform-origin: left center; border-right-width: 4px; }
+.wood-door-right { right: 0; transform-origin: right center; border-left-width: 4px; }
+.door-carving { position: absolute; z-index: 1; top: 27%; left: 50%; transform: translateX(-50%); font: 7rem Georgia,serif; text-shadow: 0 3px 9px #341a0b; }
+.door-handle { position: absolute; z-index: 2; top: 60%; width: 16px; height: 70px; border: 5px solid #f3bd68; border-radius: 50%; background: #9b612c; box-shadow: 0 2px 9px #261205; }
+.wood-door-left .door-handle { right: 5%; }
+.wood-door-right .door-handle { left: 5%; }
+.wood-door:hover { filter: brightness(1.1); }
+.entrance.doors-opening .wood-door-left { transform: rotateY(-83deg); }
+.entrance.doors-opening .wood-door-right { transform: rotateY(83deg); }
+.entrance-card { z-index: 2; margin-bottom: 90px; }
+.entrance-actions {
+  position: absolute; z-index: 5; bottom: 7%; left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: 95%; padding: 9px 14px; border-radius: 12px;
+  background: #46250fdd; color: #fff1d5;
+}
+.entrance-actions .guest-link { color: #fff1d5; }
+.entrance-credit { z-index: 5; }
+.signin-layout { position: relative; z-index: 1; display: block; }
+.signin-card { position: relative; z-index: 2; max-width: 480px; margin-inline: auto; box-shadow: 0 15px 45px #281207aa; }
+.open-door-wing {
+  position: fixed; z-index: -1; top: 0; bottom: 0; width: clamp(38px, 11vw, 180px);
+  border: 7px ridge #b67832;
+  background: repeating-linear-gradient(90deg, #562811 0 18px, #8b4a1e 18px 27px, #b97931 27px 31px);
+  box-shadow: inset 0 0 0 9px #4a2410, 0 8px 24px #241007aa;
+  pointer-events: none;
+}
+.open-door-left { left: 0; transform: skewY(-3deg); }
+.open-door-right { right: 0; transform: skewY(3deg); }
+@media (max-width: 760px) {
+  .door-carving { font-size: 3.5rem; }
+  .wood-door::before { inset: 7% 8%; }
+  .wood-door::after { left: 15%; right: 15%; }
+  .entrance-actions { bottom: 5%; }
+  .entrance-card { width: min(88%, 420px); }
+  .signin-card { max-width: 440px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wood-door { transition: none; }
+}

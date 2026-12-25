@@ -9,16 +9,21 @@
 </head>
 <body class="welcome-page">
   <main class="entrance">
+    <div class="doorway" aria-label="Café entrance">
+      <button class="wood-door wood-door-left" type="button" aria-label="Open the café doors"><span class="door-carving" aria-hidden="true">✥</span><span class="door-handle" aria-hidden="true"></span></button>
+      <button class="wood-door wood-door-right" type="button" aria-label="Open the café doors"><span class="door-carving" aria-hidden="true">✥</span><span class="door-handle" aria-hidden="true"></span></button>
+    </div>
     <div class="entrance-card">
       <span class="eyebrow">TWIGGY GENIE · INDIAN CAFÉ</span>
       <h1>Namaste.</h1>
       <p>Welcome to our café. Discover the flavours of India.</p>
-      <div class="entrance-actions">
-        <a class="hero-action" href="/signin">Enter &amp; sign in <span aria-hidden="true">→</span></a>
-        <a class="guest-link" href="/app">Continue as guest</a>
-      </div>
+    </div>
+    <div class="entrance-actions">
+      <a class="hero-action door-entry" href="/signin">Enter &amp; sign in <span aria-hidden="true">→</span></a>
+      <a class="guest-link" href="/app">Continue as guest</a>
     </div>
   </main>
   <a class="entrance-credit" href="/credits">Photography credits</a>
+  <script src="/welcome.js" type="module"></script>
 </body>
 </html>
