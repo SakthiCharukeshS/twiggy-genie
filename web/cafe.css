@@ -273,7 +273,7 @@ body::before {
   background: linear-gradient(#3d210f24, #3d210f4d), url("/cafe-hall.webp") center top / cover;
   pointer-events: none;
 }
-.hero { background: transparent; }
+.hero { background: transparent; border-bottom: 0; }
 .hero-inner { max-width: none; }
 .hero-scene { inset: 0; }
 .hero-scene img { display: none; }
