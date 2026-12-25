@@ -25,7 +25,12 @@ The token endpoint creates a user and an empty cart. The browser retains its tok
 
 The service captures a snapshot at each save and queues writes so concurrent requests cannot rename the same temporary file out of order. Atomic replacement keeps a previous complete file available during a write. A missing state file initializes a new store. Invalid JSON or a read permission error stops startup for investigation.
 
-This design supports one process on a persistent volume. Use a transactional database for multiple replicas or rollback on storage failure. The state file holds demo credentials and must be kept private. The browser currently starts with a Bengaluru vegetarian demo profile and a peanut exclusion.
+File storage is used for local development. Render Free uses Neon PostgreSQL
+through `DATABASE_URL`. The server loads one JSONB snapshot at startup and
+serializes atomic updates to that row. Run one application instance against
+the row because in-memory mutations are coordinated within a process.
+Protect the state and connection string. The browser starts with a Bengaluru
+vegetarian demo profile and a peanut exclusion.
 
 ## Rehearsing the walkthrough
 

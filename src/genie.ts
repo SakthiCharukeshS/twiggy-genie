@@ -20,12 +20,14 @@ export function planSearch(text: string, profile: Profile) {
   }
   const cuisine = ["south indian","north indian","chinese","continental","street food"]
     .find(name => query.includes(name));
+  const restaurantName = text.match(/\b(?:order|food)\s+from\s+([^,?.!]+)/i)?.[1].trim();
   const allergens = ["peanut", "dairy", "gluten", "shellfish", "soy", "egg", "tree_nut"]
     .filter(name => new RegExp(name + "s?\\s*(?:free|mat|avoid)").test(query) ||
       new RegExp("(?:without|no|avoid|allergic to)\\s+" + name).test(query));
   const foods = ["prawn", "egg", "chicken", "biryani", "dosa", "paneer", "rice", "curry"];
   return {
     search: { city: profile.city, max_price: Math.min((maxTotal ?? Infinity) / quantity, profile.budget),
+      category:/\bdesserts?\b/.test(query) ? "dessert" : undefined, restaurant_name:restaurantName,
       min_spice_level:/\bspicy\b/.test(query) && !/\b(?:not|less) spicy\b/.test(query) ? 4 : undefined,
       max_eta_minutes:eta && Number(eta[1]) > 0 ? Number(eta[1]) : undefined, cuisine, allergens },
     keywords: foods.filter(food => query.includes(food)),

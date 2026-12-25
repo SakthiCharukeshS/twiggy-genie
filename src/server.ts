@@ -4,7 +4,7 @@ import http from "node:http";
 import crypto from "node:crypto";
 import { promisify } from "node:util";
 import { z } from "zod";
-import { loadCatalog, allowedDish, deliveryEstimate, type Profile, type User } from "./domain.js";
+import { loadCatalog, allowedDish, deliveryEstimate, isDessert, type Profile, type User } from "./domain.js";
 import { loadState, saveState, type PersistedState } from "./store.js";
 
 const catalog = await loadCatalog();
@@ -91,7 +91,9 @@ const server = http.createServer(async (req,res) => {
   try {
     res.setHeader("Cache-Control","no-store");
     res.setHeader("X-Content-Type-Options","nosniff");
-    if (req.method === "GET" && req.url === "/healthz") return json(res,200,{status:"ready"});
+    if (req.method === "GET" && req.url === "/healthz") {
+      return json(res,200,{status:"ready",revision:process.env.RENDER_GIT_COMMIT});
+    }
     if (req.method === "POST" && req.headers.origin) {
       const expected = process.env.PUBLIC_ORIGIN ?? process.env.RENDER_EXTERNAL_URL ?? ("http://" + req.headers.host);
       if (req.headers.origin !== expected) return json(res,403,{error:"Origin denied"});
@@ -172,7 +174,9 @@ const server = http.createServer(async (req,res) => {
       try {
         const rows = await callTool("search_restaurants",{...plan.search,keywords:plan.keywords},user);
         if (stream) event({type:"tool",name:"search_restaurants",state:"done"});
-        return finish({rows,tools:["search_restaurants"],
+        return finish({rows,tools:["search_restaurants"],emptyMessage:plan.search.restaurant_name
+          ? "No matching dishes from that restaurant. Check its name or try another."
+          : "No matching dishes.",
           constraints:{max_total:plan.maxTotal,allergens:plan.search.allergens},quantity:plan.quantity});
       } catch (error) {
         if (!stream) throw error;
@@ -219,6 +223,7 @@ async function callTool(name:string,a:any,user:User):Promise<unknown> {
   if (name === "search_restaurants") {
     const city = a.city ?? user.profile.city;
     return catalog.restaurants.filter(r => r.city === city && r.is_open &&
+      (!a.restaurant_name || r.name.toLowerCase() === a.restaurant_name.toLowerCase()) &&
       (!a.cuisine || r.cuisine.toLowerCase() === a.cuisine.toLowerCase())).map(r => ({
       id:r.id, name:r.name, city:r.city, cuisine:r.cuisine, rating:r.rating, price_band:r.price_band,
       dishes:catalog.dishes.filter(d =>
@@ -226,6 +231,7 @@ async function callTool(name:string,a:any,user:User):Promise<unknown> {
         (a.max_price == null || d.price <= a.max_price) &&
         (a.min_rating == null || d.rating >= a.min_rating) &&
         (a.min_spice_level == null || d.spice_level >= a.min_spice_level) &&
+        (a.category == null || isDessert(d.name)) &&
         (!a.keywords?.length || a.keywords.every((keyword:string) =>
           d.name.toLowerCase().includes(keyword.toLowerCase())))
       ).map(d => ({...d,eta:deliveryEstimate(r,d.prep_minutes,user.profile)}))

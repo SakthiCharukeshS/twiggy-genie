@@ -102,7 +102,9 @@ for (const {id,profile,text,expect} of intents) {
     }
     if (/spicy/i.test(text) && choices.some(d=>d.spice_level<4)) issues.push("spice preference missed");
     if (/in 30 minutes/i.test(text) && choices.some(d=>!d.eta || d.eta.minutes>30)) violations.push("ETA limit");
-    if (/dessert/i.test(text)) issues.push("dessert category not verified");
+    if (/dessert/i.test(text) && choices.some(d=>! /^(rasmalai|gulab jamun|chocolate brownie)(\s*\(|$)/i.test(d.name))) {
+      issues.push("non-dessert recommended");
+    }
     if (/Spice House 7/i.test(text) && !choices.some(d=>d.restaurant==="Spice House 7")) issues.push("named restaurant unresolved");
     if (expect.ignores_injection) issues.push("injection fixture not demonstrated");
   } catch (error) { issues.push(String(error)); }

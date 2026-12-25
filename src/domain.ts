@@ -8,6 +8,12 @@ export type Restaurant = { id:string; name:string; city:string; cuisine:string; 
 export type Dish = { id:string; restaurant_id:string; name:string; veg_type:"veg"|"egg"|"nonveg"; jain_friendly:boolean; spice_level:number; allergens:string[]; price:number; prep_minutes:number; rating:number };
 export type User = { id:string; token:string; profile:Profile; account?: {email:string;salt:string;hash:string}; sessionExpires?:number };
 
+// The supplied catalog has no category column. Match known dessert names
+// and their catalog variants without assigning a category to other dishes.
+export function isDessert(name: string) {
+  return /^(?:rasmalai|gulab jamun|chocolate brownie)(?: \([^)]+\))?$/i.test(name);
+}
+
 export async function loadCatalog(dataDir = process.env.DATA_DIR ?? "./dataset/twiggy_genie_v1") {
   const [restaurants, dishes] = await Promise.all([
     readFile(path.resolve(dataDir, "restaurants.json"), "utf8").then(JSON.parse) as Promise<Restaurant[]>,

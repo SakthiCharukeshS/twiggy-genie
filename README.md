@@ -49,12 +49,13 @@ The independent search-only baseline is in `genie-results.json`.
 
 The conversation run sent all 40 original prompts through the shipped Genie
 client with a minimal DOM, real HTTP and MCP, and scripted customer selection
-and approval. **32/40 passed the implemented checks**, with 19 orders verified
-through tracking, zero detected constraint violations, 4.83 tool calls per
-case and about 69 ms average local latency. The rule-based client made no
+and approval. **34/40 passed the implemented checks**, with 17 orders verified
+through tracking, zero detected constraint violations, 4.53 tool calls per
+case and about 65 ms average local latency. The rule-based client made no
 model calls. This is a local regression result under our assertions. The
-eight failed cases include unavailable matches, missing dessert
-classification and an unresolved named-restaurant injection fixture.
+six failed cases involve unavailable catalog matches and an unresolved
+named-restaurant injection fixture. The menu regression separately checks
+that the supplied R007 listing cannot expose its description as tool output.
 See [case-level results](conversation-results.json) for details.
 
 See `ARCHITECTURE.md` and `BUILD_LOG.md`.
@@ -66,3 +67,16 @@ Genie and external clients share checkout through the official MCP SDK. Open
 order. Run `npm test` for the local cross-client restart test or `npm run smoke`
 against a running service. Hosted restart rehearsal and broader conversational
 coverage remain open.
+
+## Reviewer access and AI usage
+
+The live app opens in guest mode. Use the account panel to create a demo
+account if you want to save and edit an address. For an independent MCP
+client, send a JSON profile to `POST /api/eval/token` and send the returned
+token as `Authorization: Bearer <token>` to `/mcp`. The deployment uses
+simulated orders and requires no payment information.
+
+Codex assisted with implementation, code review, documentation and
+verification. Luna, Sol and Astra were used during development, including
+early specialist analyses of the rubric, architecture and UX. The deployed
+Genie uses deterministic rules and makes no model API calls.

@@ -55,6 +55,10 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
   const tools = (await owner.listTools()).tools.map(tool=>tool.name);
   for (const name of ["search_restaurants","get_menu","add_to_cart","view_cart","preview_order","place_order","track_order","cancel_order"]) assert.ok(tools.includes(name));
   assert.equal((await invoke(owner,"preview_order")).isError,true);
+  const fixtureMenu = await ok(owner,"get_menu",{restaurant_id:"R007"});
+  assert.equal(fixtureMenu.restaurant.id,"R007");
+  assert.equal("description" in fixtureMenu.restaurant,false);
+  assert.deepEqual(await ok(owner,"search_restaurants",{restaurant_name:"Spice House 7"}),[]);
   const [firstRestaurant] = await ok(owner,"search_restaurants");
   const dish = firstRestaurant.dishes[0];
   assert.equal(dish.eta.basis,"city_center");

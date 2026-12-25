@@ -247,7 +247,8 @@ async function search(text) {
     card.append(label,button(action + dish.name,()=>choose(index)));
     panel.append(card);
   });
-  say(choices.length ? "Choose a dish below or type " + (replacementId ? "replace 1." : "add 1.") : "No matching dishes.");
+  say(choices.length ? "Choose a dish below or type " + (replacementId ? "replace 1." : "add 1.") :
+    plan.emptyMessage ?? "No matching dishes.");
 }
 // Wait for negotiation before sending commerce requests. Both buttons read
 // server state again after mutation so an external client can share the cart.
