@@ -92,6 +92,10 @@ const server = http.createServer(async (req,res) => {
   try {
     res.setHeader("Cache-Control","no-store");
     res.setHeader("X-Content-Type-Options","nosniff");
+    if (req.method === "GET" && req.url === "/cafe.css") {
+      res.setHeader("content-type","text/css; charset=utf-8");
+      return res.end(await readFile("web/cafe.css"));
+    }
     if (req.method === "GET" && req.url === "/healthz") {
       return json(res,200,{status:"ready",revision:process.env.RENDER_GIT_COMMIT});
     }

@@ -31,6 +31,13 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
   await checkoutSmoke(base);
   await bonusSmoke(base);
   assert.equal((await fetch(base+"/healthz")).status,200);
+  const stylesheet = await fetch(base+"/cafe.css");
+  assert.match(stylesheet.headers.get("content-type"),/^text\/css/);
+  assert.match(await stylesheet.text(),/\.dish-card/);
+  const app = await (await fetch(base+"/app")).text();
+  for (const id of ["q","results","cart","checkout","account","group-panel","voice-status","tools"]) {
+    assert.ok(app.includes('id="'+id+'"'),id);
+  }
   for (const [payload,status] of [["{",400],["[]",400],['{"budget":-1}',400],["x".repeat(65537),413]]) {
     const response = await fetch(base+"/api/eval/token",{method:"POST",body:payload});
     assert.equal(response.status,status);

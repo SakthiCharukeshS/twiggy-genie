@@ -16,7 +16,9 @@ function say(text, who = "bot") {
   const line = document.createElement("p");
   line.className = "msg " + who;
   line.textContent = text;
-  byId("messages").append(line);
+  const messages = byId("messages");
+  messages.append(line);
+  messages.scrollTop = messages.scrollHeight;
   if (who === "bot") {
     lastSpokenReply = text;
     if (speakReplies) speak(text);
@@ -324,11 +326,18 @@ function renderChoices() {
   choices.forEach((dish,index) => {
     labels.set(dish.id,dish.name);
     const card = document.createElement("article");
-    const label = document.createElement("p");
-    label.textContent = [dish.name,dish.restaurant,"₹" + dish.price].filter(Boolean).join(" · ") + estimateText(dish.eta);
+    card.className = "dish-card";
+    const label = document.createElement("h3");
+    label.textContent = dish.name;
+    const meta = document.createElement("p");
+    meta.className = "dish-meta";
+    meta.textContent = (dish.restaurant ?? "") + estimateText(dish.eta);
+    const price = document.createElement("span");
+    price.className = "dish-price";
+    price.textContent = "₹" + dish.price;
     const quantity = dish.quantity ?? searchQuantity;
     const action = replacementId ? "Replace with " : quantity > 1 ? "Add " + quantity + " × " : "Add ";
-    card.append(label,button(action + dish.name,()=>choose(index)));
+    card.append(label,meta,price,button(action + dish.name,()=>choose(index)));
     panel.append(card);
   });
 }
@@ -433,5 +442,8 @@ const run = action => {
 };
 window.ask = () => run(ask);
 window.preview = () => run(preview);
-byId("q").addEventListener("keydown", e => { if(e.key === "Enter") window.ask(); });
+window.quickSearch = text => run(() => {
+  byId("q").value = text;
+  return ask();
+});
 ready.catch(e => say(e.message));
