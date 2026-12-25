@@ -42,7 +42,10 @@ updates for cart and checkout tool calls. Chat uses deterministic follow-up
 rules for budget, exclusions, quantity and substitutions. Broader intent
 coverage and the official end-to-end evaluation remain checkpoint 5 work.
 
-Checkpoint 5 now has a reproducible local conversation run against all 40
-official prompts. The shipped Genie client passed 32 implemented case checks,
-with 19 orders verified through tracking. The deployment restart rehearsal,
-remaining failure cases and final submission materials are open.
+Checkpoint 5 evidence is recorded. The full conversation rerun passed 34 of
+40 implemented case checks and verified 17 orders. The six failures remain
+in the report. The Render redeploy rehearsal seeded an order on the previous
+runtime, then recovered the same bearer session, order item, placement event
+and empty cart from Neon on revision `594fd80`. Public MCP discovery passed
+after the redeploy. [Submission notes](SUBMISSION.md) collect the links and
+draft description. The final incognito rehearsal and submission remain open.

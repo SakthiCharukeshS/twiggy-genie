@@ -65,8 +65,9 @@ See `ARCHITECTURE.md` and `BUILD_LOG.md`.
 Genie and external clients share checkout through the official MCP SDK. Open
 `/app`, search, choose a dish, review and confirm, then track the simulated
 order. Run `npm test` for the local cross-client restart test or `npm run smoke`
-against a running service. Hosted restart rehearsal and broader conversational
-coverage remain open.
+against a running service. A Render redeploy rehearsal recovered an existing
+order and its original session from Neon. Broader conversational coverage
+remains open.
 
 ## Reviewer access and AI usage
 
