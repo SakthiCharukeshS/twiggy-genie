@@ -15,7 +15,7 @@
         <span>Twiggy <em>Genie</em></span>
       </a>
       <nav aria-label="Quick links">
-        <a href="#account">Account &amp; delivery address</a>
+        <a href="#account" onclick="document.getElementById('account').open = true">Account &amp; delivery</a>
         <a class="cart-link" href="#order">Your order</a>
       </nav>
     </div>
@@ -23,30 +23,51 @@
 
   <div class="hero">
     <div class="hero-inner">
-      <div class="hero-copy">
-        <span class="eyebrow">THE SOUTH INDIAN CAFÉ COUNTER</span>
-        <h1>Vanakkam.<br><em>What are you craving?</em></h1>
-        <p>Find your favourites, check the price and arrival estimate, and order at your own pace.</p>
+      <div class="hero-scene" aria-label="Interactive café scene">
+        <img src="/cafe-evening.webp" alt="" width="1536" height="1024" fetchpriority="high">
+        <span class="aroma" aria-hidden="true"></span>
+        <button class="scene-pin lamp-pin" id="lamp-toggle" type="button" aria-pressed="true">☼ <span>Lights on</span></button>
+        <button class="scene-pin fan-pin" id="fan-toggle" type="button" aria-pressed="true"><span class="fan-symbol" aria-hidden="true">✣</span> <span class="fan-label">Fan on</span></button>
+        <button class="scene-pin food-pin" type="button" data-story="banana">✦ <span>Banana leaf meal</span></button>
+        <button class="scene-pin art-pin" type="button" data-story="dosa">✦ <span>Dosa painting</span></button>
       </div>
-      <div class="cafe-stamp" aria-hidden="true"><span>✺</span><b>CAFÉ<br>COUNTER</b><span>✺</span></div>
+      <div class="hero-copy">
+        <span class="eyebrow">TWIGGY GENIE · SOUTH INDIAN CAFÉ</span>
+        <h1>Vanakkam.<br><em>Pull up a chair.</em></h1>
+        <p>Explore comforting favourites, order with Genie, and let us bring the café to you.</p>
+        <a class="hero-action" href="#q" onclick="document.getElementById('q').focus()">Explore the menu <span aria-hidden="true">↗</span></a>
+      </div>
     </div>
   </div>
+  <dialog id="food-story" aria-labelledby="story-title">
+    <div class="story-content">
+      <span class="eyebrow">FROM THE CAFÉ WALL</span>
+      <h2 id="story-title"></h2>
+      <p id="story-region"></p>
+      <p id="story-text"></p>
+      <form method="dialog"><button>Back to the café</button></form>
+    </div>
+  </dialog>
 
   <main class="workspace">
     <section class="panel counter" aria-labelledby="counter-title">
       <div class="section-top">
-        <div><span class="eyebrow">ORDER WITH GENIE</span><h2 id="counter-title">Start at the counter</h2></div>
+        <div><span class="eyebrow">MENU &amp; GENIE</span><h2 id="counter-title">Find your favourites</h2></div>
         <span class="counter-icon" aria-hidden="true">✦</span>
       </div>
       <form class="composer" onsubmit="event.preventDefault(); ask()">
         <label class="sr-only" for="q">Tell Genie what you want</label>
         <input id="q" placeholder="Try: vegetarian dosa under ₹300, no peanuts" autocomplete="off">
-        <button type="submit">Send <span aria-hidden="true">↗</span></button>
+        <button type="submit">Search <span aria-hidden="true">↗</span></button>
       </form>
       <div class="quick-picks" aria-label="Suggested searches">
         <button type="button" onclick="quickSearch('Masala dosa under 300')">Masala dosa under ₹300</button>
         <button type="button" onclick="quickSearch('South Indian vegetarian food')">South Indian veg</button>
         <button type="button" onclick="quickSearch('A dessert under 150')">Dessert under ₹150</button>
+      </div>
+      <div class="cafe-shortcuts" aria-label="Ordering shortcuts">
+        <button type="button" onclick="listenForOrder()">♩ Voice order</button>
+        <button type="button" onclick="suggestMeal()">✦ Suggest a meal</button>
       </div>
       <div id="messages" role="log" aria-label="Conversation"><p class="msg bot">Tell me what you’re craving. I’ll check your dietary preferences, allergens, price and estimated delivery.</p></div>
       <section id="results" aria-label="Dish results"></section>
@@ -129,5 +150,6 @@
   <footer>TWIGGY GENIE <span>Simulated orders · No payment required</span></footer>
   <script src="/client.js" type="module"></script>
   <script src="/account.js" type="module"></script>
+  <script src="/cafe.js" type="module"></script>
 </body>
 </html>
