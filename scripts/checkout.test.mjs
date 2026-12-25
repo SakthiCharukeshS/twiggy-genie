@@ -13,7 +13,8 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
   const dir = await mkdtemp(join(tmpdir(),"twiggy-test-"));
   let child, base;
   async function boot() {
-    child = spawn(process.execPath,["--import","tsx","src/server.ts"],{env:{...process.env,PORT:"0",STATE_FILE:join(dir,"state.json")},stdio:["ignore","pipe","inherit"]});
+    const entry = process.env.TEST_COMPILED === "1" ? ["dist/server.js"] : ["--import","tsx","src/server.ts"];
+    child = spawn(process.execPath,entry,{env:{...process.env,PORT:"0",STATE_FILE:join(dir,"state.json")},stdio:["ignore","pipe","inherit"]});
     const [message] = await Promise.race([once(child.stdout,"data"), once(child,"exit").then(()=>{throw Error("Service exited during startup")})]);
     base = String(message).trim().match(/http:\/\/localhost:\d+/)[0].replace("localhost","127.0.0.1");
   }
