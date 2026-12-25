@@ -12,3 +12,8 @@ The live project and walkthrough each contribute 50% of the result. The project 
 | 6. Bonuses and theme | Up to +30 | Live voice in/out, Hinglish, shared group carts, and time or weather suggestions. Cricket mode and café theme follow the functional flows. |
 
 Commerce appears in two checkpoints and contributes 15 points total. Each checkpoint needs observable evidence before it can be marked complete.
+
+Checkpoint 2 now includes account sign-up, login, sign-out, persisted address
+editing and cuisine/ETA discovery. Changing an address invalidates pending
+approval. Changing city also clears the previous city's cart. A street address
+without coordinates uses the labeled city-centre ETA fallback.

@@ -3,10 +3,10 @@ import path from "node:path";
 
 export type Diet = "veg" | "jain" | "eggetarian" | "nonveg";
 export type Coordinates = { lat: number; lng: number };
-export type Profile = { diet: Diet; allergens: string[]; city: string; budget: number; address?: Coordinates };
+export type Profile = { diet: Diet; allergens: string[]; city: string; budget: number; address?: Coordinates; addressLabel?: string };
 export type Restaurant = { id:string; name:string; city:string; cuisine:string; description:string; lat:number; lng:number; rating:number; open_hours:string; is_open:boolean; price_band:number };
 export type Dish = { id:string; restaurant_id:string; name:string; veg_type:"veg"|"egg"|"nonveg"; jain_friendly:boolean; spice_level:number; allergens:string[]; price:number; prep_minutes:number; rating:number };
-export type User = { id:string; token:string; profile:Profile };
+export type User = { id:string; token:string; profile:Profile; account?: {email:string;salt:string;hash:string}; sessionExpires?:number };
 
 export async function loadCatalog(dataDir = process.env.DATA_DIR ?? "./dataset/twiggy_genie_v1") {
   const [restaurants, dishes] = await Promise.all([

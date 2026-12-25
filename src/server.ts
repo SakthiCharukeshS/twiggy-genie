@@ -2,11 +2,14 @@ import { handleMcp } from "./mcp-sdk.js";
 import { readFile } from "node:fs/promises";
 import http from "node:http";
 import crypto from "node:crypto";
+import { promisify } from "node:util";
 import { z } from "zod";
 import { loadCatalog, allowedDish, deliveryEstimate, type Profile, type User } from "./domain.js";
 import { loadState, saveState, type PersistedState } from "./store.js";
 
 const catalog = await loadCatalog();
+const cityNames = [...new Set(catalog.restaurants.map(restaurant => restaurant.city))];
+const scrypt = promisify(crypto.scrypt);
 const users = new Map<string, User>();
 type CartLine = { dishId:string; quantity:number; maxTotal?:number; allergens?:string[] };
 const carts = new Map<string, CartLine[]>();
@@ -61,9 +64,27 @@ const profileSchema = z.object({
   address:z.object({lat:z.number().min(-90).max(90),lng:z.number().min(-180).max(180)}).optional(),
   budget:z.number().finite().nonnegative().default(500)
 });
+const accountSchema = z.object({
+  email:z.string().trim().email().max(254).transform(email => email.toLowerCase()),
+  password:z.string().min(10).max(128)
+});
+const deliverySchema = z.object({
+  city:z.string().refine(city => cityNames.includes(city)),
+  addressLabel:z.string().trim().min(3).max(240),
+  address:profileSchema.shape.address
+});
+const dummySalt = crypto.randomBytes(16).toString("hex");
+let activePasswordChecks = 0;
+async function passwordKey(password:string,salt:string) {
+  if (activePasswordChecks >= 4) throw new InputError(429,"Try again in a moment");
+  activePasswordChecks++;
+  try { return await scrypt(password,salt,32) as Buffer; }
+  finally { activePasswordChecks--; }
+}
 function auth(req: http.IncomingMessage) {
   const match = /^Bearer ([a-f0-9]{48})$/i.exec(req.headers.authorization ?? "");
-  return match ? users.get(match[1]) : undefined;
+  const user = match ? users.get(match[1]) : undefined;
+  return user && (user.sessionExpires == null || user.sessionExpires > Date.now()) ? user : undefined;
 }
 
 const server = http.createServer(async (req,res) => {
@@ -75,10 +96,10 @@ const server = http.createServer(async (req,res) => {
       const expected = process.env.PUBLIC_ORIGIN ?? process.env.RENDER_EXTERNAL_URL ?? ("http://" + req.headers.host);
       if (req.headers.origin !== expected) return json(res,403,{error:"Origin denied"});
     }
-    if (req.method === "GET" && ["/","/app","/client.js"].includes(req.url ?? "")) {
-      const script = req.url === "/client.js";
+    if (req.method === "GET" && ["/","/app","/client.js","/account.js"].includes(req.url ?? "")) {
+      const script = req.url?.endsWith(".js");
       res.setHeader("content-type", script ? "text/javascript" : "text/html; charset=utf-8");
-      return res.end(await readFile(script ? "web/client.js" : "web/index.html"));
+      return res.end(await readFile(script ? "web" + req.url : "web/index.html"));
     }
     if (req.method === "POST" && req.url === "/api/eval/token") {
       const parsed = profileSchema.safeParse(await body(req));
@@ -86,7 +107,54 @@ const server = http.createServer(async (req,res) => {
       const profile = parsed.data;
       const token=crypto.randomBytes(24).toString("hex"), user={id:crypto.randomUUID(),token,profile}; users.set(token,user); carts.set(user.id,[]); await persist(); return json(res,201,{token});
     }
+    if (req.method === "POST" && (req.url === "/api/account/signup" || req.url === "/api/account/login")) {
+      const signup = req.url.endsWith("/signup");
+      const parsed = accountSchema.safeParse(await body(req));
+      if (!parsed.success) return json(res,400,{error:"Enter a valid email and a password of 10–128 characters"});
+      const {email,password} = parsed.data;
+      const findAccount = () => [...users.values()].find(user => user.account?.email === email);
+      let user = findAccount();
+      const salt = signup ? crypto.randomBytes(16).toString("hex") : user?.account?.salt ?? dummySalt;
+      const hash = await passwordKey(password,salt);
+      const token = crypto.randomBytes(24).toString("hex");
+      if (signup) {
+        // Recheck after hashing to prevent concurrent sign-ups creating duplicates.
+        if (findAccount()) return json(res,409,{error:"Account already exists. Log in instead."});
+        user = {id:crypto.randomUUID(),token,profile:profileSchema.parse({}),
+          account:{email,salt,hash:hash.toString("hex")}};
+        carts.set(user.id,[]);
+      } else {
+        if (!user?.account || !crypto.timingSafeEqual(hash,Buffer.from(user.account.hash,"hex"))) {
+          return json(res,401,{error:"Invalid email or password"});
+        }
+        users.delete(user.token);
+        user.token = token;
+      }
+      user.sessionExpires = Date.now() + 24 * 60 * 60 * 1000;
+      users.set(token,user);
+      await persist();
+      return json(res,signup ? 201 : 200,{token});
+    }
     const user=auth(req); if (!user) return json(res,401,{error:"Bearer token required"});
+    if (req.url === "/api/account/logout" && req.method === "POST") {
+      user.sessionExpires = 0;
+      invalidatePreviews(user.id);
+      await persist();
+      return json(res,200,{signedOut:true});
+    }
+    if (req.url === "/api/account/profile" && req.method === "GET") {
+      return json(res,200,{email:user.account?.email ?? null,profile:user.profile,cities:cityNames});
+    }
+    if (req.url === "/api/account/profile" && req.method === "POST") {
+      if (!user.account) return json(res,403,{error:"Log in to save a delivery address"});
+      const parsed = deliverySchema.safeParse(await body(req));
+      if (!parsed.success) return json(res,400,{error:"Enter a supported city and a valid address"});
+      if (parsed.data.city !== user.profile.city) carts.set(user.id,[]);
+      user.profile = {...user.profile,...parsed.data,address:parsed.data.address};
+      invalidatePreviews(user.id);
+      await persist();
+      return json(res,200,{profile:user.profile});
+    }
     if (req.method === "POST" && req.url === "/api/genie/search") {
       const input = await body(req);
       if (typeof input.text !== "string" || input.text.length > 2000) return json(res,400,{error:"Invalid text"});
@@ -194,10 +262,31 @@ async function callTool(name:string,a:any,user:User):Promise<unknown> {
     const confirmation_id = crypto.randomUUID();
     previews.set(confirmation_id,{userId:user.id,cartKey:JSON.stringify(own),total:quote.total,expires:Date.now()+600000,used:false});
     await persist();
-    return {...quote,confirmation_id,requires_budget_approval:quote.total>user.profile.budget,
+    return {...quote,delivery:{city:user.profile.city,addressLabel:user.profile.addressLabel},
+      confirmation_id,requires_budget_approval:quote.total>user.profile.budget,
       requires_high_value_approval:quote.total>2000,expires_in_seconds:600};
   }
-  if(name==="place_order") { const p=previews.get(a.confirmation_id); if(!p||p.used||p.userId!==user.id||p.expires<Date.now()||p.cartKey!==JSON.stringify(own)||!a.approved||(p.total>user.profile.budget&&!a.budget_approved)||(p.total>2000&&!a.high_value_approved)) throw Error("valid explicit confirmation and budget approval required"); const priced = quoteCart(own,user.profile); if (priced.total !== p.total) throw Error("Prices changed. Request a fresh preview"); invalidatePreviews(user.id); const order_id=crypto.randomUUID(); const createdAt=new Date().toISOString(); const order={order_id,userId:user.id,status:"PLACED",eta:priced.eta,items:own.map(i=>({...i})),createdAt,events:[{status:"PLACED",at:createdAt}]}; orders.set(order_id,order); carts.set(user.id,[]); await persist(); return order; }
+  if (name === "place_order") {
+    const preview = previews.get(a.confirmation_id);
+    if (!preview || preview.used || preview.userId !== user.id || preview.expires < Date.now() ||
+        preview.cartKey !== JSON.stringify(own) || !a.approved ||
+        (preview.total > user.profile.budget && !a.budget_approved) ||
+        (preview.total > 2000 && !a.high_value_approved)) {
+      throw Error("valid explicit confirmation and budget approval required");
+    }
+    const priced = quoteCart(own,user.profile);
+    if (priced.total !== preview.total) throw Error("Prices changed. Request a fresh preview");
+    invalidatePreviews(user.id);
+    const order_id = crypto.randomUUID();
+    const createdAt = new Date().toISOString();
+    const order = {order_id,userId:user.id,status:"PLACED",eta:priced.eta,
+      delivery:{city:user.profile.city,addressLabel:user.profile.addressLabel},
+      items:own.map(item=>({...item})),createdAt,events:[{status:"PLACED",at:createdAt}]};
+    orders.set(order_id,order);
+    carts.set(user.id,[]);
+    await persist();
+    return order;
+  }
   if(name==="track_order") { const o=orders.get(a.order_id); if(!o||o.userId!==user.id) throw Error("order not found"); return o; }
   if(name==="cancel_order") { const o=orders.get(a.order_id); if(!o||o.userId!==user.id) throw Error("order not found"); if(o.status!=="PLACED") throw Error("order can no longer be cancelled"); o.status="CANCELLED"; o.events.push({status:o.status,at:new Date().toISOString()}); await persist(); return o; }
   throw Error("unknown tool");

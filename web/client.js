@@ -35,6 +35,14 @@ async function refreshCart() {
 }
 async function start() {
   token = sessionStorage.getItem("twiggy.token");
+  if (token) {
+    const existing = await fetch("/api/account/profile",{headers:{Authorization:"Bearer " + token}});
+    if (existing.status === 401) {
+      sessionStorage.removeItem("twiggy.token");
+      sessionStorage.removeItem("twiggy.order");
+      token = null;
+    }
+  }
   if (!token) {
     const r = await fetch("/api/eval/token",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({diet:"veg",allergens:["peanut"],city:"Bengaluru",budget:500})});
     if (!r.ok) throw Error("Could not start a demo session.");
@@ -44,12 +52,15 @@ async function start() {
   version = (await rpc("initialize",{protocolVersion:"2025-03-26",capabilities:{},clientInfo:{name:"genie-web",version:"1"}})).protocolVersion;
   await rpc("notifications/initialized",{},true);
   await refreshCart();
+  window.dispatchEvent?.(new Event("twiggy-ready"));
 }
 async function preview() {
   quote = await tool("preview_order");
   const limits = quote.max_total == null ? "" : " Your spending limit is ₹" + quote.max_total + ".";
   const extra = quote.requires_high_value_approval ? " This order requires a second approval." : "";
-  say(quote.items.map(i => i.quantity + " × " + i.dish.name).join(", ") + ". Total ₹" + quote.total + estimateText(quote.eta) + "." + limits + extra + " Type confirm to approve this cart.");
+  const delivery = [quote.delivery?.addressLabel,quote.delivery?.city].filter(Boolean).join(", ");
+  say(quote.items.map(i => i.quantity + " × " + i.dish.name).join(", ") + ". Total ₹" + quote.total + estimateText(quote.eta) + "." +
+    (delivery ? " Delivery: " + delivery + "." : "") + limits + extra + " Type confirm to approve this cart.");
 }
 async function ask() {
   const text = byId("q").value.trim();
