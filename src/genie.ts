@@ -1,7 +1,9 @@
 import type { Profile } from "./domain.js";
 
 export function requestedDishList(text:string) {
-  if (!/\band\b|,/.test(text)) return [];
+  text = text.replace(/\bmasal\s+dosa\b/gi,"masala dosa")
+    .replace(/\b(ek|do|teen)\s+(?=masala|plain|paneer|chicken|egg|prawn|idli)/gi,
+      (_,word:string) => ({ek:"one",do:"two",teen:"three"}[word.toLowerCase()] + " "));
   const phrase = /\b(?:(one|two|three|[0-9]{1,3})\s+(?:normal\s+)?)?(masala dosa|plain (?:roast|dosa)|paneer butter masala|chicken biryani|paneer biryani|egg fried rice|prawn curry|idli)\b/gi;
   const words:Record<string,number> = {one:1,two:2,three:3};
   const matches = [...text.matchAll(phrase)].map(([,count,name])=>({

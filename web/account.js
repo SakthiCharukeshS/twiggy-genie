@@ -77,6 +77,7 @@ signout.addEventListener("click",async () => {
 });
 
 window.addEventListener("twiggy-ready",() => {
+  if (location.pathname === "/profile") document.getElementById("account").open = true;
   if (location.hash === "#account") document.getElementById("account").open = true;
   refreshAccount().then(() => {
     if (sessionStorage.getItem("twiggy.addressSaved")) {

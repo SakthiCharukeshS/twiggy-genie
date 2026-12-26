@@ -418,6 +418,27 @@ footer { color: #fff2d9; }
 .empty-mark { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #f0bd6f; color: #4b2819; font-size: 1.4rem; }
 .signin-modal { width: min(460px, calc(100% - 28px)); padding: 0; border: 1px solid #d49b5c; border-radius: 18px; color: #fff0d3; background: #4b2819; box-shadow: 0 24px 80px #1d0c08cc; }
 .signin-modal::backdrop { background: #1d0c08aa; backdrop-filter: blur(5px); }
+.collection-strip { display:flex; gap:18px; align-items:center; overflow:auto; margin:20px 0; }
+.collection-strip a { flex:none; text-align:center; text-decoration:none; font-weight:700; }
+.collection-strip img { display:block; width:84px; height:84px; object-fit:cover; border-radius:50%; margin-bottom:6px; }
+.note-total { display:block; margin-top:16px; padding-top:10px; border-top:2px dashed #987b58; text-align:right; font:700 1.2rem Georgia,serif; }
+.site-header .brand { color:#fff1d2; }
+.site-header .brand em { color:#ffbd6b; }
+.catalog-page .workspace { padding-top:180px; }
+.catalog-page .workspace .catalog-browser { background:#28180fe8; color:#fff0d3; border-color:#a77946; }
+.catalog-browser a,.catalog-browser h2,.catalog-browser label { color:#ffe5b8; }
+.catalog-browser .browse-card { background:#f7e6c7; color:#3b2418; border-radius:8px; }
+.catalog-browser .browse-card a { color:#684124; }
+.order-heading { border-bottom:8px solid #35251b; }
+.order-body { box-shadow:inset 12px 0 0 #d5ba91; }
+.cartline { padding:12px 0; border-bottom:1px solid #c3aa85; }
+.profile-page .workspace,.groups-page .workspace { display:block; max-width:780px; }
+.profile-page #account,.groups-page #group-panel { display:block; }
+.profile-page .order-body,.groups-page .order-body { display:none; }
+.voice-page .support-controls details:first-child { display:block; }
+@media(max-width:760px) { .catalog-page .workspace { padding-top:90px; } }
+.catalog-page .counter,.catalog-page .order-options,.voice-page .order-options,.checkout-page .order-options,.profile-page .counter,.groups-page .counter,.groups-page #account,.profile-page #group-panel { display:none; }
+.catalog-page:has(#account:target) .order-options,.catalog-page:has(#group-panel:target) .order-options { display:block; }
 .signin-modal .signin-card { padding: 34px; background: #4b2819; border: 0; color: #fff0d3; }
 .modal-close-row { display: flex; justify-content: flex-end; margin: 10px 12px -28px; position: relative; z-index: 1; }
 .modal-close-row button { border: 0; background: transparent; color: #f5d2a4; font-size: 1.8rem; cursor: pointer; }

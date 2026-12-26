@@ -100,6 +100,7 @@ let cart = [], lastSearch = "", replacementId, selectedId;
 let group;
 let speakReplies = false;
 let activeRecognition;
+let microphoneStopped = false;
 let lastSpokenReply = "Hello from Twiggy Genie. Your speaker test is working.";
 function estimateText(eta) {
   if (!eta) return "";
@@ -221,6 +222,12 @@ async function refreshCart() {
         say("What should replace " + name + "?");
       }));
     panel.append(line);
+  }
+  if (cart.every(item => Number.isFinite(item.price))) {
+    const total = document.createElement("strong");
+    total.className = "note-total";
+    total.textContent = "Subtotal   ₹" + cart.reduce((sum,item) => sum + item.price * item.quantity,0);
+    panel.append(total);
   }
 }
 function clearQuote() {
@@ -483,18 +490,24 @@ window.listenForOrder = () => {
     return;
   }
   if (activeRecognition) {
+    microphoneStopped = true;
     activeRecognition.stop();
     return;
   }
   const recognition = new Recognition();
+  microphoneStopped = false;
+  let completedTranscript = "";
   activeRecognition = recognition;
   recognition.lang = byId("voice-language").value;
+  recognition.continuous = true;
+  recognition.interimResults = true;
   recognition.onstart = () => { status.textContent = "Listening… Press the microphone button again to stop."; };
   recognition.onresult = event => {
-    byId("q").value = event.results[0][0].transcript;
+    byId("q").value = (completedTranscript + " " + Array.from(event.results, result => result[0].transcript.trim()).join(" ")).trim();
     status.textContent = "Check the transcript, then press Send.";
   };
   recognition.onerror = event => {
+    microphoneStopped = true;
     const messages = {
       "not-allowed":"Microphone permission was denied. Allow it in site settings or type instead.",
       "service-not-allowed":"This browser blocks its speech service. Open the app in Chrome or Edge.",
@@ -506,6 +519,11 @@ window.listenForOrder = () => {
     status.textContent = messages[event.error] ?? "Speech recognition failed (" + (event.error ?? "unknown") + "). You can still type.";
   };
   recognition.onend = () => {
+    if (!microphoneStopped) {
+      completedTranscript = byId("q").value;
+      try { recognition.start(); return; }
+      catch { microphoneStopped = true; }
+    }
     activeRecognition = undefined;
     if (/^(Starting microphone|Listening)/.test(status.textContent)) status.textContent = "Listening ended. Try again or type.";
   };
