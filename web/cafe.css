@@ -440,6 +440,18 @@ footer { color: #fff2d9; }
 .cartline button { padding:5px 10px; }
 @media(max-width:760px) { .catalog-page .workspace { grid-template-columns:minmax(0,1fr); } .catalog-browser .control-row { grid-template-columns:1fr 1fr; } }
 .site-header .brand { color:#fff1d2; }
+.discovery-page .collection-heading { order:2!important; margin:0 0 16px!important; }
+.discovery-page .collection-strip { grid-template-columns:repeat(9,minmax(0,1fr))!important; gap:22px 14px!important; padding:22px!important; }
+.discovery-page .collection-strip img { width:82px!important; height:82px!important; }
+.discovery-page .collection-strip a { font-size:.82rem; line-height:1.3; }
+.restaurant-menu-layout { display:grid; grid-template-columns:180px minmax(0,1fr); gap:22px; align-items:start; margin-top:24px; }
+.menu-section-nav { position:sticky; top:20px; display:grid; gap:8px; padding-right:14px; border-right:1px solid #b58d59; }
+.menu-section-nav a { padding:12px 8px; text-decoration:none; font-size:.9rem; border-radius:6px; }
+.menu-section-nav a:hover { background:#79502f; }
+.menu-section { scroll-margin-top:30px; }
+.menu-section h2 { font-size:1.6rem; margin:10px 0 18px; }
+.menu-section .browse-card { margin-bottom:14px; }
+@media(max-width:760px) { .discovery-page .collection-strip { grid-template-columns:repeat(9,70px)!important; overflow-x:auto; } .discovery-page .collection-strip img { width:58px!important; height:58px!important; } .restaurant-menu-layout { grid-template-columns:1fr; } .menu-section-nav { position:static; display:flex; flex-wrap:wrap; border:0; } }
 .discovery-page .collection-strip { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); overflow:visible; }
 .discovery-page .collection-strip a { min-width:0; white-space:normal; }
 .discovery-page .collection-strip img { width:100%; max-width:130px; margin-inline:auto; aspect-ratio:1; height:auto; }

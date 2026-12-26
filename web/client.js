@@ -59,7 +59,12 @@ window.addEventListener?.("twiggy-ready", async () => {
         collections.append(link);
       }
       byId("browse-title").textContent = "What are you craving today?";
-      const best = [...restaurants].filter(restaurant => restaurant.is_open).sort((a,b) => b.rating-a.rating).slice(0,8);
+      const ranked = [...restaurants].filter(restaurant => restaurant.is_open).sort((a,b) => b.rating-a.rating);
+      const best = ranked.filter((restaurant,index) => ranked.findIndex(other => other.city === restaurant.city) === index);
+      const collectionHeading = document.createElement("h2");
+      collectionHeading.className = "collection-heading";
+      collectionHeading.textContent = "Find your next favourite";
+      collections.before(collectionHeading);
       const heading = document.createElement("h2");
       heading.textContent = "Well-loved kitchens";
       list.before(heading);
@@ -107,8 +112,11 @@ window.addEventListener?.("twiggy-ready", async () => {
       let category = "";
       const filterMenu = () => {
         const query = search.value.trim().toLowerCase();
-        for (const card of list.children) {
+        for (const card of list.querySelectorAll(".browse-card")) {
           card.hidden = !card.textContent.toLowerCase().includes(query) || Boolean(category && card.dataset.diet !== category);
+        }
+        for (const section of list.querySelectorAll(".menu-section")) {
+          section.hidden = ![...section.querySelectorAll(".browse-card")].some(card => !card.hidden);
         }
       };
       for (const [label,value] of [["All dishes",""],["Vegetarian","veg"],["Egg","egg"],["Non-vegetarian","nonveg"]]) {
@@ -194,6 +202,44 @@ window.addEventListener?.("twiggy-ready", async () => {
     list.after(more);
     render();
     if (selected) while (offset < rows.length) render();
+    if (selected) {
+      const sections = new Map();
+      const categoryFor = name => {
+        if (/juice|lassi|coffee|tea\b|shake|lemonade/i.test(name)) return "Drinks";
+        if (/gulab|rasmalai|brownie|ice cream|dessert|sweet/i.test(name)) return "Desserts";
+        if (/samosa|tikka|pakora|vada|dhokla|chaat|salad|kebab/i.test(name)) return "Starters & snacks";
+        if (/dosa|idli|upma|poori|puri|pongal/i.test(name)) return "Breakfast & tiffin";
+        if (/naan|roti|paratha|kulcha|bread/i.test(name)) return "Breads";
+        return "Lunch & dinner";
+      };
+      const sectionNav = document.createElement("nav");
+      sectionNav.className = "menu-section-nav";
+      sectionNav.setAttribute("aria-label","Restaurant menu sections");
+      for (const card of [...list.children]) {
+        const categoryName = categoryFor(card.querySelector("h3").textContent);
+        if (!sections.has(categoryName)) {
+          const section = document.createElement("section");
+          section.className = "menu-section";
+          section.id = "menu-section-" + sections.size;
+          const heading = document.createElement("h2");
+          heading.textContent = categoryName;
+          section.append(heading);
+          sections.set(categoryName,section);
+        }
+        sections.get(categoryName).append(card);
+      }
+      for (const [name,section] of sections) {
+        const link = document.createElement("a");
+        link.href = "#" + section.id;
+        link.textContent = name + " (" + section.querySelectorAll(".browse-card").length + ")";
+        sectionNav.append(link);
+      }
+      list.replaceChildren(...sections.values());
+      const layout = document.createElement("div");
+      layout.className = "restaurant-menu-layout";
+      list.before(layout);
+      layout.append(sectionNav,list);
+    }
   } catch (error) { status.textContent = error.message; }
 });
 let token, version, quote, choices = [], orderId = sessionStorage.getItem("twiggy.order");
