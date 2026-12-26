@@ -119,6 +119,10 @@ const server = http.createServer(async (req,res) => {
       res.setHeader("content-type","text/html; charset=utf-8");
       return res.end(await readFile("web/signin.html"));
     }
+    if (req.method === "GET" && ["/menu","/orders","/account"].includes(req.url ?? "")) {
+      res.setHeader("content-type","text/html; charset=utf-8");
+      return res.end(await readFile("web" + req.url + ".html"));
+    }
     if (req.method === "GET" && req.url === "/credits") {
       res.setHeader("content-type","text/html; charset=utf-8");
       return res.end(await readFile("web/credits.html"));

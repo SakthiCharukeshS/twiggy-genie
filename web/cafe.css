@@ -378,6 +378,22 @@ footer { color: #fff2d9; }
   border: 1px solid #e6ad677c; border-radius: 20px; background: #38170da8;
 }
 .welcome-regions a:hover { background: #75401f; }
+.section-page { background: #3a1b10 url("/cafe-hall-evening.webp") center top / cover fixed; }
+.section-shell { width: min(1100px, calc(100% - 32px)); margin: 70px auto; padding: clamp(24px, 5vw, 60px); border: 1px solid #b98555; border-radius: 18px; background: #4b2819e8; color: #fff0d3; box-shadow: 0 16px 50px #1d0c08aa; }
+.section-shell h1 { margin: 8px 0; font-size: clamp(2.5rem, 6vw, 5rem); }
+.section-lede { max-width: 55ch; color: #f2d8b4; font-size: 1.08rem; }
+.section-shell .hero-action { margin-top: 12px; }
+.service-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 42px; }
+.service-grid a { display: flex; flex-direction: column; gap: 7px; min-height: 125px; padding: 18px; border: 1px solid #d49b5c; border-radius: 12px; background: #6b391fe8; text-decoration: none; }
+.service-grid a:hover { background: #844c29; transform: translateY(-2px); }
+.service-grid strong { color: #ffd083; font: 1.15rem Georgia, serif; }
+.service-grid span { color: #f1d8b9; font-size: .88rem; }
+.empty-state { max-width: 520px; margin: 40px 0 0; padding: 34px; border: 1px solid #c48a55; border-radius: 15px; background: #6a391fe8; }
+.empty-state h2 { margin: 8px 0; font-size: 2rem; }
+.empty-state p { color: #f1d8b9; }
+.empty-mark { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #f0bd6f; color: #4b2819; font-size: 1.4rem; }
+@media (max-width: 760px) { .section-shell { margin: 20px auto; padding: 24px 18px; } .service-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 430px) { .service-grid { grid-template-columns: 1fr; } }
 @media (max-width: 760px) {
   .welcome-header { padding: 13px 16px; }
   .welcome-header nav { gap: 10px; font-size: .78rem; }

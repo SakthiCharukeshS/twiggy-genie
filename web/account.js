@@ -86,6 +86,6 @@ window.addEventListener("twiggy-ready",() => {
     }
   }).catch(error => { status.textContent = error.message; });
 });
-document.querySelector('a[href="#account"]').addEventListener("click",() => {
+document.querySelector('a[href="#account"]')?.addEventListener("click", () => {
   document.getElementById("account").open = true;
 });
