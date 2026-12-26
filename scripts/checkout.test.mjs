@@ -131,10 +131,12 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
   await ok(guest,"set_cart_quantity",{dish_id:substitute.id,quantity:0});
   assert.equal((await invoke(guest,"add_to_cart",{dish_id:dish.id,quantity:2,max_total:dish.price})).isError,true);
   assert.deepEqual(await ok(guest,"view_cart"),[]);
-  await ok(guest,"add_to_cart",{dish_id:dish.id,max_total:dish.price});
+  const payable = Math.round((dish.price * 1.05 + 30)*100)/100;
+  assert.equal((await invoke(guest,"add_to_cart",{dish_id:dish.id,max_total:dish.price})).isError,true);
+  await ok(guest,"add_to_cart",{dish_id:dish.id,max_total:payable});
   assert.equal((await invoke(guest,"set_cart_quantity",{dish_id:dish.id,quantity:2})).isError,true);
   assert.equal((await ok(guest,"view_cart"))[0].quantity,1);
-  assert.equal((await ok(guest,"preview_order")).max_total,dish.price);
+  assert.equal((await ok(guest,"preview_order")).max_total,payable);
   await ok(guest,"set_cart_quantity",{dish_id:dish.id,quantity:0});
   await ok(guest,"add_to_cart",{dish_id:dish.id,quantity:Math.ceil(2001/dish.price)});
   const highValue = await ok(guest,"preview_order");

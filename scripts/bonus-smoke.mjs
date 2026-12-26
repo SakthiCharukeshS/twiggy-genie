@@ -33,13 +33,13 @@ export async function bonusSmoke(base,{liveWeather=false}={}) {
     const group = {group_id:invite.group_id};
     assert.equal((await guest.invoke("view_group_cart",group)).isError,true);
     assert.equal((await guest.call("join_group_order",group)).member_count,2);
-    const text = "mujhe do dosa 600 ke andar, moongfali mat daalna";
+    const text = "mujhe do dosa 650 ke andar, moongfali mat daalna";
     const search = await fetch(new URL("/api/genie/search",base),{
       method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+guest.token},
       body:JSON.stringify({text,...group})
     }).then(r=>r.json());
     assert.equal(search.quantity,2);
-    assert.equal(search.constraints.max_total,600);
+    assert.equal(search.constraints.max_total,650);
     assert.ok(search.constraints.allergens.includes("peanut"));
     const dish = search.rows[0].dishes[0];
     const added = await guest.call("add_group_item",{...group,dish_id:dish.id,quantity:search.quantity,...search.constraints});
@@ -48,7 +48,7 @@ export async function bonusSmoke(base,{liveWeather=false}={}) {
     assert.equal((await guest.invoke("preview_order")).isError,true);
     const quote = await host.call("preview_order");
     assert.equal(quote.items[0].quantity,2);
-    assert.ok(quote.total<=600);
+    assert.ok(quote.total<=650);
     const order = await host.call("place_order",{confirmation_id:quote.confirmation_id,approved:true});
     assert.equal((await host.call("track_order",{order_id:order.order_id})).order_id,order.order_id);
     assert.equal((await guest.invoke("view_group_cart",group)).isError,true);

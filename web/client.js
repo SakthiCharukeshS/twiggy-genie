@@ -388,10 +388,13 @@ async function refreshCart() {
   if (cart.every(item => Number.isFinite(item.price))) {
     const total = document.createElement("strong");
     total.className = "note-total";
-    const subtotal = cart.reduce((sum,item) => sum + item.price * item.quantity,0);
+    const response = await fetch("/api/cart/bill" + (group ? "?group=" + encodeURIComponent(group.group_id) : ""),{headers:{Authorization:"Bearer " + token}});
+    if (!response.ok) throw Error("Could not calculate the final bill.");
+    const billing = await response.json();
+    const money = amount => "₹" + amount.toFixed(2);
     const bill = document.createElement("dl");
     bill.className = "cart-bill";
-    for (const [label,amount] of [["Item total","₹" + subtotal.toFixed(2)],["Delivery fee","₹0.00"],["Platform fee","₹0.00"],["GST","₹0.00"]]) {
+    for (const [label,amount] of [["Item total",money(billing.subtotal)],["Delivery fee",money(billing.delivery_fee)],["Platform fee",money(billing.platform_fee)],["Demo GST (5%)",money(billing.gst)]]) {
       const term = document.createElement("dt");
       const value = document.createElement("dd");
       term.textContent = label;
@@ -399,11 +402,11 @@ async function refreshCart() {
       bill.append(term,value);
     }
     panel.append(bill);
-    total.textContent = "Total   ₹" + subtotal.toFixed(2);
+    total.textContent = "Total   " + money(billing.total);
     panel.append(total);
     const note = document.createElement("small");
     note.className = "billing-note";
-    note.textContent = "Demo checkout · Delivery, platform fees and GST are set to ₹0.";
+    note.textContent = "Simulated billing · ₹25 delivery + ₹5 platform fee + illustrative 5% GST on food.";
     panel.append(note);
   }
 }

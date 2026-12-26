@@ -19,8 +19,10 @@ const cartLine = z.object({
   maxTotal:z.number().nonnegative().optional(),allergens:z.array(z.string()).optional()
 });
 const delivery = z.object({city:id,addressLabel:z.string().optional()});
+const billing = z.object({subtotal:z.number(),delivery_fee:z.number(),platform_fee:z.number(),gst:z.number(),total:z.number(),gst_rate:z.number(),demo:z.boolean()});
 const status = z.enum(["PLACED","ACCEPTED","PREPARING","OUT_FOR_DELIVERY","DELIVERED","CANCELLED"]);
 const order = {
+  billing:billing.optional(),
   order_id:id,userId:id,status,eta:eta.optional(),delivery:delivery.optional(),
   items:z.array(cartLine),createdAt:z.string(),
   events:z.array(z.object({status,at:z.string()}))
@@ -34,6 +36,7 @@ const outputs: Record<string,z.ZodRawShape> = {
   view_cart:{items:z.array(cartLine.extend({name:id.optional(),price:z.number().nonnegative().optional()}))},
   replace_cart_item:{items:z.array(cartLine)},
   preview_order:{
+    billing,
     items:z.array(cartLine.extend({dish,eta:eta.optional()})),total:z.number().nonnegative(),
     max_total:z.number().nonnegative().optional(),eta:eta.optional(),delivery,
     confirmation_id:id,requires_budget_approval:z.boolean(),

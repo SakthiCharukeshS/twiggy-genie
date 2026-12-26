@@ -177,6 +177,19 @@ const server = http.createServer(async (req,res) => {
       return json(res,signup ? 201 : 200,{token});
     }
     const user=auth(req); if (!user) return json(res,401,{error:"Bearer token required"});
+    if (req.method === "GET" && pathname === "/api/cart/bill") {
+      const groupId = new URL(req.url!,"http://localhost").searchParams.get("group");
+      let owner = user;
+      if (groupId) {
+        const group = groups.get(groupId);
+        if (!group || group.expires <= Date.now() || !group.members.includes(user.id)) return json(res,403,{error:"Group access denied"});
+        const host = [...users.values()].find(person => person.id === group.hostId);
+        if (!host) return json(res,404,{error:"Group unavailable"});
+        owner = host;
+      }
+      const lines = carts.get(owner.id) ?? [];
+      return json(res,200,quoteCart(lines,owner.profile).billing);
+    }
     if (req.method === "GET" && req.url === "/api/orders") {
       return json(res,200,[...orders.values()].filter(order => order.userId === user.id).map(order => ({
         order_id:order.order_id,status:order.status,createdAt:order.createdAt,
@@ -247,7 +260,7 @@ const server = http.createServer(async (req,res) => {
             if (stream) event({type:"tool",name:"search_restaurants",state:"running",detail:item.name});
             const rows = await callTool("search_restaurants",{
               ...plan.search,keywords:[item.keyword],
-              max_price:Math.min(profile.budget,(plan.maxTotal ?? Infinity)/item.quantity)
+              max_price:Math.max(0,(Math.min(profile.budget,plan.maxTotal ?? Infinity)-30)/1.05/item.quantity)
             },{...user,profile});
             if (stream) event({type:"tool",name:"search_restaurants",state:"done",detail:item.name});
             groups.push({...item,rows});
@@ -256,7 +269,9 @@ const server = http.createServer(async (req,res) => {
             constraints:{max_total:plan.maxTotal,allergens:plan.search.allergens}});
         }
         if (stream) event({type:"tool",name:"search_restaurants",state:"running"});
-        const rows = await callTool("search_restaurants",{...plan.search,keywords:plan.keywords},{...user,profile});
+        const available = Math.min(profile.budget,plan.maxTotal ?? Infinity);
+        const rows = await callTool("search_restaurants",{...plan.search,keywords:plan.keywords,
+          max_price:Math.min(plan.search.max_price ?? Infinity,Math.max(0,(available-30)/1.05/plan.quantity))},{...user,profile});
         if (stream) event({type:"tool",name:"search_restaurants",state:"done"});
         return finish({rows,tools:["search_restaurants"],emptyMessage:plan.search.restaurant_name
           ? "No matching dishes from that restaurant. Check its name or try another."
@@ -294,12 +309,18 @@ function quoteCart(lines: CartLine[], profile: Profile) {
       eta:deliveryEstimate(restaurant,dish.prep_minutes,profile)};
   });
   if (new Set(items.map(item => item.dish.restaurant_id)).size > 1) throw Error("Use one restaurant per cart");
-  const total = items.reduce((sum,item) => sum + Math.round(item.dish.price * 100) * item.quantity,0) / 100;
+  const subtotal = items.reduce((sum,item) => sum + Math.round(item.dish.price * 100) * item.quantity,0) / 100;
+  const delivery_fee = items.length ? 25 : 0;
+  const platform_fee = items.length ? 5 : 0;
+  // Illustrative demo tax, not a representation of a restaurant's tax invoice.
+  const gst = Math.round(subtotal * 5) / 100;
+  const total = Math.round((subtotal + delivery_fee + platform_fee + gst) * 100) / 100;
+  const billing = {subtotal,delivery_fee,platform_fee,gst,total,gst_rate:5,demo:true};
   const cap = Math.min(...lines.map(line => line.maxTotal ?? Infinity));
   if (total > cap) throw Error("Cart exceeds the explicit spending limit");
   const eta = items.reduce<(typeof items)[number]["eta"]>((slowest,item) =>
     item.eta && (!slowest || item.eta.minutes > slowest.minutes) ? item.eta : slowest,undefined);
-  return {items,total,eta,max_total:Number.isFinite(cap) ? cap : undefined};
+  return {items,total,billing,eta,max_total:Number.isFinite(cap) ? cap : undefined};
 }
 
 function closeGroups(hostId:string) {
@@ -449,7 +470,7 @@ async function callTool(name:string,a:any,user:User):Promise<unknown> {
     const createdAt = new Date().toISOString();
     const order = {order_id,userId:user.id,status:"PLACED",eta:priced.eta,
       delivery:{city:user.profile.city,addressLabel:user.profile.addressLabel},
-      items:own.map(item=>({...item})),createdAt,events:[{status:"PLACED",at:createdAt}]};
+      billing:priced.billing,items:own.map(item=>({...item})),createdAt,events:[{status:"PLACED",at:createdAt}]};
     orders.set(order_id,order);
     carts.set(user.id,[]);
     closeGroups(user.id);

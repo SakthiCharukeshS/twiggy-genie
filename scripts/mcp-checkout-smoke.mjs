@@ -31,10 +31,10 @@ export async function checkoutSmoke(base) {
     const dish = restaurant.dishes[0];
     const menu = await call("get_menu",{restaurant_id:restaurant.id});
     assert.ok(menu.dishes.some(item=>item.id===dish.id));
-    await call("add_to_cart",{dish_id:dish.id,quantity:1,max_total:300},"items");
+    await call("add_to_cart",{dish_id:dish.id,quantity:1,max_total:400},"items");
     assert.equal((await call("view_cart",{},"items")).items[0].dishId,dish.id);
     const quote = await call("preview_order");
-    assert.equal(quote.total,dish.price);
+    assert.equal(quote.total,Math.round((dish.price * 1.05 + 30)*100)/100);
     const refused = await client.callTool({name:"place_order",arguments:{
       confirmation_id:quote.confirmation_id,approved:false
     }});
