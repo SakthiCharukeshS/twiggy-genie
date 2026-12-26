@@ -28,7 +28,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .browse-card img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; margin-bottom: 12px; }
 .browse-card button { display: block; margin-top: 10px; }
 .catalog-browser, .catalog-checkout { display: none; }
-.journey .hero, .journey .counter, .catalog-page .review-button { display: none; }
+.journey .hero, .checkout-page .counter, .catalog-page .review-button { display: none; }
+.catalog-page .workspace { grid-template-areas: "menu cart" "genie cart"; align-items: start; }
+.catalog-page .catalog-browser { grid-area: menu; }
+.catalog-page .counter { grid-area: genie; min-width: 0; }
+.catalog-page .order { grid-area: cart; position: sticky; top: 16px; max-height: calc(100dvh - 32px); overflow: auto; }
+.catalog-page .browse-card { border-color: #c49053; border-top: 3px solid #52603b; }
+.catalog-page .browse-card a { display: inline-block; margin-top: 6px; }
+@media (max-width: 760px) {
+  .catalog-page .workspace { grid-template-areas: "menu" "cart" "genie"; }
+  .catalog-page .order { position: static; max-height: none; }
+}
 .catalog-page .catalog-browser { display: block; grid-column: auto; align-self: start; }
 .catalog-page .catalog-checkout { display: inline-flex; }
 .checkout-page .workspace { display: block; max-width: 720px; }

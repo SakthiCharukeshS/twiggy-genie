@@ -3,7 +3,7 @@ const byId = id => document.getElementById(id);
 window.addEventListener?.("twiggy-ready", async () => {
   const form = byId("browse-form");
   const path = location.pathname;
-  if (!form || !["/menu", "/restaurant", "/checkout"].includes(path)) return;
+  if (!form || !["/app", "/menu", "/restaurant", "/checkout"].includes(path)) return;
   if (path === "/checkout") {
     try { await preview(); }
     catch (error) { byId("checkout").textContent = error.message; }

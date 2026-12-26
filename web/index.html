@@ -15,7 +15,8 @@
         <span>Twiggy <em>Genie</em></span>
       </a>
       <nav aria-label="Quick links">
-        <a href="/menu">Menu</a>
+        <a href="/app">Menu</a>
+        <a href="#voice-order">Voice order</a>
         <a href="/orders">Orders</a>
         <a href="#signin-modal" onclick="document.getElementById('signin-modal').showModal(); document.querySelector('#modal-email').focus(); return false">Sign in</a>
         <a class="cart-link" href="#order">Cart</a>
@@ -39,6 +40,7 @@
       <h2 id="browse-title">Find your next favourite</h2>
       <a href="/menu">Browse all restaurants</a>
       <p>Pick your city, pull up a menu, and let us take your order.</p>
+      <nav class="quick-picks" aria-label="Popular dishes"><a href="/menu?q=dosa">Dosa</a><a href="/menu?q=idli">Idli</a><a href="/menu?q=biryani">Biryani</a></nav>
       <form id="browse-form" action="/menu" class="control-row">
         <label>City <select name="city"><option value="">All cities</option><option>Bengaluru</option><option>Mumbai</option><option>Chennai</option><option>Delhi</option><option>Pune</option><option>Hyderabad</option></select></label>
         <label>Dish or restaurant <input name="q" placeholder="Dosa, biryani, paneer…"></label>
@@ -50,7 +52,7 @@
       </form>
       <p id="browse-status" role="status"></p>
       <div id="browse-list" class="browse-list"></div>
-      <a href="/app#voice-order">🎙 Tell Genie your whole order</a>
+      <a href="#voice-order">🎙 Tell Genie your whole order</a>
       <p>Speak naturally, review your transcript, then let Genie help with dishes, quantities and checkout approval.</p>
     </section>
     <section class="panel counter" aria-labelledby="counter-title">
@@ -100,7 +102,7 @@
     <aside class="panel order" id="order" aria-labelledby="cart-title">
       <div class="order-heading">
         <span class="eyebrow">YOUR TABLE</span>
-        <h2 id="cart-title">Live cart</h2>
+        <h2 id="cart-title">Your order note</h2>
       </div>
       <div class="order-body">
         <div id="cart" aria-live="polite">Your cart is empty.</div>
