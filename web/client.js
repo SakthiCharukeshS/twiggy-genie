@@ -5,6 +5,10 @@ window.addEventListener?.("twiggy-ready", async () => {
   const path = location.pathname;
   if (!form || !["/app", "/menu", "/restaurant", "/checkout"].includes(path)) return;
   if (path === "/checkout") {
+    if (!cart.length && orderId) {
+      await track();
+      return;
+    }
     try { await preview(); }
     catch (error) { byId("checkout").textContent = error.message; }
     return;
@@ -298,7 +302,8 @@ async function track() {
   const order = await tool("track_order",{order_id:orderId});
   const timeline = order.events.map(event => event.status.replaceAll("_"," ")).join(" → ");
   const trackingPanel = byId("tracking");
-  trackingPanel.textContent = "Order " + orderId + " · " + timeline + estimateText(order.eta);
+  trackingPanel.textContent = "Order " + orderId + " · " + timeline +
+    (["DELIVERED","CANCELLED"].includes(order.status) ? "" : estimateText(order.eta));
   trackingPanel.append(button("Refresh tracking",track));
   say(timeline + (order.status === "DELIVERED" || order.status === "CANCELLED" ? "" : estimateText(order.eta)));
 }
@@ -530,7 +535,9 @@ window.listenForOrder = () => {
       catch { microphoneStopped = true; }
     }
     activeRecognition = undefined;
-    if (/^(Starting microphone|Listening)/.test(status.textContent)) status.textContent = "Listening ended. Try again or type.";
+    if (/^(Starting microphone|Listening)/.test(status.textContent)) status.textContent = byId("q").value.trim()
+      ? "Recording stopped. Review your transcript, then press Search."
+      : "Recording stopped. No speech was captured. Try again or type your order.";
   };
   try {
     status.textContent = "Starting microphone…";
