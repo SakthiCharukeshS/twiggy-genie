@@ -440,6 +440,9 @@ footer { color: #fff2d9; }
 .cartline button { padding:5px 10px; }
 @media(max-width:760px) { .catalog-page .workspace { grid-template-columns:minmax(0,1fr); } .catalog-browser .control-row { grid-template-columns:1fr 1fr; } }
 .site-header .brand { color:#fff1d2; }
+.catalog-page:not(.discovery-page) .collection-strip,.catalog-page:not(.discovery-page) .browse-intro { display:none; }
+.discovery-page #browse-list { grid-template-columns:repeat(4,minmax(0,1fr)); }
+@media(max-width:760px) { .discovery-page #browse-list { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 .discovery-page .collection-strip { align-items:start; }
 .discovery-page .collection-strip a { min-height:115px; }
 .discovery-page .collection-heading { order:2!important; margin:0 0 16px!important; }

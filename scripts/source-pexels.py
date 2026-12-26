@@ -12,6 +12,7 @@ photos = {
     "paratha":33428723,"bread-curry":20446423,
     "Delhi":3492589,"Hyderabad":12436005,"Mumbai":3454027,
     "Bengaluru":15021282,"Chennai":40624007,"Pune":34234571,
+    "Mumbai-extra":21319632,"Bengaluru-extra":23973679,
 }
 def download(entry):
     key, number = entry

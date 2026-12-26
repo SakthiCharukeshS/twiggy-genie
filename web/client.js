@@ -61,6 +61,10 @@ window.addEventListener?.("twiggy-ready", async () => {
       byId("browse-title").textContent = "What are you craving today?";
       const ranked = [...restaurants].filter(restaurant => restaurant.is_open).sort((a,b) => b.rating-a.rating);
       const best = ranked.filter((restaurant,index) => ranked.findIndex(other => other.city === restaurant.city) === index);
+      for (const city of ["Mumbai","Bengaluru"]) {
+        const extra = ranked.find(restaurant => restaurant.city === city && !best.includes(restaurant));
+        if (extra) best.push(extra);
+      }
       const collectionHeading = document.createElement("h2");
       collectionHeading.className = "collection-heading";
       collectionHeading.textContent = "Find your next favourite";
@@ -71,7 +75,8 @@ window.addEventListener?.("twiggy-ready", async () => {
       for (const restaurant of best) {
         const link = document.createElement("a");
         link.className = "browse-card kitchen-card";
-        link.style.backgroundImage = 'linear-gradient(0deg,rgba(24,13,7,.95),rgba(24,13,7,.15)),url("/photo-' + restaurant.city + '.webp")';
+        const photoKey = best.indexOf(restaurant) >= 6 ? restaurant.city + "-extra" : restaurant.city;
+        link.style.backgroundImage = 'linear-gradient(0deg,rgba(24,13,7,.95),rgba(24,13,7,.15)),url("/photo-' + photoKey + '.webp")';
         link.href = "/restaurant?id=" + restaurant.id;
         const title = document.createElement("h3");
         title.textContent = restaurant.name;
@@ -210,7 +215,8 @@ window.addEventListener?.("twiggy-ready", async () => {
         if (/samosa|tikka|pakora|vada|dhokla|chaat|salad|kebab/i.test(name)) return "Starters & snacks";
         if (/dosa|idli|upma|poori|puri|pongal/i.test(name)) return "Breakfast & tiffin";
         if (/naan|roti|paratha|kulcha|bread/i.test(name)) return "Breads";
-        return "Lunch & dinner";
+        if (/thali|rice|biryani|pulao/i.test(name)) return "Lunch";
+        return "Dinner";
       };
       const sectionNav = document.createElement("nav");
       sectionNav.className = "menu-section-nav";
