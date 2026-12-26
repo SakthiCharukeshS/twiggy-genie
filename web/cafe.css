@@ -441,7 +441,7 @@ footer { color: #fff2d9; }
 @media(max-width:760px) { .catalog-page .workspace { grid-template-columns:minmax(0,1fr); } .catalog-browser .control-row { grid-template-columns:1fr 1fr; } }
 .site-header .brand { color:#fff1d2; }
 @font-face { font-family:Samarkan; src:local("Samarkan"),local("Samarkan Normal"); font-display:swap; }
-.brand,.welcome-brand { font-family:Samarkan,"Palatino Linotype",Georgia,serif!important; }
+.brand,.welcome-brand { font-family:Samarkan,"Yatra One",Georgia,serif!important; }
 .restaurant-page .collection-strip,.restaurant-page .browse-intro,.restaurant-page #browse-form { display:none!important; }
 .restaurant-page .catalog-browser { padding:32px; }
 .restaurant-summary { padding:18px 0; border-bottom:1px solid #aa8055; line-height:1.7; }
