@@ -10,7 +10,7 @@
 <body class="welcome-page">
   <header class="welcome-header">
     <a class="welcome-brand" href="/">✦ Twiggy <em>Genie</em></a>
-    <nav aria-label="Welcome navigation"><a href="/app">Menu</a><a href="/app#regional-flavours">Regional flavours</a><a href="/signin">Sign in</a></nav>
+    <nav aria-label="Welcome navigation"><a href="/app">Menu</a><a href="/app#regional-flavours">Regional flavours</a><a href="#signin-modal" onclick="document.getElementById('signin-modal').showModal(); document.querySelector('#modal-email').focus(); return false">Sign in</a></nav>
   </header>
   <main class="entrance">
     <div class="entrance-card">
@@ -19,10 +19,26 @@
       <p>Explore regional favourites from across India, then order at your own pace.</p>
       <div class="entrance-actions">
         <a class="hero-action" href="/app">Explore menu <span aria-hidden="true">→</span></a>
-        <a class="guest-link" href="/signin">Sign in</a>
+        <a class="guest-link" href="#signin-modal" onclick="document.getElementById('signin-modal').showModal(); document.querySelector('#modal-email').focus(); return false">Sign in</a>
       </div>
     </div>
     <nav class="welcome-regions" aria-label="Regional menu"><a href="/app">Breakfast favourites</a><a href="/app">Indian meals</a><a href="/app">Regional specials</a></nav>
   </main>
+  <dialog id="signin-modal" class="signin-modal" aria-labelledby="modal-signin-title">
+    <form method="dialog" class="modal-close-row"><button aria-label="Close sign in">×</button></form>
+    <section class="signin-card">
+      <span class="eyebrow">CAFÉ ACCOUNT</span>
+      <h2 id="modal-signin-title">Welcome back.</h2>
+      <p id="modal-signin-description">Sign in to save your delivery details and food preferences.</p>
+      <form id="signin-form">
+        <label>Email <input id="modal-email" name="email" type="email" autocomplete="email" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" minlength="10" maxlength="128" required></label>
+        <button type="submit" id="signin-submit">Sign in</button>
+      </form>
+      <p id="signin-status" role="status" aria-live="polite"></p>
+      <button type="button" class="mode-switch" id="mode-switch">Create an account</button>
+    </section>
+  </dialog>
+  <script src="/signin.js" type="module"></script>
 </body>
 </html>

@@ -113,7 +113,7 @@ const server = http.createServer(async (req,res) => {
     }
     if (req.method === "GET" && req.url === "/") {
       res.setHeader("content-type","text/html; charset=utf-8");
-      return res.end(await readFile("web/index.html"));
+      return res.end(await readFile("web/welcome.html"));
     }
     if (req.method === "GET" && req.url === "/signin") {
       res.setHeader("content-type","text/html; charset=utf-8");
