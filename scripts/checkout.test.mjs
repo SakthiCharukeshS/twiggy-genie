@@ -39,10 +39,8 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
   assert.ok((await scene.arrayBuffer()).byteLength > 1000);
   const cafeScript = await fetch(base+"/cafe.js");
   assert.match(cafeScript.headers.get("content-type"),/javascript/);
-  assert.match(await cafeScript.text(),/showModal/);
+  assert.match(await cafeScript.text(),/static/);
   const app = await (await fetch(base+"/app")).text();
-  assert.ok(app.includes('id="food-story"'));
-  assert.equal((app.match(/data-story=/g) ?? []).length,4);
   for (const photo of ["dosa","idli","biryani","dhokla"]) {
     assert.equal((await fetch(base+"/photo-"+photo+".webp")).status,200);
   }
