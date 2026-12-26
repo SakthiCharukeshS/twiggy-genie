@@ -297,6 +297,9 @@ async function track() {
   if (!orderId) return say("Place an order to track it.");
   const order = await tool("track_order",{order_id:orderId});
   const timeline = order.events.map(event => event.status.replaceAll("_"," ")).join(" → ");
+  const trackingPanel = byId("tracking");
+  trackingPanel.textContent = "Order " + orderId + " · " + timeline + estimateText(order.eta);
+  trackingPanel.append(button("Refresh tracking",track));
   say(timeline + (order.status === "DELIVERED" || order.status === "CANCELLED" ? "" : estimateText(order.eta)));
 }
 function showTracking() {
