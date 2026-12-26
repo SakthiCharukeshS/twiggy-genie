@@ -2,6 +2,8 @@ const form = document.querySelector("#signin-form");
 const status = document.querySelector("#signin-status");
 const switchButton = document.querySelector("#mode-switch");
 const submit = document.querySelector("#signin-submit");
+const title = document.querySelector("#modal-signin-title, #signin-title");
+const description = document.querySelector("#modal-signin-description, #signin-description");
 if (!form || !status || !switchButton || !submit) {
   // The app page does not always render the account modal.
 } else {
@@ -9,8 +11,8 @@ let signup = false;
 
 switchButton.addEventListener("click", () => {
   signup = !signup;
-  document.querySelector("#signin-title").textContent = signup ? "Join the café." : "Welcome back.";
-  document.querySelector("#signin-description").textContent = signup
+  title.textContent = signup ? "Join the café." : "Welcome back.";
+  description.textContent = signup
     ? "Create an account to save your delivery details and preferences."
     : "Sign in to save your delivery details and food preferences.";
   form.elements.password.autocomplete = signup ? "new-password" : "current-password";
