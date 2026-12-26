@@ -440,6 +440,12 @@ footer { color: #fff2d9; }
 .cartline button { padding:5px 10px; }
 @media(max-width:760px) { .catalog-page .workspace { grid-template-columns:minmax(0,1fr); } .catalog-browser .control-row { grid-template-columns:1fr 1fr; } }
 .site-header .brand { color:#fff1d2; }
+.discovery-page .collection-strip { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); overflow:visible; }
+.discovery-page .collection-strip a { min-width:0; white-space:normal; }
+.discovery-page .collection-strip img { width:100%; max-width:130px; margin-inline:auto; aspect-ratio:1; height:auto; }
+.discovery-page .kitchen-card { background-size:cover!important; background-position:center!important; min-height:180px; display:flex; flex-direction:column; justify-content:flex-end; color:#fff0d3!important; }
+.discovery-page .kitchen-card h3 { color:#fff0d3; }
+@media(max-width:760px) { .discovery-page .collection-strip { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; } }
 @font-face { font-family:Samarkan; src:local("Samarkan"),local("Samarkan Normal"); font-display:swap; }
 .brand,.welcome-brand { font-family:Samarkan,"Yatra One",Georgia,serif!important; }
 .restaurant-page .collection-strip,.restaurant-page .browse-intro,.restaurant-page #browse-form { display:none!important; }

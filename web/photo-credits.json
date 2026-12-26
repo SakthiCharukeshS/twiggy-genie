@@ -38,5 +38,125 @@
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "changes": "Resized and converted to WebP"
+  },
+  "samosa": {
+    "source": "https://www.pexels.com/photo/14883757/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "changes": "Resized and converted to WebP"
+  },
+  "gulab": {
+    "source": "https://www.pexels.com/photo/15014919/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "changes": "Resized and converted to WebP"
+  },
+  "paneer": {
+    "source": "https://www.pexels.com/photo/29173105/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "changes": "Resized and converted to WebP"
+  },
+  "dal": {
+    "source": "https://www.pexels.com/photo/12737916/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "changes": "Resized and converted to WebP"
+  },
+  "pav": {
+    "source": "https://www.pexels.com/photo/5410400/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "changes": "Resized and converted to WebP"
+  },
+  "chole": {
+    "source": "https://www.pexels.com/photo/11818239/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "changes": "Resized and converted to WebP"
+  },
+  "vada": {
+    "source": "https://www.pexels.com/photo/37421009/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "changes": "Resized and converted to WebP"
+  },
+  "fish": {
+    "source": "https://www.pexels.com/photo/35532828/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "changes": "Resized and converted to WebP"
+  },
+  "naan": {
+    "source": "https://www.pexels.com/photo/38163958/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "changes": "Resized and converted to WebP"
+  },
+  "rice": {
+    "source": "https://www.pexels.com/photo/4595316/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "changes": "Resized and converted to WebP"
+  },
+  "rasmalai": {
+    "source": "https://www.pexels.com/photo/39973385/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "changes": "Resized and converted to WebP"
+  },
+  "brownie": {
+    "source": "https://www.pexels.com/photo/33312981/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "changes": "Resized and converted to WebP"
+  },
+  "paratha": {
+    "source": "https://www.pexels.com/photo/33428723/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "changes": "Resized and converted to WebP"
+  },
+  "bread-curry": {
+    "source": "https://www.pexels.com/photo/20446423/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "changes": "Resized and converted to WebP"
+  },
+  "Delhi": {
+    "source": "https://www.pexels.com/photo/3492589/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "changes": "Resized and converted to WebP"
+  },
+  "Hyderabad": {
+    "source": "https://www.pexels.com/photo/12436005/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "changes": "Resized and converted to WebP"
+  },
+  "Mumbai": {
+    "source": "https://www.pexels.com/photo/3454027/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "changes": "Resized and converted to WebP"
+  },
+  "Bengaluru": {
+    "source": "https://www.pexels.com/photo/15021282/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "changes": "Resized and converted to WebP"
+  },
+  "Chennai": {
+    "source": "https://www.pexels.com/photo/40624007/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "changes": "Resized and converted to WebP"
+  },
+  "Pune": {
+    "source": "https://www.pexels.com/photo/34234571/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "changes": "Resized and converted to WebP"
   }
 }

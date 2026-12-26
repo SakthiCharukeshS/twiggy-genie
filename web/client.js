@@ -45,6 +45,19 @@ window.addEventListener?.("twiggy-ready", async () => {
     const {restaurants, dishes} = await response.json();
     if (path === "/app") {
       document.body.classList.add("discovery-page");
+      const collections = document.querySelector(".collection-strip");
+      collections.replaceChildren();
+      const foods = [["Dosa","dosa"],["Idli","idli"],["Biryani","biryani"],["Dhokla","dhokla"],["Samosa","samosa"],["Gulab jamun","gulab"],["Paneer tikka","paneer"],["Dal makhani","dal"],["Pav bhaji","pav"],["Chole bhature","chole"],["Medu vada","vada"],["Fish curry","fish"],["Naan","naan"],["Lemon rice","rice"],["Rasmalai","rasmalai"],["Chocolate brownie","brownie"],["Paratha","paratha"],["Bread & curry","bread-curry"]];
+      for (const [name,key] of foods) {
+        const link = document.createElement("a");
+        link.href = "/menu?q=" + encodeURIComponent(name === "Bread & curry" ? "naan" : name);
+        const image = document.createElement("img");
+        image.src = "/photo-" + key + ".webp";
+        image.alt = name;
+        image.loading = "lazy";
+        link.append(image,document.createTextNode(name));
+        collections.append(link);
+      }
       byId("browse-title").textContent = "What are you craving today?";
       const best = [...restaurants].filter(restaurant => restaurant.is_open).sort((a,b) => b.rating-a.rating).slice(0,8);
       const heading = document.createElement("h2");
@@ -53,6 +66,7 @@ window.addEventListener?.("twiggy-ready", async () => {
       for (const restaurant of best) {
         const link = document.createElement("a");
         link.className = "browse-card kitchen-card";
+        link.style.backgroundImage = 'linear-gradient(0deg,rgba(24,13,7,.95),rgba(24,13,7,.15)),url("/photo-' + restaurant.city + '.webp")';
         link.href = "/restaurant?id=" + restaurant.id;
         const title = document.createElement("h3");
         title.textContent = restaurant.name;
