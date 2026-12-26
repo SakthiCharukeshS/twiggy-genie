@@ -33,11 +33,11 @@ window.addEventListener?.("twiggy-ready", async () => {
       (!params.has("open") || r.is_open));
     const owners = new Map(cities.map(r => [r.id,r]));
     const filtered = dishes.filter(d => owners.has(d.restaurant_id) &&
-      (matches(d.name) || matches(owners.get(d.restaurant_id).name)) &&
+      matches(d.name) &&
       (!params.get("price") || d.price <= Number(params.get("price"))) &&
       (!params.get("diet") || (params.get("diet") === "jain" ? d.jain_friendly : d.veg_type === params.get("diet"))));
-    const showDishes = selected || words.length || params.get("price") || params.get("diet");
-    const rows = showDishes ? filtered : cities;
+    const showDishes = selected || (params.get("mode") !== "restaurants" && (words.length || params.get("price") || params.get("diet")));
+    const rows = showDishes ? filtered : cities.filter(r => matches(r.name));
     status.textContent = rows.length ? rows.length + (showDishes ? " dishes" : " restaurants") : "No matches. Try a different dish or loosen a filter.";
     let offset = 0;
     const more = document.createElement("button");
@@ -483,6 +483,8 @@ window.suggestMeal = () => run(async () => {
 });
 
 window.listenForOrder = () => {
+  const voiceDetails = byId("voice-status").closest?.("details");
+  if (voiceDetails) voiceDetails.open = true;
   const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
   const status = byId("voice-status");
   if (!Recognition) {
