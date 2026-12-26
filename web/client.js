@@ -43,11 +43,49 @@ window.addEventListener?.("twiggy-ready", async () => {
     const response = await fetch("/api/catalog");
     if (!response.ok) throw Error("Could not load the menu. Please refresh to try again.");
     const {restaurants, dishes} = await response.json();
+    if (path === "/app") {
+      document.body.classList.add("discovery-page");
+      form.elements.q.addEventListener("focus", () => {
+        const city = form.elements.city.value;
+        location.assign("/menu" + (city ? "?city=" + encodeURIComponent(city) : ""));
+      });
+      byId("browse-title").textContent = "What are you craving today?";
+      const best = [...restaurants].filter(restaurant => restaurant.is_open).sort((a,b) => b.rating-a.rating).slice(0,8);
+      const heading = document.createElement("h2");
+      heading.textContent = "Well-loved kitchens";
+      list.before(heading);
+      for (const restaurant of best) {
+        const link = document.createElement("a");
+        link.className = "browse-card kitchen-card";
+        link.href = "/restaurant?id=" + restaurant.id;
+        const title = document.createElement("h3");
+        title.textContent = restaurant.name;
+        const detail = document.createElement("p");
+        detail.textContent = restaurant.cuisine + " · " + restaurant.city + " · ★ " + restaurant.rating;
+        link.append(title,detail);
+        list.append(link);
+      }
+      const cities = document.createElement("nav");
+      cities.className = "city-links";
+      cities.setAttribute("aria-label","Order by city");
+      for (const city of [...new Set(restaurants.map(restaurant => restaurant.city))]) {
+        const link = document.createElement("a");
+        link.href = "/menu?city=" + encodeURIComponent(city);
+        link.textContent = "📍 " + city;
+        cities.append(link);
+      }
+      list.after(cities);
+      return;
+    }
     const selected = restaurants.find(r => r.id === params.get("id"));
     if (path === "/restaurant" && !selected) throw Error("Restaurant not found.");
     if (selected) {
       form.hidden = true;
       byId("browse-title").textContent = selected.name + " · Menu";
+      const detail = document.createElement("p");
+      detail.className = "restaurant-summary";
+      detail.textContent = selected.cuisine + " · " + selected.city + " · ★ " + selected.rating + " · " + (selected.is_open ? "Open" : "Closed") + " · " + selected.open_hours;
+      byId("browse-title").after(detail);
     }
     const words = (params.get("q") ?? "").toLowerCase().trim().split(/\s+/).filter(Boolean);
     const matches = name => words.every(word => name.toLowerCase().includes(word));
@@ -76,20 +114,18 @@ window.addEventListener?.("twiggy-ready", async () => {
         const detail = document.createElement("p");
         detail.textContent = showDishes ? "₹" + row.price + " · " + row.veg_type + " · " + restaurant.name + " · " + restaurant.city :
           restaurant.city + " · " + restaurant.cuisine + " · ★ " + restaurant.rating;
-        const dishPhoto = showDishes ? ["dosa","idli","dhokla","biryani"].find(name => row.name.toLowerCase().includes(name)) : "";
+        const dishPhoto = "";
         if (dishPhoto) {
           const photo = document.createElement("img");
           photo.src = "/photo-" + dishPhoto + ".webp";
           photo.alt = dishPhoto + " · representative dish photo";
           photo.loading = "lazy";
           card.append(photo);
-        } else if (!showDishes) {
-          const photo = document.createElement("img");
-          photo.src = "/photo-hall.webp";
-          photo.alt = "Indian dining hall · collection illustration";
-          photo.loading = "lazy";
-          card.append(photo);
         }
+        const marker = document.createElement("span");
+        marker.className = "food-marker " + (showDishes ? row.veg_type : "kitchen");
+        marker.textContent = showDishes ? (row.veg_type === "veg" ? "▣ Vegetarian" : row.veg_type === "egg" ? "▣ Contains egg" : "▣ Non-vegetarian") : "🍽 Kitchen";
+        card.append(marker);
         card.append(heading, detail);
         if (!selected) {
           const link = document.createElement("a");

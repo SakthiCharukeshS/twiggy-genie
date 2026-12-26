@@ -440,6 +440,30 @@ footer { color: #fff2d9; }
 .cartline button { padding:5px 10px; }
 @media(max-width:760px) { .catalog-page .workspace { grid-template-columns:minmax(0,1fr); } .catalog-browser .control-row { grid-template-columns:1fr 1fr; } }
 .site-header .brand { color:#fff1d2; }
+.brand,.welcome-brand { font-family:"Palatino Linotype","Book Antiqua",Georgia,serif; letter-spacing:.025em; }
+.brand em,.welcome-brand em { font-style:normal; }
+.discovery-page .workspace { display:block; padding-top:0; }
+.discovery-page .catalog-browser { display:flex; flex-direction:column; background:transparent!important; backdrop-filter:none; border:0; padding-top:70px; }
+.discovery-page #browse-title { font-size:clamp(2.5rem,5vw,4rem); max-width:650px; padding-top:30px; text-shadow:0 3px 16px #140a04; }
+.discovery-page .browse-intro { color:#fff0d3; }
+.discovery-page #browse-form { order:1; margin-bottom:80px; background:#25160de8; padding:24px; border-radius:14px; }
+.discovery-page .collection-strip { order:2; padding:30px; background:#f6e8ce; border-radius:16px; margin:0 0 40px; gap:35px; }
+.discovery-page .collection-strip a { color:#412815; }
+.discovery-page .collection-strip img { width:130px; height:130px; }
+.discovery-page .catalog-browser>h2:not(#browse-title) { order:3; color:#fff0d3; }
+.discovery-page #browse-list { order:4; }
+.discovery-page .city-links { order:5; }
+.discovery-page .order,.discovery-page #browse-status,.discovery-page .catalog-browser>a,.discovery-page .catalog-browser>p:last-child { display:none; }
+.city-links { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; padding:28px; background:#2d1c11e8; border-radius:14px; margin-top:25px; }
+.city-links a { padding:16px; border:1px solid #b99262; border-radius:8px; text-decoration:none; text-align:center; }
+.kitchen-card { text-decoration:none; }
+.food-marker { display:block; font:600 .75rem Arial,sans-serif; margin-bottom:12px; color:#3e672e; }
+.food-marker.nonveg,.food-marker.egg { color:#a13c23; }
+.catalog-browser .browse-card { background:linear-gradient(135deg,#faedcf,#e9d0a5); border:1px solid #b18b59; border-top:5px solid #425239; padding:24px; position:relative; }
+.catalog-browser .browse-card h3 { font:600 1.3rem Georgia,serif; line-height:1.35; }
+.catalog-browser .browse-card p { font-size:.9rem; line-height:1.6; }
+.catalog-browser .browse-card button { width:100%; margin-top:20px; }
+@media(max-width:760px) { .discovery-page .catalog-browser { padding:30px 12px; } .city-links { grid-template-columns:1fr 1fr; } .discovery-page .collection-strip img { width:90px; height:90px; } }
 .orders-page .counter,.orders-page .order-options,.orders-page #cart,.orders-page .review-button,.orders-page .catalog-checkout { display:none; }
 .orders-page .workspace { display:block; max-width:900px; }
 .orders-page .order-heading h2 { font-size:0; }
