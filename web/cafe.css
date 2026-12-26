@@ -440,6 +440,18 @@ footer { color: #fff2d9; }
 .cartline button { padding:5px 10px; }
 @media(max-width:760px) { .catalog-page .workspace { grid-template-columns:minmax(0,1fr); } .catalog-browser .control-row { grid-template-columns:1fr 1fr; } }
 .site-header .brand { color:#fff1d2; }
+@font-face { font-family:Samarkan; src:local("Samarkan"),local("Samarkan Normal"); font-display:swap; }
+.brand,.welcome-brand { font-family:Samarkan,"Palatino Linotype",Georgia,serif!important; }
+.restaurant-page .collection-strip,.restaurant-page .browse-intro,.restaurant-page #browse-form { display:none!important; }
+.restaurant-page .catalog-browser { padding:32px; }
+.restaurant-summary { padding:18px 0; border-bottom:1px solid #aa8055; line-height:1.7; }
+.menu-categories { display:flex; flex-wrap:wrap; gap:10px; margin:24px 0; }
+.restaurant-page .browse-list { grid-template-columns:1fr!important; }
+.restaurant-page .browse-card { display:grid; grid-template-columns:1fr auto; gap:8px 20px; }
+.restaurant-page .browse-card h3,.restaurant-page .browse-card p,.restaurant-page .food-marker { grid-column:1; margin:0; }
+.restaurant-page .browse-card button { grid-column:2; grid-row:1 / 4; align-self:center; width:auto; min-width:110px; margin:0; }
+.restaurant-page input[type=search] { width:100%; box-sizing:border-box; padding:15px; border-radius:9px; border:1px solid #aa8055; }
+[hidden] { display:none!important; }
 .brand,.welcome-brand { font-family:"Palatino Linotype","Book Antiqua",Georgia,serif; letter-spacing:.025em; }
 .brand em,.welcome-brand em { font-style:normal; }
 .discovery-page .workspace { display:block; padding-top:0; }

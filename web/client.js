@@ -45,10 +45,6 @@ window.addEventListener?.("twiggy-ready", async () => {
     const {restaurants, dishes} = await response.json();
     if (path === "/app") {
       document.body.classList.add("discovery-page");
-      form.elements.q.addEventListener("focus", () => {
-        const city = form.elements.city.value;
-        location.assign("/menu" + (city ? "?city=" + encodeURIComponent(city) : ""));
-      });
       byId("browse-title").textContent = "What are you craving today?";
       const best = [...restaurants].filter(restaurant => restaurant.is_open).sort((a,b) => b.rating-a.rating).slice(0,8);
       const heading = document.createElement("h2");
@@ -80,12 +76,36 @@ window.addEventListener?.("twiggy-ready", async () => {
     const selected = restaurants.find(r => r.id === params.get("id"));
     if (path === "/restaurant" && !selected) throw Error("Restaurant not found.");
     if (selected) {
+      document.body.classList.add("restaurant-page");
       form.hidden = true;
       byId("browse-title").textContent = selected.name + " · Menu";
       const detail = document.createElement("p");
       detail.className = "restaurant-summary";
       detail.textContent = selected.cuisine + " · " + selected.city + " · ★ " + selected.rating + " · " + (selected.is_open ? "Open" : "Closed") + " · " + selected.open_hours;
       byId("browse-title").after(detail);
+      const search = document.createElement("input");
+      search.type = "search";
+      search.placeholder = "Search this restaurant’s menu";
+      search.setAttribute("aria-label","Search this restaurant’s menu");
+      const categories = document.createElement("nav");
+      categories.className = "menu-categories";
+      categories.setAttribute("aria-label","Menu categories");
+      let category = "";
+      const filterMenu = () => {
+        const query = search.value.trim().toLowerCase();
+        for (const card of list.children) {
+          card.hidden = !card.textContent.toLowerCase().includes(query) || Boolean(category && card.dataset.diet !== category);
+        }
+      };
+      for (const [label,value] of [["All dishes",""],["Vegetarian","veg"],["Egg","egg"],["Non-vegetarian","nonveg"]]) {
+        const control = document.createElement("button");
+        control.type = "button";
+        control.textContent = label;
+        control.onclick = () => { category = value; filterMenu(); };
+        categories.append(control);
+      }
+      search.addEventListener("input",filterMenu);
+      list.before(categories,search);
     }
     const words = (params.get("q") ?? "").toLowerCase().trim().split(/\s+/).filter(Boolean);
     const matches = name => words.every(word => name.toLowerCase().includes(word));
@@ -109,6 +129,7 @@ window.addEventListener?.("twiggy-ready", async () => {
         const restaurant = showDishes ? owners.get(row.restaurant_id) : row;
         const card = document.createElement("article");
         card.className = "browse-card";
+        if (showDishes) card.dataset.diet = row.veg_type;
         const heading = document.createElement("h3");
         heading.textContent = row.name;
         const detail = document.createElement("p");
@@ -158,6 +179,7 @@ window.addEventListener?.("twiggy-ready", async () => {
     more.onclick = render;
     list.after(more);
     render();
+    if (selected) while (offset < rows.length) render();
   } catch (error) { status.textContent = error.message; }
 });
 let token, version, quote, choices = [], orderId = sessionStorage.getItem("twiggy.order");
