@@ -99,7 +99,7 @@ const server = http.createServer(async (req,res) => {
       res.setHeader("content-type","text/css; charset=utf-8");
       return res.end(await readFile("web/cafe.css"));
     }
-    if (req.method === "GET" && ["/welcome-cafe.webp","/cafe-hall.webp","/cafe-door.webp","/photo-hall.webp","/photo-dosa.webp","/photo-idli.webp","/photo-biryani.webp","/photo-dhokla.webp"].includes(req.url ?? "")) {
+    if (req.method === "GET" && ["/welcome-cafe.webp","/cafe-hall-evening.webp","/cafe-hall.webp","/cafe-door.webp","/photo-hall.webp","/photo-dosa.webp","/photo-idli.webp","/photo-biryani.webp","/photo-dhokla.webp"].includes(req.url ?? "")) {
       res.setHeader("content-type","image/webp");
       res.setHeader("Cache-Control","public, max-age=86400");
       return res.end(await readFile("web" + req.url));
