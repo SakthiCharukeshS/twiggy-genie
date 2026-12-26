@@ -14,6 +14,8 @@ window.addEventListener?.("twiggy-ready", async () => {
     return;
   }
   const params = new URLSearchParams(location.search);
+  const collection = params.get("cuisine") || params.get("q");
+  if (collection) byId("browse-title").textContent = collection + " · Collection";
   const list = byId("browse-list"), status = byId("browse-status");
   for (const field of form.elements) {
     if (field.type === "checkbox") field.checked = params.has(field.name);
@@ -56,11 +58,17 @@ window.addEventListener?.("twiggy-ready", async () => {
         const detail = document.createElement("p");
         detail.textContent = showDishes ? "₹" + row.price + " · " + row.veg_type + " · " + restaurant.name + " · " + restaurant.city :
           restaurant.city + " · " + restaurant.cuisine + " · ★ " + restaurant.rating;
-        const dishPhoto = showDishes && /^(masala dosa|idli|dhokla|biryani)$/i.test(row.name) ? row.name.toLowerCase().replace("masala ", "") : "";
+        const dishPhoto = showDishes ? ["dosa","idli","dhokla","biryani"].find(name => row.name.toLowerCase().includes(name)) : "";
         if (dishPhoto) {
           const photo = document.createElement("img");
           photo.src = "/photo-" + dishPhoto + ".webp";
-          photo.alt = row.name + " (illustrative photo)";
+          photo.alt = dishPhoto + " · representative dish photo";
+          photo.loading = "lazy";
+          card.append(photo);
+        } else if (!showDishes) {
+          const photo = document.createElement("img");
+          photo.src = "/photo-hall.webp";
+          photo.alt = "Indian dining hall · collection illustration";
           photo.loading = "lazy";
           card.append(photo);
         }
@@ -220,6 +228,10 @@ async function refreshCart() {
       button("−",()=>editQuantity(item.dishId,item.quantity-1)),
       button("+",()=>editQuantity(item.dishId,item.quantity+1)),
       button("Replace",()=>{
+        if (document.body.classList?.contains("catalog-page")) {
+          location.assign("/voice");
+          return;
+        }
         replacementId = item.dishId;
         choices = [];
         byId("results").textContent = "";

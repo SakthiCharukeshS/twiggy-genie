@@ -422,6 +422,23 @@ footer { color: #fff2d9; }
 .collection-strip a { flex:none; text-align:center; text-decoration:none; font-weight:700; }
 .collection-strip img { display:block; width:84px; height:84px; object-fit:cover; border-radius:50%; margin-bottom:6px; }
 .note-total { display:block; margin-top:16px; padding-top:10px; border-top:2px dashed #987b58; text-align:right; font:700 1.2rem Georgia,serif; }
+.catalog-page .workspace { max-width:1440px; grid-template-columns:minmax(0,1fr) 340px; gap:28px; }
+.catalog-page .catalog-browser { padding:28px; backdrop-filter:blur(14px); }
+.catalog-browser h2 { font:2.4rem Georgia,serif; margin:0 0 14px; }
+.catalog-browser .control-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:24px 0; }
+.catalog-browser .control-row label { display:grid; gap:6px; font-size:.82rem; }
+.catalog-browser .control-row input,.catalog-browser .control-row select { width:100%; min-width:0; box-sizing:border-box; min-height:44px; }
+.catalog-browser .control-row input[type=checkbox] { width:18px; min-height:18px; }
+.catalog-browser .browse-list { grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
+.order { border-radius:5px 5px 14px 14px; box-shadow:8px 12px 0 #21150a88; }
+.order-heading { position:relative; background:#473020; padding-top:30px; }
+.order-heading::before { content:""; position:absolute; width:100px; height:16px; border-radius:4px; background:linear-gradient(#beaa88,#746149); top:-6px; left:calc(50% - 50px); box-shadow:0 3px 4px #0007; }
+.order-heading h2 { font:italic 2rem Georgia,serif; }
+.order-body { padding:24px 20px 24px 30px; background:repeating-linear-gradient(#f9edcf 0 31px,#c9b995 32px); }
+.cartline { display:flex; gap:6px; flex-wrap:wrap; }
+.cartline span { flex-basis:100%; font:1rem Georgia,serif; }
+.cartline button { padding:5px 10px; }
+@media(max-width:760px) { .catalog-page .workspace { grid-template-columns:minmax(0,1fr); } .catalog-browser .control-row { grid-template-columns:1fr 1fr; } }
 .site-header .brand { color:#fff1d2; }
 .site-header .brand em { color:#ffbd6b; }
 .catalog-page .workspace { padding-top:180px; }
