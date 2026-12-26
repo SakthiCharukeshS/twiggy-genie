@@ -123,10 +123,10 @@ const server = http.createServer(async (req,res) => {
     if (req.method === "GET" && pathname === "/api/catalog") {
       return json(res,200,{restaurants:catalog.restaurants.map(({description,lat,lng,...restaurant}) => restaurant),dishes:catalog.dishes});
     }
-    if (req.method === "GET" && ["/voice","/groups","/profile","/app","/menu","/restaurant","/checkout"].includes(pathname ?? "")) {
+    if (req.method === "GET" && ["/orders","/account","/voice","/groups","/profile","/app","/menu","/restaurant","/checkout"].includes(pathname ?? "")) {
       res.setHeader("content-type","text/html; charset=utf-8");
       const page = await readFile("web/index.html","utf8");
-      const section = pathname === "/checkout" ? "checkout-page" : ["/voice","/groups","/profile"].includes(pathname!) ? pathname!.slice(1)+"-page" : "catalog-page";
+      const section = pathname === "/account" ? "profile-page" : pathname === "/checkout" ? "checkout-page" : ["/orders","/voice","/groups","/profile"].includes(pathname!) ? pathname!.slice(1)+"-page" : "catalog-page";
       return res.end(page.replace("<body>",'<body class="journey '+ section +'">'));
     }
     if (req.method === "GET" && ["/orders","/account"].includes(req.url ?? "")) {
@@ -177,6 +177,12 @@ const server = http.createServer(async (req,res) => {
       return json(res,signup ? 201 : 200,{token});
     }
     const user=auth(req); if (!user) return json(res,401,{error:"Bearer token required"});
+    if (req.method === "GET" && req.url === "/api/orders") {
+      return json(res,200,[...orders.values()].filter(order => order.userId === user.id).map(order => ({
+        order_id:order.order_id,status:order.status,createdAt:order.createdAt,
+        items:(order.items as CartLine[]).map(item => ({quantity:item.quantity,name:catalog.dishes.find(dish => dish.id === item.dishId)?.name ?? item.dishId}))
+      })));
+    }
     if (req.url === "/api/account/logout" && req.method === "POST") {
       user.sessionExpires = 0;
       invalidatePreviews(user.id);

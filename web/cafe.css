@@ -440,6 +440,11 @@ footer { color: #fff2d9; }
 .cartline button { padding:5px 10px; }
 @media(max-width:760px) { .catalog-page .workspace { grid-template-columns:minmax(0,1fr); } .catalog-browser .control-row { grid-template-columns:1fr 1fr; } }
 .site-header .brand { color:#fff1d2; }
+.orders-page .counter,.orders-page .order-options,.orders-page #cart,.orders-page .review-button,.orders-page .catalog-checkout { display:none; }
+.orders-page .workspace { display:block; max-width:900px; }
+.orders-page .order-heading h2 { font-size:0; }
+.orders-page .order-heading h2::after { content:"Your orders"; font-size:2rem; }
+.header-inner nav { flex-wrap:wrap; }
 .site-header .brand em { color:#ffbd6b; }
 .catalog-page .workspace { padding-top:180px; }
 .catalog-page .workspace .catalog-browser { background:#28180fe8; color:#fff0d3; border-color:#a77946; }

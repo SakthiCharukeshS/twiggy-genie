@@ -3,6 +3,24 @@ const byId = id => document.getElementById(id);
 window.addEventListener?.("twiggy-ready", async () => {
   const form = byId("browse-form");
   const path = location.pathname;
+  if (path === "/orders") {
+    const panel = byId("checkout");
+    const response = await fetch("/api/orders",{headers:{Authorization:"Bearer " + token}});
+    if (!response.ok) { panel.textContent = "Could not load your orders. Refresh to try again."; return; }
+    const history = await response.json();
+    panel.textContent = history.length ? "" : "Your first order is waiting. Browse the menu to begin.";
+    for (const order of history.reverse()) {
+      const card = document.createElement("article");
+      card.className = "browse-card";
+      const heading = document.createElement("h3");
+      heading.textContent = order.status.replaceAll("_"," ");
+      const detail = document.createElement("p");
+      detail.textContent = new Date(order.createdAt).toLocaleString() + " · " + order.items.map(item => item.quantity + " × " + item.name).join(", ");
+      card.append(heading,detail,button("Track this order",async () => { orderId = order.order_id; await track(); }));
+      panel.append(card);
+    }
+    return;
+  }
   if (!form || !["/app", "/menu", "/restaurant", "/checkout"].includes(path)) return;
   if (path === "/checkout") {
     if (!cart.length && orderId) {
