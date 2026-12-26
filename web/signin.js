@@ -2,6 +2,9 @@ const form = document.querySelector("#signin-form");
 const status = document.querySelector("#signin-status");
 const switchButton = document.querySelector("#mode-switch");
 const submit = document.querySelector("#signin-submit");
+if (!form || !status || !switchButton || !submit) {
+  // The app page does not always render the account modal.
+} else {
 let signup = false;
 
 switchButton.addEventListener("click", () => {
@@ -37,3 +40,4 @@ form.addEventListener("submit", async event => {
     submit.disabled = switchButton.disabled = false;
   }
 });
+}

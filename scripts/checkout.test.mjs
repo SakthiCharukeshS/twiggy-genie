@@ -45,8 +45,8 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
     assert.equal((await fetch(base+"/photo-"+photo+".webp")).status,200);
   }
   const entrance = await (await fetch(base+"/")).text();
-  assert.match(entrance,/href="\/signin"/);
-  assert.match(entrance,/href="\/app"/);
+  assert.match(entrance,/id="signin-modal"/);
+  assert.match(entrance,/id="signin-form"/);
   assert.match(await (await fetch(base+"/signin")).text(),/signin-form/);
   assert.match(await (await fetch(base+"/credits")).text(),/Creative Commons/);
   assert.equal((await fetch(base+"/signin.js")).status,200);

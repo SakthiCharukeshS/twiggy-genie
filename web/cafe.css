@@ -392,6 +392,16 @@ footer { color: #fff2d9; }
 .empty-state h2 { margin: 8px 0; font-size: 2rem; }
 .empty-state p { color: #f1d8b9; }
 .empty-mark { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #f0bd6f; color: #4b2819; font-size: 1.4rem; }
+.signin-modal { width: min(460px, calc(100% - 28px)); padding: 0; border: 1px solid #d49b5c; border-radius: 18px; color: #fff0d3; background: #4b2819; box-shadow: 0 24px 80px #1d0c08cc; }
+.signin-modal::backdrop { background: #1d0c08aa; backdrop-filter: blur(5px); }
+.signin-modal .signin-card { padding: 34px; }
+.modal-close-row { display: flex; justify-content: flex-end; margin: 10px 12px -28px; position: relative; z-index: 1; }
+.modal-close-row button { border: 0; background: transparent; color: #f5d2a4; font-size: 1.8rem; cursor: pointer; }
+.signin-modal h2 { margin: 10px 0; font: 2.2rem Georgia, serif; }
+.signin-modal label { display: grid; gap: 6px; margin-top: 14px; color: #f1d8b9; }
+.signin-modal input { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #b98555; border-radius: 8px; color: #fff; background: #30170f; }
+.signin-modal #signin-submit { width: 100%; margin-top: 18px; }
+.signin-modal .mode-switch { margin-top: 14px; border: 0; background: none; color: #ffd083; cursor: pointer; }
 @media (max-width: 760px) { .section-shell { margin: 20px auto; padding: 24px 18px; } .service-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 430px) { .service-grid { grid-template-columns: 1fr; } }
 @media (max-width: 760px) {

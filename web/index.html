@@ -17,7 +17,7 @@
       <nav aria-label="Quick links">
         <a href="/menu">Menu</a>
         <a href="/orders">Orders</a>
-        <a href="/account">Account</a>
+        <a href="#signin-modal" onclick="document.getElementById('signin-modal').showModal(); document.querySelector('#modal-email').focus(); return false">Sign in</a>
         <a class="cart-link" href="#order">Cart</a>
       </nav>
     </div>
@@ -133,9 +133,25 @@
       </div>
     </aside>
   </main>
+  <dialog id="signin-modal" class="signin-modal" aria-labelledby="modal-signin-title">
+    <form method="dialog" class="modal-close-row"><button aria-label="Close sign in">×</button></form>
+    <section class="signin-card">
+      <span class="eyebrow">CAFÉ ACCOUNT</span>
+      <h2 id="modal-signin-title">Welcome back.</h2>
+      <p id="modal-signin-description">Sign in to save your delivery details and food preferences.</p>
+      <form id="signin-form">
+        <label>Email <input id="modal-email" name="email" type="email" autocomplete="email" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" minlength="10" maxlength="128" required></label>
+        <button type="submit" id="signin-submit">Sign in</button>
+      </form>
+      <p id="signin-status" role="status" aria-live="polite"></p>
+      <button type="button" class="mode-switch" id="mode-switch">Create an account</button>
+    </section>
+  </dialog>
   <footer>TWIGGY GENIE <span><a href="/credits">Photo credits</a> · Simulated orders · No payment required</span></footer>
   <script src="/client.js" type="module"></script>
   <script src="/account.js" type="module"></script>
+  <script src="/signin.js" type="module"></script>
   <script src="/cafe.js" type="module"></script>
 </body>
 </html>
