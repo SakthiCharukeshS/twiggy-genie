@@ -364,7 +364,11 @@ async function refreshCart() {
     line.className = "cartline";
     const name = item.name ?? labels.get(item.dishId) ?? item.dishId;
     const label = document.createElement("span");
-    label.textContent = name + " × " + item.quantity + (item.price == null ? "" : " · ₹" + (item.price * item.quantity));
+    label.textContent = name + " × " + item.quantity;
+    const price = document.createElement("strong");
+    price.className = "cart-price";
+    price.textContent = item.price == null ? "" : "₹" + (item.price * item.quantity).toFixed(2);
+    line.append(price);
     if (group && !group.host) line.append?.(label);
     else line.append?.(label,
       button("−",()=>editQuantity(item.dishId,item.quantity-1)),
@@ -384,8 +388,23 @@ async function refreshCart() {
   if (cart.every(item => Number.isFinite(item.price))) {
     const total = document.createElement("strong");
     total.className = "note-total";
-    total.textContent = "Subtotal   ₹" + cart.reduce((sum,item) => sum + item.price * item.quantity,0);
+    const subtotal = cart.reduce((sum,item) => sum + item.price * item.quantity,0);
+    const bill = document.createElement("dl");
+    bill.className = "cart-bill";
+    for (const [label,amount] of [["Item total","₹" + subtotal.toFixed(2)],["Delivery fee","₹0.00"],["Platform fee","₹0.00"],["GST","₹0.00"]]) {
+      const term = document.createElement("dt");
+      const value = document.createElement("dd");
+      term.textContent = label;
+      value.textContent = amount;
+      bill.append(term,value);
+    }
+    panel.append(bill);
+    total.textContent = "Total   ₹" + subtotal.toFixed(2);
     panel.append(total);
+    const note = document.createElement("small");
+    note.className = "billing-note";
+    note.textContent = "Demo checkout · Delivery, platform fees and GST are set to ₹0.";
+    panel.append(note);
   }
 }
 function clearQuote() {

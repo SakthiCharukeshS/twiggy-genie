@@ -162,7 +162,7 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
     return elements.get(id);
   };
   const window = {confirm:()=>true};
-  const context = {window,crypto:globalThis.crypto,document:{getElementById:element,createElement:()=>({})},
+  const context = {window,crypto:globalThis.crypto,document:{getElementById:element,createElement:()=>({append(){}})},
     sessionStorage:{getItem:key=>values.get(key),setItem:(key,value)=>values.set(key,value)},
     fetch:(url,options)=>fetch(base+url,options)};
   const source = await (await fetch(base+"/client.js")).text();
