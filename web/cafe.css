@@ -24,7 +24,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .site-header { background: var(--paper); border-bottom: 3px solid #b8834a; }
 .header-inner, .hero-inner, .workspace, footer { max-width: 1200px; margin-inline: auto; }
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 15px 26px; }
-.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 700 1.5rem Georgia, serif; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 700 1.5rem "Noto Serif Devanagari", "Noto Serif Tamil", Georgia, serif; }
 .brand em { color: var(--spice); font-weight: 400; }
 .brand-icon, .counter-icon {
   display: grid; place-items: center; width: 36px; height: 36px;
@@ -182,9 +182,11 @@ footer { display: flex; justify-content: space-between; gap: 10px; padding: 12px
 
 /* Amber plaster, brass and timber carry the hall palette into the controls. */
 body { background: radial-gradient(ellipse at top, #ffe4a8, transparent 48%), var(--cream); }
-.site-header { background: #ffedc7; border-bottom-color: #a65b26; }
+.site-header { background: #241109e8; border-bottom: 1px solid #d2965170; }
+.site-header nav a { color: #fff1d2; }
+.site-header nav a:hover { color: #ffd28a; }
 .brand-icon, .counter-icon { color: #ffe1a1; }
-.cart-link { border-color: #ba8246; }
+.cart-link { border-color: #d49b5c; }
 .hero { background: #653415; border-bottom-color: #a45d26; }
 .hero-inner { min-height: 0; height: clamp(340px, 46vw, 560px); display: block; }
 .hero-scene { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
@@ -347,10 +349,10 @@ footer { color: #fff2d9; }
 .welcome-header {
   position: absolute; z-index: 5; inset: 0 0 auto; min-height: 76px;
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 15px clamp(20px, 4vw, 64px); background: #220f09a8;
-  border-bottom: 1px solid #d2965170;
+  padding: 15px clamp(20px, 4vw, 64px); background: transparent;
+  border-bottom: 0;
 }
-.welcome-brand { font: 700 clamp(1.35rem, 2.1vw, 2rem) Georgia, serif; text-decoration: none; white-space: nowrap; }
+.welcome-brand { font: 700 clamp(1.35rem, 2.1vw, 2rem) "Noto Serif Devanagari", "Noto Serif Tamil", Georgia, serif; text-decoration: none; white-space: nowrap; }
 .welcome-brand em { color: #ffc679; font-weight: 400; }
 .welcome-header nav { display: flex; gap: clamp(12px, 3vw, 38px); }
 .welcome-header nav a { color: #fff1d2; text-decoration: none; }
@@ -394,10 +396,10 @@ footer { color: #fff2d9; }
 .empty-mark { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #f0bd6f; color: #4b2819; font-size: 1.4rem; }
 .signin-modal { width: min(460px, calc(100% - 28px)); padding: 0; border: 1px solid #d49b5c; border-radius: 18px; color: #fff0d3; background: #4b2819; box-shadow: 0 24px 80px #1d0c08cc; }
 .signin-modal::backdrop { background: #1d0c08aa; backdrop-filter: blur(5px); }
-.signin-modal .signin-card { padding: 34px; }
+.signin-modal .signin-card { padding: 34px; background: #4b2819; border: 0; color: #fff0d3; }
 .modal-close-row { display: flex; justify-content: flex-end; margin: 10px 12px -28px; position: relative; z-index: 1; }
 .modal-close-row button { border: 0; background: transparent; color: #f5d2a4; font-size: 1.8rem; cursor: pointer; }
-.signin-modal h2 { margin: 10px 0; font: 2.2rem Georgia, serif; }
+.signin-modal h2 { margin: 10px 0; color: #fff0d3; font: 2.2rem "Noto Serif Devanagari", "Noto Serif Tamil", Georgia, serif; }
 .signin-modal label { display: grid; gap: 6px; margin-top: 14px; color: #f1d8b9; }
 .signin-modal input { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #b98555; border-radius: 8px; color: #fff; background: #30170f; }
 .signin-modal #signin-submit { width: 100%; margin-top: 18px; }
