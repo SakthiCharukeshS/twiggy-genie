@@ -119,7 +119,16 @@ const server = http.createServer(async (req,res) => {
       res.setHeader("content-type","text/html; charset=utf-8");
       return res.end(await readFile("web/signin.html"));
     }
-    if (req.method === "GET" && ["/menu","/orders","/account"].includes(req.url ?? "")) {
+    const pathname = req.url?.split("?")[0];
+    if (req.method === "GET" && pathname === "/api/catalog") {
+      return json(res,200,{restaurants:catalog.restaurants.map(({description,lat,lng,...restaurant}) => restaurant),dishes:catalog.dishes});
+    }
+    if (req.method === "GET" && ["/menu","/restaurant","/checkout"].includes(pathname ?? "")) {
+      res.setHeader("content-type","text/html; charset=utf-8");
+      const page = await readFile("web/index.html","utf8");
+      return res.end(page.replace("<body>",'<body class="journey '+ (pathname === "/checkout" ? "checkout-page" : "catalog-page") +'">'));
+    }
+    if (req.method === "GET" && ["/orders","/account"].includes(req.url ?? "")) {
       res.setHeader("content-type","text/html; charset=utf-8");
       return res.end(await readFile("web" + req.url + ".html"));
     }

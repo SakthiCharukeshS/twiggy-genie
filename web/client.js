@@ -1,4 +1,99 @@
 const byId = id => document.getElementById(id);
+
+window.addEventListener?.("twiggy-ready", async () => {
+  const form = byId("browse-form");
+  const path = location.pathname;
+  if (!form || !["/menu", "/restaurant", "/checkout"].includes(path)) return;
+  if (path === "/checkout") {
+    try { await preview(); }
+    catch (error) { byId("checkout").textContent = error.message; }
+    return;
+  }
+  const params = new URLSearchParams(location.search);
+  const list = byId("browse-list"), status = byId("browse-status");
+  for (const field of form.elements) {
+    if (field.type === "checkbox") field.checked = params.has(field.name);
+    else if (field.name && params.has(field.name)) field.value = params.get(field.name);
+  }
+  try {
+    const response = await fetch("/api/catalog");
+    if (!response.ok) throw Error("Could not load the menu. Please refresh to try again.");
+    const {restaurants, dishes} = await response.json();
+    const selected = restaurants.find(r => r.id === params.get("id"));
+    if (path === "/restaurant" && !selected) throw Error("Restaurant not found.");
+    if (selected) {
+      form.hidden = true;
+      byId("browse-title").textContent = selected.name + " · Menu";
+    }
+    const words = (params.get("q") ?? "").toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const matches = name => words.every(word => name.toLowerCase().includes(word));
+    const cities = restaurants.filter(r => selected ? r.id === selected.id :
+      (!params.get("city") || r.city === params.get("city")) &&
+      (!params.get("cuisine") || r.cuisine.toLowerCase().includes(params.get("cuisine").toLowerCase())) &&
+      (!params.has("open") || r.is_open));
+    const owners = new Map(cities.map(r => [r.id,r]));
+    const filtered = dishes.filter(d => owners.has(d.restaurant_id) &&
+      (matches(d.name) || matches(owners.get(d.restaurant_id).name)) &&
+      (!params.get("price") || d.price <= Number(params.get("price"))) &&
+      (!params.get("diet") || (params.get("diet") === "jain" ? d.jain_friendly : d.veg_type === params.get("diet"))));
+    const showDishes = selected || words.length || params.get("price") || params.get("diet");
+    const rows = showDishes ? filtered : cities;
+    status.textContent = rows.length ? rows.length + (showDishes ? " dishes" : " restaurants") : "No matches. Try a different dish or loosen a filter.";
+    let offset = 0;
+    const more = document.createElement("button");
+    more.textContent = "Show more";
+    const render = () => {
+      for (const row of rows.slice(offset, offset + 24)) {
+        const restaurant = showDishes ? owners.get(row.restaurant_id) : row;
+        const card = document.createElement("article");
+        card.className = "browse-card";
+        const heading = document.createElement("h3");
+        heading.textContent = row.name;
+        const detail = document.createElement("p");
+        detail.textContent = showDishes ? "₹" + row.price + " · " + row.veg_type + " · " + restaurant.name + " · " + restaurant.city :
+          restaurant.city + " · " + restaurant.cuisine + " · ★ " + restaurant.rating;
+        const dishPhoto = showDishes && /^(masala dosa|idli|dhokla|biryani)$/i.test(row.name) ? row.name.toLowerCase().replace("masala ", "") : "";
+        if (dishPhoto) {
+          const photo = document.createElement("img");
+          photo.src = "/photo-" + dishPhoto + ".webp";
+          photo.alt = row.name + " (illustrative photo)";
+          photo.loading = "lazy";
+          card.append(photo);
+        }
+        card.append(heading, detail);
+        if (!selected) {
+          const link = document.createElement("a");
+          link.href = "/restaurant?id=" + encodeURIComponent(restaurant.id);
+          link.textContent = "View menu →";
+          card.append(link);
+        }
+        if (showDishes) {
+          const add = document.createElement("button");
+          add.textContent = restaurant.is_open ? "Add to order note" : "Closed";
+          add.disabled = !restaurant.is_open;
+          add.onclick = async () => {
+            add.disabled = true;
+            try {
+              if (group && !group.host) await tool("add_group_item", {group_id:group.group_id,dish_id:row.id,quantity:1});
+              else await tool("add_to_cart", {dish_id:row.id,quantity:1});
+              clearQuote();
+              await refreshCart();
+              status.textContent = "Added " + row.name + " to your order note.";
+            } catch (error) { status.textContent = error.message; }
+            finally { add.disabled = false; }
+          };
+          card.append(add);
+        }
+        list.append(card);
+      }
+      offset += 24;
+      more.hidden = offset >= rows.length;
+    };
+    more.onclick = render;
+    list.after(more);
+    render();
+  } catch (error) { status.textContent = error.message; }
+});
 let token, version, quote, choices = [], orderId = sessionStorage.getItem("twiggy.order");
 const labels = new Map();
 let cart = [], lastSearch = "", replacementId, selectedId;
@@ -170,7 +265,7 @@ async function preview() {
   say(quote.items.map(i => i.quantity + " × " + i.dish.name).join(", ") + ". Total ₹" + quote.total + estimateText(quote.eta) + "." +
     (delivery ? " Delivery: " + delivery + "." : "") + limits + extra + " Type confirm to approve this cart.");
   const panel = byId("checkout");
-  panel.textContent = "Review total ₹" + quote.total + estimateText(quote.eta) + (delivery ? " · " + delivery : "");
+  panel.textContent = "Review total ₹" + quote.total + estimateText(quote.eta) + (delivery ? " · " + delivery : "") + " · Simulated checkout, no payment collected.";
   panel.append(button("Confirm order",confirmOrder),button("Keep editing",cancelPreview));
 }
 async function confirmOrder() {

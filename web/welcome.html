@@ -10,18 +10,23 @@
 <body class="welcome-page">
   <header class="welcome-header">
     <a class="welcome-brand" href="/">✦ Twiggy <em>Genie</em></a>
-    <nav aria-label="Welcome navigation"><a href="/app">Menu</a><a href="/app#regional-flavours">Regional flavours</a><a href="#signin-modal" onclick="document.getElementById('signin-modal').showModal(); document.querySelector('#modal-email').focus(); return false">Sign in</a></nav>
+    <nav aria-label="Welcome navigation"><a href="/menu">Menu</a><a href="/app#voice-order">Order with Genie</a><a href="#signin-modal" onclick="document.getElementById('signin-modal').showModal(); document.querySelector('#modal-email').focus(); return false">Sign in</a></nav>
   </header>
   <main class="entrance">
     <div class="entrance-card">
       <h1>Namaste.<br><em>A table for every craving.</em></h1>
       <p>Explore regional favourites from across India, then order at your own pace.</p>
+      <form class="control-row" action="/menu">
+        <label>City <select name="city"><option value="">All cities</option><option>Bengaluru</option><option>Mumbai</option><option>Chennai</option><option>Delhi</option><option>Pune</option><option>Hyderabad</option></select></label>
+        <label>Search <input name="q" placeholder="Dish or restaurant"></label>
+        <button type="submit">Find food</button>
+      </form>
       <div class="entrance-actions">
-        <a class="hero-action" href="/app">Explore menu <span aria-hidden="true">→</span></a>
+        <a class="hero-action" href="/menu">Explore menu <span aria-hidden="true">→</span></a>
         <a class="guest-link" href="#signin-modal" onclick="document.getElementById('signin-modal').showModal(); document.querySelector('#modal-email').focus(); return false">Sign in</a>
       </div>
     </div>
-    <nav class="welcome-regions" aria-label="Regional menu"><a href="/app">Breakfast favourites</a><a href="/app">Indian meals</a><a href="/app">Regional specials</a></nav>
+    <nav class="welcome-regions" aria-label="Popular dishes"><a href="/menu?q=dosa">Dosa</a><a href="/menu?q=biryani">Biryani</a><a href="/menu?q=idli">Idli</a><a href="/app#voice-order">🎙 Order by voice</a></nav>
   </main>
   <dialog id="signin-modal" class="signin-modal" aria-labelledby="modal-signin-title">
     <form method="dialog" class="modal-close-row"><button aria-label="Close sign in">×</button></form>

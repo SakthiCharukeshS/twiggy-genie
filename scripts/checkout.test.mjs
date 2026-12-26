@@ -47,6 +47,15 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
   const entrance = await (await fetch(base+"/")).text();
   assert.match(entrance,/id="signin-modal"/);
   assert.match(entrance,/id="signin-form"/);
+  const catalog = await (await fetch(base+"/api/catalog")).json();
+  assert.equal(catalog.dishes.length,3000);
+  assert.equal(catalog.restaurants.length,120);
+  assert.ok(catalog.restaurants.every(restaurant => !("description" in restaurant)));
+  for (const [path,css] of [["/menu?q=dosa","catalog-page"],["/restaurant?id=R001","catalog-page"],["/checkout","checkout-page"]]) {
+    const page = await fetch(base+path);
+    assert.equal(page.status,200);
+    assert.ok((await page.text()).includes('class="journey '+css+'"'));
+  }
   assert.match(await (await fetch(base+"/signin")).text(),/signin-form/);
   assert.match(await (await fetch(base+"/credits")).text(),/Creative Commons/);
   assert.equal((await fetch(base+"/signin.js")).status,200);
