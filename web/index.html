@@ -15,6 +15,8 @@
         <span>Twiggy <em>Genie</em></span>
       </a>
       <nav aria-label="Quick links">
+        <a href="#counter-title">Menu</a>
+        <a href="#regional-flavours">Regional flavours</a>
         <a href="#account" onclick="document.getElementById('account').open = true">Account &amp; delivery</a>
         <a class="cart-link" href="#order">Your order</a>
       </nav>
@@ -33,7 +35,7 @@
         <p>Discover regional favourites and order with Genie.</p>
         <a class="hero-action" href="#q" onclick="document.getElementById('q').focus()">Explore the menu <span aria-hidden="true">↗</span></a>
       </div>
-      <section class="photo-gallery" aria-label="Explore Indian food stories">
+      <section class="photo-gallery" id="regional-flavours" aria-label="Explore Indian food stories">
         <button class="photo-frame" type="button" data-story="dosa" aria-describedby="note-dosa"><img src="/photo-dosa.webp" alt="Dosa with sambar and chutney"><span class="photo-note" id="note-dosa" role="tooltip"></span></button>
         <button class="photo-frame" type="button" data-story="idli" aria-describedby="note-idli"><img src="/photo-idli.webp" alt="Idli with sambar"><span class="photo-note" id="note-idli" role="tooltip"></span></button>
         <button class="photo-frame" type="button" data-story="biryani" aria-describedby="note-biryani"><img src="/photo-biryani.webp" alt="Biryani in Hyderabad"><span class="photo-note" id="note-biryani" role="tooltip"></span></button>

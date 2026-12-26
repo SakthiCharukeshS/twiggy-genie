@@ -328,3 +328,17 @@ footer { color: #fff2d9; }
   .photo-note { width: 170px; }
   .photo-frame:nth-child(1) .photo-note, .photo-frame:nth-child(2) .photo-note { left: 0; transform: none; }
 }
+@media (min-width: 900px) {
+  .hero-inner { height: min(76vh, 680px); }
+  .hero-copy { left: 6%; bottom: 18%; transform: none; max-width: 430px; text-align: left; }
+  .hero-copy h1 { font-size: clamp(3rem, 5vw, 5rem); }
+  .hero-copy p { font-size: 1rem; }
+  .photo-gallery { left: 46%; }
+  .photo-frame:nth-child(1), .photo-frame:nth-child(2) { left: 16%; }
+  .photo-frame:nth-child(3), .photo-frame:nth-child(4) { right: 10%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .photo-frame { transition: transform .2s ease, box-shadow .2s ease; }
+  .photo-frame:hover, .photo-frame:focus-visible { transform: translateY(-5px) scale(1.05); box-shadow: 0 12px 24px #251006aa; }
+}
