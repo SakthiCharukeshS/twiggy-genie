@@ -385,3 +385,16 @@ footer { color: #fff2d9; }
   .welcome-page .entrance { padding: 105px 22px 100px; }
   .welcome-regions { left: 22px; right: 22px; bottom: 18px; }
 }
+/* Carry the welcome page's soft evening light through ordering and sign-in. */
+body:not(.welcome-page)::before {
+  background: linear-gradient(#24100778, #3c1a0b8c), url("/cafe-hall.webp") center top / cover;
+}
+.site-header { background: #e7c89ee8; border-bottom-color: #9f6b40; }
+.workspace .panel, .signin-card, #food-story { background: #ead5b8f2; border-color: #a77b51; }
+.dish-card { background: #f1dfc1; }
+.quick-picks button, .cafe-shortcuts button, .control-row button { background: #d9bb92; }
+.bot { background: #dcc09c; }
+.order-heading { background: #54301e; }
+.signin-page { background: #3a1b10 url("/cafe-door.webp") center / cover fixed; }
+.signin-page::before { display: none; }
+.signin-card { box-shadow: 0 15px 42px #1e0d08a8; }
