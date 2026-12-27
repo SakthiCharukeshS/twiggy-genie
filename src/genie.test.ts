@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {planSearch} from "./genie.js";
+import {normalizeHinglish, planSearch, requestedDishList} from "./genie.js";
 import type {Profile} from "./domain.js";
 
 const profile:Profile = {diet:"nonveg",allergens:[],city:"Hyderabad",budget:500};
@@ -25,4 +25,12 @@ test("an explicit vegetarian request stays stricter than a non-veg profile", () 
   assert.ok("search" in plan);
   assert.equal(plan.search?.diet,"veg");
   assert.equal(plan.requestedDiet,"veg");
+});
+
+test("Hindi-script speech keeps dish names, quantities and an allergen restriction", () => {
+  const spoken = "मुझे दो मसाला डोसा और एक इडली चाहिए, बिना मूंगफली";
+  assert.deepEqual(requestedDishList(spoken).map(item=>[item.name,item.quantity]),
+    [["masala dosa",2],["idli",1]]);
+  assert.ok(planSearch(spoken,profile).search?.allergens.includes("peanut"));
+  assert.match(normalizeHinglish("मुझे जैन खाना चाहिए"),/jain/);
 });

@@ -73,6 +73,8 @@ export async function bonusSmoke(base,{liveWeather=false}={}) {
       return elements.get(id);
     }
     const spoken = [];
+    let microphoneOpened = false;
+    let microphoneAllowed = true;
     let recognizer;
     const window = {
       SpeechRecognition:class {
@@ -88,25 +90,33 @@ export async function bonusSmoke(base,{liveWeather=false}={}) {
     };
     vm.runInNewContext(source,{
       window,crypto:{randomUUID},setTimeout,clearTimeout,
+      navigator:{mediaDevices:{async getUserMedia(){
+        if (!microphoneAllowed) throw Object.assign(new Error("blocked"),{name:"NotAllowedError"});
+        microphoneOpened=true;return {getTracks:()=>[{stop(){}}]};
+      }}},
       document:{getElementById:element,createElement:()=>({append(){},addEventListener(){}})},
       sessionStorage:{getItem:key=>key==="twiggy.token" ? host.token : null},
       fetch:(url,options)=>fetch(new URL(url,base),options),TextDecoder,
       SpeechSynthesisUtterance:class {constructor(text){this.text=text;}}
     });
     element("voice-language").value = "en-IN";
-    window.listenForOrder();
+    await window.listenForOrder();
+    assert.equal(microphoneOpened,true);
     recognizer.onend(); // Browser ends a segment during a natural pause.
     assert.equal(element("q").value,text);
     assert.match(element("voice-status").textContent,/Listening/);
-    window.listenForOrder(); // User presses Stop & order.
+    await window.listenForOrder(); // User presses Stop & order.
     await window.ask(); // Wait until the queued voice request finishes.
     assert.match(element("voice-status").textContent,/Heard:/);
     assert.equal(element("q").value,"");
     assert.equal(element("messages").children.filter(node=>node.className==="msg user").at(-1)?.textContent,text);
     element("spoken-replies").checked = true;
     window.toggleReplies();
-    assert.deepEqual(spoken,["Spoken replies are on."]);
-    assert.equal(element("playback-status").textContent,"Playback finished.");
+    assert.deepEqual(spoken,[]);
+    assert.equal(element("playback-status").textContent,"Spoken replies on.");
+    microphoneAllowed = false;
+    await window.listenForOrder();
+    assert.match(element("voice-status").textContent,/Microphone blocked/);
     await window.refreshGroup();
     return {groupMembers:added.member_count,hinglishQuantity:search.quantity,weatherAvailable:meal.weatherAvailable,period:meal.period};
   } finally { await Promise.all(clients.map(client=>client.close())); }

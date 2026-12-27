@@ -1,7 +1,24 @@
 import type { Diet, Profile } from "./domain.js";
 
+// Browser hi-IN recognition often returns Devanagari even for a mixed Hindi
+// and English order. Normalize common food-order words before intent parsing.
+// Unknown words are preserved, so they cannot silently become another dish.
+export function normalizeHinglish(text:string) {
+  const words:Record<string,string> = {
+    "पनीर बटर मसाला":"paneer butter masala", "मसाला डोसा":"masala dosa",
+    "चिकन बिरयानी":"chicken biryani", "पनीर बिरयानी":"paneer biryani",
+    "मूंगफली मत":"no peanut", "बिना मूंगफली":"no peanut",
+    "मूंगफली नहीं":"no peanut", "के अंदर":"ke andar",
+    "मुझे":"mujhe", "चाहिए":"chahiye", "एक":"ek", "दो":"do",
+    "तीन":"teen", "चार":"chaar", "डोसा":"dosa", "इडली":"idli",
+    "बिरयानी":"biryani", "शाकाहारी":"vegetarian", "जैन":"jain",
+    "तीखा":"spicy", "रुपये":"rupees"
+  };
+  return Object.entries(words).reduce((value,[from,to])=>value.replaceAll(from,to),text);
+}
+
 export function requestedDishList(text:string) {
-  text = text.replace(/\bmasal\s+dosa\b/gi,"masala dosa")
+  text = normalizeHinglish(text).replace(/\bmasal\s+dosa\b/gi,"masala dosa")
     .replace(/\b(ek|do|teen)\s+(?=masala|plain|paneer|chicken|egg|prawn|idli)/gi,
       (_,word:string) => ({ek:"one",do:"two",teen:"three"}[word.toLowerCase()] + " "));
   const phrase = /\b(?:(one|two|three|[0-9]{1,3})\s+(?:normal\s+)?)?(masala dosa|plain (?:roast|dosa)|paneer butter masala|chicken biryani|paneer biryani|egg fried rice|prawn curry|idli)\b/gi;
@@ -17,6 +34,7 @@ export function requestedDishList(text:string) {
 // Interpret user text conservatively. Profile restrictions remain authoritative
 // and checkout requires a separate explicit action through MCP.
 export function planSearch(text: string, profile: Profile) {
+  text = normalizeHinglish(text);
   const query = text.toLowerCase()
     .replace(/\b(\d+)\s*(?:rupaye|rupees|rs)?\s*(?:ke?\s+)?(?:andar|se kam)\b/g,"under $1")
     .replace(/\b(moongfali|mungfali)\s+(?:mat|nahi)\b/g,"no peanut")

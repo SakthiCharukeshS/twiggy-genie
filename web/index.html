@@ -72,19 +72,19 @@
         <button type="button" onclick="quickSearch('A dessert under 150')">Dessert under ₹150</button>
       </div>
       <div class="cafe-shortcuts" aria-label="Ordering shortcuts">
-        <button id="voice-order" type="button" onclick="listenForOrder()" aria-pressed="false">🎙 Voice order</button>
+        <button id="voice-order" class="mic-button" type="button" onclick="listenForOrder()" aria-label="Start voice order" title="Start voice order" aria-pressed="false"><span aria-hidden="true">🎙</span></button>
+        <span id="voice-status" class="mic-status" role="status">Tap the mic, speak your order, then tap again.</span>
         <button type="button" onclick="suggestMeal()">✦ Suggest a meal</button>
       </div>
       <div id="messages" role="log" aria-label="Conversation"><p class="msg bot">Tell me what you’re craving. I’ll check your dietary preferences, allergens, price and estimated delivery.</p></div>
       <section id="results" aria-label="Dish results"></section>
       <div class="support-controls">
         <details>
-          <summary>Voice and recommendations</summary>
+          <summary>Voice settings</summary>
           <div class="control-row">
-            <label>Voice language <select id="voice-language"><option value="en-IN">English (India)</option><option value="hi-IN">Hindi</option></select></label>
+            <label>Speech language <select id="voice-language"><option value="en-IN">Hinglish / Indian English</option><option value="hi-IN">Hindi</option></select></label>
             <label><input class="toggle" type="checkbox" id="spoken-replies" onchange="toggleReplies()"> Spoken replies</label>
           </div>
-          <p id="voice-status" role="status"></p>
           <div class="control-row">
             <button type="button" onclick="testSpeaker()">Test speaker</button>
             <button type="button" onclick="replayReply()">Replay reply</button>

@@ -125,7 +125,7 @@ On deployed revision `e4fe316`, a fresh browser session searched, added a ₹272
 
 ## Bonus status and open work
 
-- **Voice:** Press the mic once to start and again to stop and send. The browser adapter test covers a natural pause, transcript joining without repeated words, and automatic submission to Genie. Checkout still needs explicit approval. Opt-in spoken replies are available. An acoustic Hinglish order through checkout and audible playback were **not** independently verified.
+- **Voice:** Tap the mic once to start and again to stop and send. The app checks microphone access first, shows a clear listening state, and reports permission/device/browser errors. The browser adapter test covers a natural pause, transcript joining without repeated words, and automatic submission to Genie. Default recognition is Indian English for Hinglish; Hindi recognition can be selected in Voice settings. Common Hindi-script food terms, quantities and peanut avoidance are normalized. This remains a rule-based intent parser using browser speech recognition, not a general speech-language model. Checkout still needs explicit approval. Opt-in spoken replies are available. An acoustic Hinglish order through checkout and audible playback were **not** independently verified.
 - **Hinglish:** Common quantity, budget and allergen phrases are normalized; this is partial coverage, not free-form multilingual reasoning.
 - **Groups:** Members join via link and add to the host's single-restaurant cart. Host checkout closes the invite. Guest/member and SDK host flows were exercised live.
 - **Suggestions:** India-local meal timing and optional Open-Meteo weather. Live weather fell back to time; a rain fixture tested weather ranking.

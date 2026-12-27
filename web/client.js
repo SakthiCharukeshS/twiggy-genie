@@ -256,6 +256,7 @@ let speakReplies = false;
 let activeRecognition;
 let microphoneStopped = false;
 let voiceSubmitPending = false;
+let microphoneStarting = false;
 let lastSpokenReply = "Hello from Twiggy Genie. Your speaker test is working.";
 function estimateText(eta) {
   if (!eta) return "";
@@ -667,34 +668,61 @@ window.suggestMeal = () => run(async () => {
     useWeather ? " · Weather unavailable, showing time-based suggestions" : "") + ".");
 });
 
-window.listenForOrder = () => {
-  const voiceDetails = byId("voice-status").closest?.("details");
-  if (voiceDetails) voiceDetails.open = true;
+window.listenForOrder = async () => {
   const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
   const status = byId("voice-status");
-  if (!Recognition) {
-    status.textContent = "Speech recognition is unavailable here. You can type your order.";
-    return;
-  }
+  const control = byId("voice-order");
+  if (microphoneStarting) return;
   if (activeRecognition) {
     microphoneStopped = true;
     voiceSubmitPending = true;
     status.textContent = "Processing your order…";
-    activeRecognition.stop();
+    try { activeRecognition.stop(); }
+    catch { activeRecognition.onend?.(); }
+    return;
+  }
+  if (!Recognition) {
+    status.textContent = "Speech recognition is unavailable here. Open in Chrome or Edge, or type your order.";
+    return;
+  }
+  if (window.isSecureContext === false) {
+    status.textContent = "Microphone access needs HTTPS. Open the secure site in Chrome or Edge.";
+    return;
+  }
+  if (!navigator.mediaDevices?.getUserMedia) {
+    status.textContent = "This browser cannot open the microphone. Try Chrome or Edge with microphone permission.";
+    return;
+  }
+  microphoneStarting = true;
+  control.disabled = true;
+  status.textContent = "Opening microphone…";
+  window.speechSynthesis?.cancel();
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    stream.getTracks().forEach(track=>track.stop());
+  } catch (error) {
+    status.textContent = error.name === "NotAllowedError" ?
+      "Microphone blocked. Allow it in your browser's site settings, then tap the mic again." :
+      error.name === "NotFoundError" ? "No microphone found. Connect or select an input device." :
+      "Could not open the microphone (" + (error.name ?? "unknown") + "). Check your input device.";
+    microphoneStarting = false;
+    control.disabled = false;
     return;
   }
   const recognition = new Recognition();
   microphoneStopped = false;
   voiceSubmitPending = false;
-  let completedTranscript = "", sessionTranscript = "", liveTranscript = "";
+  let completedTranscript = "", sessionTranscript = "", liveTranscript = "", recognitionFailure = false;
   activeRecognition = recognition;
   recognition.lang = byId("voice-language").value;
   recognition.continuous = true;
   recognition.interimResults = true;
   recognition.onstart = () => {
-    byId("voice-order").textContent = "■ Stop & order";
-    byId("voice-order").setAttribute?.("aria-pressed","true");
-    status.textContent = "Listening… Pause naturally; press Stop & order when finished.";
+    control.innerHTML = '<span aria-hidden="true">■</span>';
+    control.setAttribute?.("aria-pressed","true");
+    control.setAttribute?.("aria-label","Stop and send voice order");
+    control.title = "Stop and send voice order";
+    status.textContent = "Listening… Tap the square to send your order.";
   };
   recognition.onresult = event => {
     const final = [], interim = [];
@@ -708,8 +736,13 @@ window.listenForOrder = () => {
     status.textContent = "Listening… " + (byId("q").value || "Speak your order.");
   };
   recognition.onerror = event => {
+    if (event.error === "no-speech" && !microphoneStopped) {
+      status.textContent = "Still listening… Speak clearly, then tap the square to send.";
+      return;
+    }
     microphoneStopped = true;
     voiceSubmitPending = false;
+    recognitionFailure = true;
     const messages = {
       "not-allowed":"Microphone permission was denied. Allow it in site settings or type instead.",
       "service-not-allowed":"This browser blocks its speech service. Open the app in Chrome or Edge.",
@@ -728,8 +761,11 @@ window.listenForOrder = () => {
       catch { microphoneStopped = true; }
     }
     activeRecognition = undefined;
-    byId("voice-order").textContent = "🎙 Voice order";
-    byId("voice-order").setAttribute?.("aria-pressed","false");
+    control.innerHTML = '<span aria-hidden="true">🎙</span>';
+    control.setAttribute?.("aria-pressed","false");
+    control.setAttribute?.("aria-label","Start voice order");
+    control.title = "Start voice order";
+    if (recognitionFailure) return;
     const transcript = [completedTranscript,liveTranscript].filter(Boolean).join(" ").trim();
     if (voiceSubmitPending && transcript) {
       voiceSubmitPending = false;
@@ -743,11 +779,14 @@ window.listenForOrder = () => {
     }
   };
   try {
-    status.textContent = "Starting microphone…";
+    status.textContent = "Starting speech recognition…";
     recognition.start();
   } catch {
     activeRecognition = undefined;
-    status.textContent = "Microphone could not start. Type instead.";
+    status.textContent = "Speech recognition could not start. Try Chrome or Edge, or type your order.";
+  } finally {
+    microphoneStarting = false;
+    control.disabled = false;
   }
 };
 window.testSpeaker = () => speak("Hello from Twiggy Genie. Your speaker test is working.");
@@ -760,7 +799,7 @@ window.toggleReplies = () => {
     return;
   }
   speakReplies = control.checked;
-  if (speakReplies) say("Spoken replies are on.");
+  if (speakReplies) byId("playback-status").textContent = "Spoken replies on.";
   else window.speechSynthesis.cancel();
 };
 // Wait for negotiation before sending commerce requests. Both buttons read
