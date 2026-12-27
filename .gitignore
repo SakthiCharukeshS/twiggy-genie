@@ -3,3 +3,6 @@ dist/
 .env
 *.log
 data/
+__pycache__/
+*.py[cod]
+/twiggy_genie_v1.zip

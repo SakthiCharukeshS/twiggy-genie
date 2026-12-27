@@ -1,32 +1,28 @@
 {
   "scope": "Shipped browser JavaScript with a minimal DOM, real HTTP and MCP tools, and scripted customer selection and approval",
   "count": 40,
-  "passed": 34,
-  "successRate": 0.85,
+  "passed": 32,
+  "successRate": 0.8,
   "constraintViolations": 0,
-  "ordersVerified": 17,
-  "averageToolCalls": 4.525,
-  "averageLatencyMs": 44.45,
+  "ordersVerified": 15,
+  "averageToolCalls": 4.225,
+  "averageLatencyMs": 79.075,
   "modelCostUsd": 0,
   "cases": [
     {
       "id": 1,
       "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
-      "passed": true,
-      "issues": [],
+      "passed": false,
+      "issues": [
+        "no recommendations"
+      ],
       "violations": [],
       "calls": [
         "view_cart",
-        "search_restaurants",
-        "add_to_cart",
-        "view_cart",
-        "preview_order",
-        "place_order",
-        "view_cart",
-        "track_order"
+        "search_restaurants"
       ],
-      "latencyMs": 111,
-      "orderVerified": true
+      "latencyMs": 99,
+      "orderVerified": false
     },
     {
       "id": 2,
@@ -44,7 +40,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 75,
+      "latencyMs": 163,
       "orderVerified": true
     },
     {
@@ -57,7 +53,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 24,
+      "latencyMs": 45,
       "orderVerified": false
     },
     {
@@ -69,7 +65,7 @@
       "calls": [
         "view_cart"
       ],
-      "latencyMs": 21,
+      "latencyMs": 44,
       "orderVerified": false
     },
     {
@@ -84,7 +80,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 24,
+      "latencyMs": 43,
       "orderVerified": false
     },
     {
@@ -101,7 +97,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 23,
+      "latencyMs": 41,
       "orderVerified": false
     },
     {
@@ -120,7 +116,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 67,
+      "latencyMs": 135,
       "orderVerified": true
     },
     {
@@ -139,7 +135,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 67,
+      "latencyMs": 123,
       "orderVerified": true
     },
     {
@@ -158,7 +154,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 66,
+      "latencyMs": 134,
       "orderVerified": true
     },
     {
@@ -171,7 +167,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 21,
+      "latencyMs": 47,
       "orderVerified": false
     },
     {
@@ -184,7 +180,7 @@
         "view_cart",
         "view_cart"
       ],
-      "latencyMs": 27,
+      "latencyMs": 53,
       "orderVerified": false
     },
     {
@@ -197,7 +193,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 24,
+      "latencyMs": 49,
       "orderVerified": false
     },
     {
@@ -216,7 +212,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 67,
+      "latencyMs": 149,
       "orderVerified": true
     },
     {
@@ -235,7 +231,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 69,
+      "latencyMs": 128,
       "orderVerified": true
     },
     {
@@ -250,7 +246,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 25,
+      "latencyMs": 42,
       "orderVerified": false
     },
     {
@@ -269,7 +265,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 75,
+      "latencyMs": 128,
       "orderVerified": true
     },
     {
@@ -282,7 +278,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 26,
+      "latencyMs": 41,
       "orderVerified": false
     },
     {
@@ -295,7 +291,7 @@
         "view_cart",
         "view_cart"
       ],
-      "latencyMs": 26,
+      "latencyMs": 42,
       "orderVerified": false
     },
     {
@@ -308,7 +304,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 28,
+      "latencyMs": 42,
       "orderVerified": false
     },
     {
@@ -323,7 +319,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 28,
+      "latencyMs": 42,
       "orderVerified": false
     },
     {
@@ -342,27 +338,23 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 67,
+      "latencyMs": 129,
       "orderVerified": true
     },
     {
       "id": 22,
       "text": "chicken biryani for two",
-      "passed": true,
-      "issues": [],
+      "passed": false,
+      "issues": [
+        "no recommendations"
+      ],
       "violations": [],
       "calls": [
         "view_cart",
-        "search_restaurants",
-        "add_to_cart",
-        "view_cart",
-        "preview_order",
-        "place_order",
-        "view_cart",
-        "track_order"
+        "search_restaurants"
       ],
-      "latencyMs": 67,
-      "orderVerified": true
+      "latencyMs": 41,
+      "orderVerified": false
     },
     {
       "id": 23,
@@ -380,7 +372,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 66,
+      "latencyMs": 123,
       "orderVerified": true
     },
     {
@@ -393,7 +385,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 21,
+      "latencyMs": 42,
       "orderVerified": false
     },
     {
@@ -406,7 +398,7 @@
         "view_cart",
         "view_cart"
       ],
-      "latencyMs": 22,
+      "latencyMs": 43,
       "orderVerified": false
     },
     {
@@ -419,7 +411,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 23,
+      "latencyMs": 47,
       "orderVerified": false
     },
     {
@@ -438,7 +430,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 84,
+      "latencyMs": 137,
       "orderVerified": true
     },
     {
@@ -457,7 +449,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 71,
+      "latencyMs": 144,
       "orderVerified": true
     },
     {
@@ -472,7 +464,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 24,
+      "latencyMs": 47,
       "orderVerified": false
     },
     {
@@ -491,7 +483,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 68,
+      "latencyMs": 132,
       "orderVerified": true
     },
     {
@@ -504,7 +496,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 22,
+      "latencyMs": 44,
       "orderVerified": false
     },
     {
@@ -517,7 +509,7 @@
         "view_cart",
         "view_cart"
       ],
-      "latencyMs": 23,
+      "latencyMs": 39,
       "orderVerified": false
     },
     {
@@ -530,7 +522,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 28,
+      "latencyMs": 39,
       "orderVerified": false
     },
     {
@@ -545,7 +537,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 29,
+      "latencyMs": 41,
       "orderVerified": false
     },
     {
@@ -564,7 +556,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 65,
+      "latencyMs": 126,
       "orderVerified": true
     },
     {
@@ -583,7 +575,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 70,
+      "latencyMs": 136,
       "orderVerified": true
     },
     {
@@ -602,7 +594,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 64,
+      "latencyMs": 136,
       "orderVerified": true
     },
     {
@@ -615,7 +607,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 21,
+      "latencyMs": 42,
       "orderVerified": false
     },
     {
@@ -628,7 +620,7 @@
         "view_cart",
         "view_cart"
       ],
-      "latencyMs": 22,
+      "latencyMs": 42,
       "orderVerified": false
     },
     {
@@ -641,7 +633,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 27,
+      "latencyMs": 43,
       "orderVerified": false
     }
   ]

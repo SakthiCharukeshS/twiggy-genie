@@ -1,6 +1,6 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { performance } from "node:perf_hooks";
 
 const intents = JSON.parse(await readFile("dataset/twiggy_genie_v1/intents.json", "utf8"));
@@ -72,5 +72,6 @@ const report = {
   averageLatencyMs:results.reduce((n,r)=>n+r.latencyMs,0)/count,
   agentSuccessRate:null, modelCostUsd:null, results
 };
-await writeFile("eval-results.json", JSON.stringify(report,null,2));
+await mkdir("reports", {recursive:true});
+await writeFile("reports/eval-results.json", JSON.stringify(report,null,2));
 console.log(JSON.stringify({...report,results:undefined},null,2));

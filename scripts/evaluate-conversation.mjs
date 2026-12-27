@@ -1,6 +1,6 @@
 import vm from "node:vm";
 import {randomUUID} from "node:crypto";
-import {readFile,writeFile} from "node:fs/promises";
+import {readFile,writeFile,mkdir} from "node:fs/promises";
 import {performance} from "node:perf_hooks";
 
 const base = process.env.BASE_URL ?? "http://127.0.0.1:3000";
@@ -122,5 +122,6 @@ const report = {
   averageLatencyMs:cases.reduce((sum,row)=>sum+row.latencyMs,0)/cases.length,
   modelCostUsd:0,cases
 };
-await writeFile("conversation-results.json",JSON.stringify(report,null,2)+"\n");
+await mkdir("reports", {recursive:true});
+await writeFile("reports/conversation-results.json",JSON.stringify(report,null,2)+"\n");
 console.log(JSON.stringify({...report,cases:undefined},null,2));

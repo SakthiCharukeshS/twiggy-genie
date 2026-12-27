@@ -1,0 +1,20 @@
+# Build checkpoints
+
+This is the current state, not a claim that the whole competition project is finished. The [official audit](EVALUATION_CHECKLIST.md) separates mandatory, good-to-have and bonus items. Historical work is in [BUILD_LOG.md](BUILD_LOG.md).
+
+| Checkpoint | State | Verified outcome | Remaining work |
+| --- | --- | --- | --- |
+| 1. Commerce guardrails | Implemented | Server checks diet, allergens, closed status, one restaurant, payable spending cap and stale preview; tests pass. | Broader hidden-style boundary checks. |
+| 2. Profiles and discovery | Implemented | Account login, address/diet/allergens/budget edit, city/catalog/restaurant routes; live account smoke was exercised. | Production-grade session/rate controls and full responsive audit. |
+| 3. MCP contract | Implemented | Eight typed tools, bearer isolation, independent client checkout live, confirmation enforced. | Recheck final deployment after any backend change. |
+| 4. Genie ordering UI | **Partial** | Multi-turn edits, visible search activity, side cart, preview and tracking; full local conversation eval 32/40. | Recover recall/intent failures and verify all voice-to-order steps. |
+| 5. Evals and release | **Partial** | 40 official intents rerun; direct 40/40, conversation 32/40, zero observed constraint violations; Render/Neon restart rehearsal done earlier. | Fix regression, final incognito sweep, secret scan, submission walkthrough. |
+| 6. Bonuses and theme | **Partial** | Café theme, group carts, time suggestions and limited Hinglish/voice controls shipped. | Acoustic voice and weather live success unverified; no dedicated cricket integration. |
+
+## 27 December checkpoint
+
+- `npm run typecheck`: passed.
+- `npm test`: 11/11 passed.
+- `node scripts/run-eval.mjs`: 3-case smoke passed; direct MCP 40/40; search-only 20/40; shipped-client conversation **32/40** with 15 tracked orders, 0 observed violations, 4.225 average tool calls and 79 ms local mean latency. Deterministic model API cost $0. See [reports](../reports/conversation-results.json).
+- The conversation score was **34/40 before demo fees**. Intents 1, 5, 6, 15, 20, 22, 29 and 34 currently fail. This checkpoint is therefore **not closed**.
+- Submission has **not** been performed.

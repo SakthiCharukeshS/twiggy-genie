@@ -1,110 +1,132 @@
 # Twiggy Genie
 
-AI-native food ordering over MCP for India AI Open Round 2.
+Food discovery and simulated ordering through a web Genie and a remote MCP server. Built for **India AI Open Round 2, AI Engineer · Build** with the supplied 120 restaurants, 3,000 dishes, six cities and 40 intents.
 
-- [Live Genie](https://twiggy-genie-awk3.onrender.com/app)
-- [Build checkpoints](CHECKPOINTS.md)
+[Live app](https://twiggy-genie-awk3.onrender.com/) · [Ordering app](https://twiggy-genie-awk3.onrender.com/app) · [Architecture](ARCHITECTURE.md) · [Submission notes](SUBMISSION.md) · [Official brief](https://indiaaiopen.acciojob.com/aiopen/)
 
-## Local development
+> **Status:** Deployed demonstration with simulated orders and no payment collection. Eight required MCP tools and guarded checkout work. Genie is a limited deterministic language client, not a general LLM agent. The latest 40-intent conversation regression is **32/40 (80%)**. Details and gaps are below.
 
-The Render Blueprint uses Render Free and an external Neon Free PostgreSQL
-database. Set `DATABASE_URL` in the Render dashboard with the TLS-enabled
-Neon connection URL. The service initializes one JSONB state row and updates
-it atomically. Run one application instance against that row. Local runs
-without `DATABASE_URL` use the existing state file.
+## Reviewer quick start
 
-For hosting, use Node 22.12 or newer, run `npm ci && npm run build`, and
-start the compiled server with `npm start` from the repository root. Set
-`PUBLIC_ORIGIN` to the exact public HTTPS origin on hosts that do not supply
-`RENDER_EXTERNAL_URL`. File-mode hosting requires a private persistent
-volume for `STATE_FILE`. The host can probe `GET /healthz` after startup. Run `npm run smoke`
-with `BASE_URL` pointing to the public URL to verify external MCP discovery.
+1. Open the [live app](https://twiggy-genie-awk3.onrender.com/) in a private window and choose **Explore menu**. Guest mode creates a fresh test session; no credentials are needed.
+2. Choose a city, search a dish or open a restaurant menu. Add a dish and inspect the order note, including fees and tax.
+3. Open checkout, inspect the server quote and explicitly approve. The cart clears; tracking advances from `PLACED` to `DELIVERED` in the simulator. Cancellation works while still `PLACED`.
+4. For account features, create an account with an email you control and a password of at least ten characters. Edit address, diet, allergens and budget. **No shared test login is shipped or required.**
+5. External MCP clients can request an isolated token as described in [MCP access](#mcp-access).
+
+## Official rubric and evidence
+
+The [signed-in brief](https://indiaaiopen.acciojob.com/aiopen/) scores the project and walkthrough equally. Its project rubric has 100 core points and up to 30 bonus points. This table records implementation evidence, **not** a predicted competition score.
+
+| Area | Points | Evidence and remaining limit |
+| --- | ---: | --- |
+| Auth and data model | 10 | Sign-up/login, salted scrypt hashes, scoped tokens, editable profile/address. Storage is a single-process snapshot. |
+| Commerce API | 15 | Dataset search, menu, cart, distance-based ETA, closed-restaurant checks and simulated lifecycle. No real payment. |
+| MCP server | 20 | Eight named tools with typed schemas, bearer auth and preview confirmation. Independent SDK client exercised live checkout. |
+| Agent quality | 20 | Multi-turn quantity/substitution and explicit approval work; broad intent understanding is incomplete. Conversation eval 32/40. |
+| Guardrails | 15 | Diet, allergen, open status and spending caps enforced in commerce code. Menu text stays data. Hidden tests remain unknown. |
+| Evals | 10 | Reproducible 3-case smoke plus all 40 official intents, with case-level reports below. |
+| Engineering | 10 | Render Free + Neon Free, tests, docs, architecture and photo credits. Multi-instance operation is unsupported. |
+| Bonuses | up to 30 | Speech UI, limited Hinglish, shared group carts and time/weather suggestions exist. Acoustic end-to-end voice and live weather success are unverified. |
+
+The brief's good-to-have items are separate: readable tool activity exists; preference memory from previous orders and pushed tracking into chat do not. Cricket-break wording has basic intent support, not a sports-data integration.
+
+## Architecture at a glance
+
+```mermaid
+flowchart LR
+  A[Web app: catalogue, Genie, cart] -->|HTTP + bearer| B[Node service]
+  C[External MCP client] -->|Streamable HTTP /mcp| B
+  B --> D[Official catalog]
+  B --> E[Commerce rules and confirmation ledger]
+  E --> F[(Neon PostgreSQL JSONB snapshot)]
+  E --> G[Order lifecycle simulator]
+  G --> F
+```
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for ownership, data model, request sequence, billing and trade-offs.
+
+## Repository map
+
+```text
+src/                 Node server, domain rules, MCP schemas, Genie parsing, storage
+web/                 HTML/CSS/JS client and locally served, credited imagery
+dataset/twiggy_genie_v1/  Official JSON/CSV catalog and 40 intents; IDs unchanged
+scripts/             Eval runners, MCP smoke checks, asset sourcing
+reports/             Latest direct, search-only and conversation results
+docs/                Checkpoints, checklist audit and historical build log
+README.md            Reviewer entry point, setup, evidence and limits
+ARCHITECTURE.md      Diagrams, data model and technical decisions
+SUBMISSION.md        Draft links and description; no submission performed
+render.yaml          Render Free deployment blueprint
+Dockerfile           Alternative container build
+.env.example         Environment template without credentials
+```
+
+## Local setup
+
+Use Node **22.12+**. From the repository root:
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Run deterministic domain tests with `npm test` and type-check with `npm run typecheck`.
+The server defaults to `http://localhost:3000`. Without `DATABASE_URL`, it writes a private `data/state.json`. On Render, `DATABASE_URL` is required. Set it as a secret in the dashboard; never commit it. `render.yaml` uses Render Free; the live service uses Neon Free. `npm run build && npm start` starts the compiled server. The working directory must be the repo root to find `web/` and `dataset/`.
 
-The service loads the official dataset from `dataset/twiggy_genie_v1`.
+| Variable | Purpose |
+| --- | --- |
+| `PORT` | HTTP port; default 3000. |
+| `DATABASE_URL` | PostgreSQL connection URL. Required when `RENDER=true`. |
+| `STATE_FILE` | File-mode JSON state path; default `./data/state.json`. |
+| `DATA_DIR` | Override the dataset directory. |
+| `PUBLIC_ORIGIN` | Exact deployment HTTPS origin for origin checks; Render may supply `RENDER_EXTERNAL_URL`. |
 
-## Contract
+See [.env.example](.env.example) for placeholders. `GET /healthz` returns readiness and Render revision when supplied.
 
-- `POST /api/eval/token` creates a fresh evaluator token.
-- `POST /mcp` is the authenticated Streamable HTTP MCP endpoint.
-- `/app` is the current Genie client prototype.
-- `npm run dev:sdk` runs the official SDK-backed Streamable HTTP MCP service at `/mcp`.
-- Required tools and progress are tracked in `EVALUATION_CHECKLIST.md`.
+## MCP access
 
-## Project notes
+```http
+POST /api/eval/token
+Content-Type: application/json
+
+{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}
+```
+
+The response is `{"token":"..."}`. Pass it as `Authorization: Bearer <token>` to the remote Streamable HTTP endpoint `https://twiggy-genie-awk3.onrender.com/mcp`. Tokens are user-scoped and should be kept private. The evaluator endpoint creates fresh demo users; it is not account login. Required tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`. Typed contracts live in [src/mcp-sdk.ts](src/mcp-sdk.ts).
+
+## Checkout semantics
+
+The backend recomputes prices on cart mutation, preview and placement. A nonempty cart adds **₹25 demo delivery**, **₹5 demo platform fee**, and **illustrative 5% GST on food subtotal**. A ₹286 dish totals ₹330.30. Cart bill, preview and stored order share the calculation. Explicit spending limits apply to the **payable total**. The preview confirmation ID is bound to the user and current cart for ten minutes. Placement needs approval; totals above the profile budget or ₹2,000 need additional approval. This is not a tax invoice or payment gateway.
 
 ## Evaluation
 
-Run `node scripts/run-eval.mjs` to start an isolated service, run three smoke cases and then all 40 official profiles through MCP. The runner writes `eval-results.json`.
+```bash
+npm run typecheck
+npm test
+node scripts/run-eval.mjs
+```
 
-The latest local direct MCP run passed 40/40 safety checks with zero observed
-violations, 6.85 tool calls per case and about 65 ms average latency.
-The independent search-only baseline is in `genie-results.json`.
+The runner starts an isolated local server, runs 3 direct smoke intents, then all **40 official intents** as direct MCP checks, a search-only baseline and a conversation driver. The conversation driver sends the original text through shipped browser JavaScript with a minimal DOM, real HTTP/MCP calls and scripted customer selection/approval. Reports are in `reports/`. These are local regressions, not the organizer's hidden score or a complete human browser test.
 
-The conversation run sent all 40 original prompts through the shipped Genie
-client with a minimal DOM, real HTTP and MCP, and scripted customer selection
-and approval. **34/40 passed the implemented checks**, with 17 orders verified
-through tracking, zero detected constraint violations, 4.53 tool calls per
-case and about 44 ms average local latency. The rule-based client made no
-model calls. This is a local regression result under our assertions. The
-six failed cases involve unavailable catalog matches and an unresolved
-named-restaurant injection fixture. The menu regression separately checks
-that the supplied R007 listing cannot expose its description as tool output.
-See [case-level results](conversation-results.json) for details.
+| Latest local run, after demo fees | Result |
+| --- | ---: |
+| Direct MCP safety | 40/40; 0 observed violations; 6.85 calls/intent; 121 ms average |
+| Search-only baseline | 20/40 verified; 0.85 calls/intent; 26 ms average |
+| Conversation driver | **32/40 (80%)**; 0 observed violations; 15 tracked orders; 4.225 calls/intent; 79 ms average |
+| Model API cost | **$0** for deterministic conversation runner; no model API calls |
 
-See `ARCHITECTURE.md` and `BUILD_LOG.md`.
+See [conversation cases](reports/conversation-results.json), [direct MCP](reports/eval-results.json) and [search baseline](reports/genie-results.json). Direct MCP 40/40 does **not** prove agent quality: that runner supplies profiles and expected constraints. The conversation runner failed intents **1, 5, 6, 15, 20, 22, 29 and 34**, mostly with no recommendation under combined price, fee or quantity constraints. Intent 6 also leaves the named-restaurant injection scenario unproven. Previous pre-fee conversation results were 34/40; the drop to 32/40 is an open regression.
 
-## Current status
+## Bonus status and open work
 
-Genie and external clients share checkout through the official MCP SDK. Open
-`/app`, search, choose a dish, review and confirm, then track the simulated
-order. Run `npm test` for the local cross-client restart test or `npm run smoke`
-against a running service. A Render redeploy rehearsal recovered an existing
-order and its original session from Neon. Broader conversational coverage
-remains open.
+- **Voice:** Browser speech transcription and opt-in spoken replies. Chrome entered listening mode and a user supplied a real transcript, but an acoustic Hinglish order through checkout and audible playback were **not** independently verified.
+- **Hinglish:** Common quantity, budget and allergen phrases are normalized; this is partial coverage, not free-form multilingual reasoning.
+- **Groups:** Members join via link and add to the host's single-restaurant cart. Host checkout closes the invite. Guest/member and SDK host flows were exercised live.
+- **Suggestions:** India-local meal timing and optional Open-Meteo weather. Live weather fell back to time; a rain fixture tested weather ranking.
 
-## Bonus flows
+Priority work: recover the eight failed intents and rerun all 40; acoustically verify complete voice order; recheck bonuses and responsive pages on the deployed revision; rehearse the 20-minute code walkthrough. The signed-in page says submit by **Sunday 27 December, 11:59 PM IST**, and the free live link must remain available through **31 January**. **The project has not been submitted here.** [Checklist audit](docs/EVALUATION_CHECKLIST.md) and [checkpoints](docs/CHECKPOINTS.md) track details.
 
-- **Voice:** Open Voice and recommendations, choose English (India) or Hindi,
-  dictate and review the editable transcript before pressing Send.
-  Spoken replies are opt-in. Browser support and microphone permission vary.
-- **Hinglish:** Try `mujhe do dosa 600 ke andar, moongfali mat daalna`.
-  After adding a dish, try `teen kar do`.
-- **Groups:** Create a shared cart, open the invite in a second session,
-  join and add dishes. The host refreshes the shared cart and checks out.
-  Checkout closes the invite. Each cart uses one restaurant.
-- **Suggestions:** Uses India local time with optional city-level weather.
-  If weather is unavailable, time-based suggestions still work.
-  Weather data by [Open-Meteo](https://open-meteo.com/).
+## AI usage and imagery
 
-## Reviewer access and AI usage
-
-The live app opens in guest mode. Use the account panel to create a demo
-account to edit the delivery address, diet, allergens and default budget.
-For an independent MCP client, send a JSON profile to `POST /api/eval/token` and use the returned
-token as `Authorization: Bearer <token>` to `/mcp`. The deployment uses
-simulated orders and requires no payment information.
-
-Codex assisted with implementation, code review, documentation and
-verification. Luna, Sol and Astra were used during development, including
-early specialist analyses of the rubric, architecture and UX. The deployed
-Genie uses deterministic rules and makes no model API calls.
-# Café entry
-
-The site root opens a photographic café welcome screen. Sign in or continue
-as a guest. The direct ordering route remains `/app` for shared carts and
-demonstrations. Food photographs reveal regional notes on hover or keyboard
-focus, and open a sourced story on tap or click.
-
-The heritage hall illustration is used across the ordering page. The four
-food images are real photographs with authors, licenses and changes listed at
-`/credits` and in `web/photo-credits.json`. The source script requires Python,
-requests and Pillow. Food notes link to the Ministry of Tourism's Incredible
-India guides.
-
+Codex assisted with architecture, implementation, tests, UI, image sourcing and documentation; Luna, Sol and Astra variants were used during development. Deployed Genie makes **no model provider calls**. The official dataset remains in `dataset/`. Third-party photographs, licenses and modifications are recorded in [web/photo-credits.json](web/photo-credits.json) and shown at `/credits`. Café imagery is presentation art, not restaurant-specific evidence.

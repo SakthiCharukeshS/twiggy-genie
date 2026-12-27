@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { performance } from "node:perf_hooks";
 
 const base = process.env.BASE_URL ?? "http://127.0.0.1:3000";
@@ -40,5 +40,6 @@ const report = {scope:"Genie search only. Conversation and checkout expectations
   averageToolCalls:results.reduce((n,r)=>n+r.toolCalls,0)/results.length,
   averageLatencyMs:results.reduce((n,r)=>n+r.latencyMs,0)/results.length,
   modelCostUsd:null,results};
-await writeFile("genie-results.json",JSON.stringify(report,null,2));
+await mkdir("reports", {recursive:true});
+await writeFile("reports/genie-results.json",JSON.stringify(report,null,2));
 console.log(JSON.stringify({...report,results:undefined}));
