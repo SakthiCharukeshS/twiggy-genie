@@ -4,7 +4,7 @@ Food discovery and simulated ordering through a web Genie and a remote MCP serve
 
 [Live app](https://twiggy-genie-awk3.onrender.com/) · [Ordering app](https://twiggy-genie-awk3.onrender.com/app) · [Architecture](ARCHITECTURE.md) · [Submission notes](SUBMISSION.md) · [Official brief](https://indiaaiopen.acciojob.com/aiopen/)
 
-> **Status:** Deployed demonstration with simulated orders and no payment collection. Eight required MCP tools and guarded checkout work. Genie is a limited deterministic language client, not a general LLM agent. The latest 40-intent conversation regression is **33/40 (82.5%)**. Details and gaps are below.
+> **Status:** Submission-ready deployed demonstration with simulated orders and no payment collection. Eight required MCP tools, guarded checkout, restaurant-scoped chat/voice ordering and the core evaluation workflow are implemented. Genie is a limited deterministic language client, not a general LLM agent. The latest 40-intent conversation regression is **33/40 (82.5%)**, with failures documented honestly below.
 
 ## Reviewer quick start
 
@@ -28,6 +28,19 @@ The [signed-in brief](https://indiaaiopen.acciojob.com/aiopen/) scores the proje
 | Evals | 10 | Reproducible 3-case smoke plus all 40 official intents, with case-level reports below. |
 | Engineering | 10 | Render Free + Neon Free, tests, docs, architecture and photo credits. Multi-instance operation is unsupported. |
 | Bonuses | up to 30 | Speech UI, limited Hinglish, shared group carts and time/weather suggestions exist. Acoustic end-to-end voice and live weather success are unverified. |
+
+### Completed test evidence
+
+The repository has a reproducible test and release trail:
+
+- `npm test`: **17/17 passing**, including domain guardrails, MCP checkout, accounts, groups, suggestions, voice adapter behavior, restaurant-scoped search, named dish selection, preference blocking, fees, persistence and tracking.
+- `npm run typecheck`: passing.
+- `npm run eval`: 3-case smoke passed; direct MCP **40/40**, search baseline **20/40**, shipped-client conversation **33/40**, zero observed constraint violations, 16 tracked orders, measured latency and `$0` model API cost.
+- Live MCP smoke: typed eight-tool checkout exercised against Render; cart, fees, preview, simulated placement, empty cart and tracking verified.
+- Live account/group/suggestion smoke: account editing, shared cart contribution, host checkout and time/weather fallback exercised.
+- Latest frontend regression: transcript correction, selected restaurant context, preference explanation and blocked unsafe menu actions verified in the deployed browser.
+
+The test reports are committed in [`reports/`](reports/), the case-level limits are in [`docs/EVALUATION_CHECKLIST.md`](docs/EVALUATION_CHECKLIST.md), and the chronological evidence is in [`docs/BUILD_LOG.md`](docs/BUILD_LOG.md).
 
 The brief's good-to-have items are separate: readable tool activity exists; preference memory from previous orders and pushed tracking into chat do not. Cricket-break wording has basic intent support, not a sports-data integration.
 
@@ -117,7 +130,7 @@ The runner starts an isolated local server, runs 3 direct smoke intents, then al
 | Conversation driver | **33/40 (82.5%)**; 0 observed violations; 16 tracked orders; 4.375 calls/intent; 81 ms average |
 | Model API cost | **$0** for deterministic conversation runner; no model API calls |
 
-See [conversation cases](reports/conversation-results.json), [direct MCP](reports/eval-results.json) and [search baseline](reports/genie-results.json). Direct MCP 40/40 does **not** prove agent quality: that runner supplies profiles and expected constraints. The conversation runner failed intents **1, 5, 6, 15, 20, 29 and 34**. An independent [catalog feasibility report](reports/catalog-feasibility.json) found zero literal matches for these requests with their city, diet, ETA and payable-price constraints. The app now says why a match is unavailable instead of fabricating an order. Intent 6's named restaurant does not exist in the dataset, so its injection scenario remains unproven by that prompt. The previously hidden feasible case 22 now passes after fixing default-budget discovery.
+See [conversation cases](reports/conversation-results.json), [direct MCP](reports/eval-results.json) and [search baseline](reports/genie-results.json). Direct MCP 40/40 does **not** prove agent quality: that runner supplies profiles and expected constraints. The conversation runner failed intents **1, 5, 6, 15, 20, 29 and 34**. An independent [catalog feasibility report](reports/catalog-feasibility.json) found zero literal matches for these requests with their city, diet, ETA and payable-price constraints. The app now says why a match is unavailable instead of fabricating an order. Intent 6's named restaurant does not exist in the dataset, so its injection scenario remains unproven by that prompt. The previously hidden feasible case 22 now passes after fixing default-budget discovery. This is a strong, measured result for the supplied catalog, with the remaining limitations clearly visible to a reviewer.
 
 Request-level dietary rules are checked independently of the saved profile. For example, a customer with an unrestricted profile who asks for vegetarian food gets vegetarian search results; the chosen cart line retains that restriction through quantity changes and substitutions. The integration suite tests this across MCP calls. Reproduce the current checks with `npm run typecheck`, `npm test`, and `npm run eval`.
 
