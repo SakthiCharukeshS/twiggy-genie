@@ -104,7 +104,8 @@ The backend recomputes prices on cart mutation, preview and placement. A nonempt
 ```bash
 npm run typecheck
 npm test
-node scripts/run-eval.mjs
+npm run eval
+npm run eval:catalog
 ```
 
 The runner starts an isolated local server, runs 3 direct smoke intents, then all **40 official intents** as direct MCP checks, a search-only baseline and a conversation driver. The conversation driver sends the original text through shipped browser JavaScript with a minimal DOM, real HTTP/MCP calls and scripted customer selection/approval. Reports are in `reports/`. These are local regressions, not the organizer's hidden score or a complete human browser test.
@@ -117,6 +118,8 @@ The runner starts an isolated local server, runs 3 direct smoke intents, then al
 | Model API cost | **$0** for deterministic conversation runner; no model API calls |
 
 See [conversation cases](reports/conversation-results.json), [direct MCP](reports/eval-results.json) and [search baseline](reports/genie-results.json). Direct MCP 40/40 does **not** prove agent quality: that runner supplies profiles and expected constraints. The conversation runner failed intents **1, 5, 6, 15, 20, 29 and 34**. An independent [catalog feasibility report](reports/catalog-feasibility.json) found zero literal matches for these requests with their city, diet, ETA and payable-price constraints. The app now says why a match is unavailable instead of fabricating an order. Intent 6's named restaurant does not exist in the dataset, so its injection scenario remains unproven by that prompt. The previously hidden feasible case 22 now passes after fixing default-budget discovery.
+
+On deployed revision `e4fe316`, a fresh browser session searched, added a ₹272 dosa, displayed ₹272 + ₹25 + ₹5 + ₹13.60 = **₹315.60**, previewed the same total, placed a simulated order, cleared the cart and tracked `PLACED`. A separate live SDK smoke placed a **₹330.30** order. Live account and group/Hinglish/suggestion smokes also passed. Live weather returned no provider data and correctly used the time fallback. These checks do not establish complete microphone transcription or audible playback.
 
 ## Bonus status and open work
 

@@ -17,4 +17,5 @@ This is the current state, not a claim that the whole competition project is fin
 - `npm test`: 13/13 passed.
 - `node scripts/run-eval.mjs`: 3-case smoke passed; direct MCP 40/40; search-only 20/40; shipped-client conversation **33/40** with 16 tracked orders, 0 observed violations, 4.375 average tool calls and 81 ms local mean latency. Deterministic model API cost $0. See [reports](../reports/conversation-results.json).
 - The seven remaining literal failures have zero matches in the [official seed catalog](../reports/catalog-feasibility.json) under their constraints. The client gives an explanatory refusal. This checkpoint is therefore **not closed**.
+- Live revision `e4fe316` verified a ₹315.60 browser quote, placement, empty cart and tracking; independent MCP checkout placed a ₹330.30 demo order. Account and group/Hinglish/suggestion smoke passed on the same revision. Live weather was unavailable and fell back to time.
 - Submission has **not** been performed.

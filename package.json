@@ -9,7 +9,9 @@
     "dev:sdk": "tsx src/server.ts",
     "test": "tsx --test src/domain.test.ts src/agent.test.ts src/genie.test.ts scripts/checkout.test.mjs",
     "typecheck": "tsc --noEmit",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "eval": "node scripts/run-eval.mjs",
+    "eval:catalog": "node --import tsx scripts/catalog-feasibility.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.0",
