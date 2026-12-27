@@ -101,3 +101,11 @@ The previous SDK entrypoint kept separate carts and generated independent receip
 - Why: External clients must discover and call a real MCP server rather than a JSON-RPC imitation.
 - Verified: TypeScript compilation and unit tests.
 - Learned: The SDK transport is isolated so commerce logic can migrate behind it without changing tool names.
+## 2026-12-25 — restaurant voice handoff checkpoint
+
+- Changed: Added a clear voice or typing entry from discovery and every restaurant menu.
+- Changed: Natural requests such as “add masala dosa to my cart” now search the selected restaurant first and require explicit dish selection before mutation.
+- Changed: Restaurant menus display the active diet and allergen preferences, disable unsafe add actions, and link to the Delivery page for edits.
+- Changed: Added a small animated café waiter asset for listening and successful add feedback.
+- Verified: 17 local tests and TypeScript typecheck pass; live selected-hotel search explains a blocked non-vegetarian request without changing the cart.
+
