@@ -36,7 +36,15 @@ for (const {id,profile,text,expect} of intents) {
         if (path === "/api/genie/search" && response.ok) {
           const events = (await response.clone().text()).trim().split("\n").map(line=>JSON.parse(line));
           calls.push(...events.filter(event=>event.type==="tool" && event.state==="running").map(event=>event.name));
-          choices = (events.find(event=>event.type==="result")?.data.rows ?? []).flatMap(row=>
+          const result = events.find(event=>event.type==="result")?.data;
+          // Multi-item Genie searches return one result group per requested
+          // dish. Flatten those groups for the scripted customer selector;
+          // reading only result.rows falsely reported valid grouped searches
+          // as “no recommendations”.
+          const rows = result?.groups
+            ? result.groups.flatMap(group => group.rows ?? [])
+            : (result?.rows ?? []);
+          choices = rows.flatMap(row=>
             row.dishes.map(dish=>({...dish,cuisine:row.cuisine,restaurant:row.name}))).slice(0,6);
         }
         if (path === "/mcp" && response.ok && init?.body) {
