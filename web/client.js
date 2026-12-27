@@ -255,6 +255,7 @@ let group;
 let speakReplies = false;
 let activeRecognition;
 let microphoneStopped = false;
+let voiceSubmitPending = false;
 let lastSpokenReply = "Hello from Twiggy Genie. Your speaker test is working.";
 function estimateText(eta) {
   if (!eta) return "";
@@ -495,10 +496,10 @@ async function ask() {
   const text = byId("q").value.trim();
   if (!text) return;
   byId("q").value = ""; say(text,"user");
-  if (/^(?:confirm|yes|yes please)[.!]?$/i.test(text)) return confirmOrder();
-  if (/^track$/i.test(text)) return track();
-  if (/^(cancel|no|no thanks)$/i.test(text) && quote) return cancelPreview();
-  if (/^(review|checkout|cart dikhao)$/i.test(text)) return preview();
+  if (/^(?:confirm|yes|yes please|haan|haan order karo|order confirm karo)[.!]?$/i.test(text)) return confirmOrder();
+  if (/^(?:track|order track karo|order kahan hai)[.!]?$/i.test(text)) return track();
+  if (/^(?:cancel|no|no thanks|nahi|mat karo)[.!]?$/i.test(text) && quote) return cancelPreview();
+  if (/^(?:review|checkout|checkout karo|cart dikhao|bill dikhao)[.!]?$/i.test(text)) return preview();
   const quantity = text.match(/^(?:make it|quantity|set quantity to)\s+(\d+|two|three|one)$/i) ??
     text.match(/^(ek|do|teen|chaar|\d+)\s+kar do$/i);
   if (quantity) {
@@ -677,23 +678,38 @@ window.listenForOrder = () => {
   }
   if (activeRecognition) {
     microphoneStopped = true;
+    voiceSubmitPending = true;
+    status.textContent = "Processing your order…";
     activeRecognition.stop();
     return;
   }
   const recognition = new Recognition();
   microphoneStopped = false;
-  let completedTranscript = "";
+  voiceSubmitPending = false;
+  let completedTranscript = "", sessionTranscript = "", liveTranscript = "";
   activeRecognition = recognition;
   recognition.lang = byId("voice-language").value;
   recognition.continuous = true;
   recognition.interimResults = true;
-  recognition.onstart = () => { status.textContent = "Listening… Press the microphone button again to stop."; };
+  recognition.onstart = () => {
+    byId("voice-order").textContent = "■ Stop & order";
+    byId("voice-order").setAttribute?.("aria-pressed","true");
+    status.textContent = "Listening… Pause naturally; press Stop & order when finished.";
+  };
   recognition.onresult = event => {
-    byId("q").value = (completedTranscript + " " + Array.from(event.results, result => result[0].transcript.trim()).join(" ")).trim();
-    status.textContent = "Check the transcript, then press Send.";
+    const final = [], interim = [];
+    for (const result of Array.from(event.results)) {
+      const phrase = result[0]?.transcript?.trim();
+      if (phrase) (result.isFinal ? final : interim).push(phrase);
+    }
+    sessionTranscript = final.join(" ");
+    liveTranscript = [sessionTranscript,...interim].filter(Boolean).join(" ").trim();
+    byId("q").value = [completedTranscript,liveTranscript].filter(Boolean).join(" ").trim();
+    status.textContent = "Listening… " + (byId("q").value || "Speak your order.");
   };
   recognition.onerror = event => {
     microphoneStopped = true;
+    voiceSubmitPending = false;
     const messages = {
       "not-allowed":"Microphone permission was denied. Allow it in site settings or type instead.",
       "service-not-allowed":"This browser blocks its speech service. Open the app in Chrome or Edge.",
@@ -706,14 +722,25 @@ window.listenForOrder = () => {
   };
   recognition.onend = () => {
     if (!microphoneStopped) {
-      completedTranscript = byId("q").value;
+      completedTranscript = [completedTranscript,liveTranscript].filter(Boolean).join(" ").trim();
+      sessionTranscript = liveTranscript = "";
       try { recognition.start(); return; }
       catch { microphoneStopped = true; }
     }
     activeRecognition = undefined;
-    if (/^(Starting microphone|Listening)/.test(status.textContent)) status.textContent = byId("q").value.trim()
-      ? "Recording stopped. Review your transcript, then press Search."
-      : "Recording stopped. No speech was captured. Try again or type your order.";
+    byId("voice-order").textContent = "🎙 Voice order";
+    byId("voice-order").setAttribute?.("aria-pressed","false");
+    const transcript = [completedTranscript,liveTranscript].filter(Boolean).join(" ").trim();
+    if (voiceSubmitPending && transcript) {
+      voiceSubmitPending = false;
+      byId("q").value = transcript;
+      status.textContent = "Heard: “" + transcript + "”. Finding your order…";
+      run(ask);
+    } else {
+      voiceSubmitPending = false;
+      status.textContent = transcript ? "Recording stopped. Edit the text or press Search." :
+        "No speech was captured. Try again or type your order.";
+    }
   };
   try {
     status.textContent = "Starting microphone…";

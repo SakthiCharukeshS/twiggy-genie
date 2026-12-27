@@ -64,30 +64,45 @@ export async function bonusSmoke(base,{liveWeather=false}={}) {
     assert.equal(rain.weather,"rain");
     assert.ok(rain.dishes.length);
 
-    // Browser adapters are injected to verify callbacks, transcript review
-    // and spoken replies without recording a real microphone.
+    // Browser adapters verify transcript capture and spoken replies without
+    // recording a real microphone.
     const source = await fetch(new URL("/client.js",base)).then(r=>r.text());
     const elements = new Map();
     function element(id) {
-      if (!elements.has(id)) elements.set(id,{value:"",textContent:"",append(){},addEventListener(){}});
+      if (!elements.has(id)) elements.set(id,{value:"",textContent:"",children:[],append(...nodes){this.children.push(...nodes);},addEventListener(){}});
       return elements.get(id);
     }
     const spoken = [];
+    let recognizer;
     const window = {
-      SpeechRecognition:class { start() { this.onresult({results:[[{transcript:text}]]}); } },
+      SpeechRecognition:class {
+        constructor() { recognizer = this; this.starts = 0; }
+        start() {
+          this.onstart?.();
+          const fragment = ++this.starts === 1 ? "mujhe do " : "dosa 650 ke andar, moongfali mat daalna";
+          this.onresult({results:[Object.assign([{transcript:fragment}],{isFinal:true})]});
+        }
+        stop() { this.onend?.(); }
+      },
       speechSynthesis:{cancel(){},speak(value){spoken.push(value.text);value.onstart?.();value.onend?.();}}
     };
     vm.runInNewContext(source,{
       window,crypto:{randomUUID},setTimeout,clearTimeout,
-      document:{getElementById:element,createElement:()=>({})},
+      document:{getElementById:element,createElement:()=>({append(){},addEventListener(){}})},
       sessionStorage:{getItem:key=>key==="twiggy.token" ? host.token : null},
-      fetch:(url,options)=>fetch(new URL(url,base),options),
+      fetch:(url,options)=>fetch(new URL(url,base),options),TextDecoder,
       SpeechSynthesisUtterance:class {constructor(text){this.text=text;}}
     });
     element("voice-language").value = "en-IN";
     window.listenForOrder();
+    recognizer.onend(); // Browser ends a segment during a natural pause.
     assert.equal(element("q").value,text);
-    assert.match(element("voice-status").textContent,/Check the transcript/);
+    assert.match(element("voice-status").textContent,/Listening/);
+    window.listenForOrder(); // User presses Stop & order.
+    await window.ask(); // Wait until the queued voice request finishes.
+    assert.match(element("voice-status").textContent,/Heard:/);
+    assert.equal(element("q").value,"");
+    assert.equal(element("messages").children.filter(node=>node.className==="msg user").at(-1)?.textContent,text);
     element("spoken-replies").checked = true;
     window.toggleReplies();
     assert.deepEqual(spoken,["Spoken replies are on."]);

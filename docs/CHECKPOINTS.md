@@ -9,7 +9,7 @@ This is the current state, not a claim that the whole competition project is fin
 | 3. MCP contract | Implemented | Eight typed tools, bearer isolation, independent client checkout live, confirmation enforced. | Recheck final deployment after any backend change. |
 | 4. Genie ordering UI | **Partial** | Multi-turn edits, visible search activity, side cart, preview and tracking; full local conversation eval 33/40. | Better safe alternatives for unavailable prompts and verify all voice-to-order steps. |
 | 5. Evals and release | **Partial** | 40 official intents rerun; direct 40/40, conversation 33/40, zero observed constraint violations; Render/Neon restart rehearsal done earlier. | Final incognito sweep, secret scan, submission walkthrough. |
-| 6. Bonuses and theme | **Partial** | Café theme, group carts, time suggestions and limited Hinglish/voice controls shipped. | Acoustic voice and weather live success unverified; no dedicated cricket integration. |
+| 6. Bonuses and theme | **Partial** | Café theme, group carts, time suggestions and limited Hinglish/voice controls shipped. Press-to-order adapter test covers pause, stop and automatic submission. | Acoustic voice and weather live success unverified; no dedicated cricket integration. |
 
 ## 27 December checkpoint
 
