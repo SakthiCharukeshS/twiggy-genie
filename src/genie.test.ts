@@ -34,3 +34,8 @@ test("Hindi-script speech keeps dish names, quantities and an allergen restricti
   assert.ok(planSearch(spoken,profile).search?.allergens.includes("peanut"));
   assert.match(normalizeHinglish("मुझे जैन खाना चाहिए"),/jain/);
 });
+
+test("a common Chrome speech homophone still resolves to the requested dish", () => {
+  assert.deepEqual(requestedDishList("one masala dosa and one plane roast").map(item=>item.name),
+    ["masala dosa","plain roast"]);
+});

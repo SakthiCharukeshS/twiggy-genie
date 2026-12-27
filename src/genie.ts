@@ -14,7 +14,8 @@ export function normalizeHinglish(text:string) {
     "बिरयानी":"biryani", "शाकाहारी":"vegetarian", "जैन":"jain",
     "तीखा":"spicy", "रुपये":"rupees"
   };
-  return Object.entries(words).reduce((value,[from,to])=>value.replaceAll(from,to),text);
+  return Object.entries(words).reduce((value,[from,to])=>value.replaceAll(from,to),text)
+    .replace(/\bplane roast\b/gi,"plain roast");
 }
 
 export function requestedDishList(text:string) {
