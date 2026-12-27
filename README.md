@@ -9,7 +9,7 @@ Food discovery and simulated ordering through a web Genie and a remote MCP serve
 ## Reviewer quick start
 
 1. Open the [live app](https://twiggy-genie-awk3.onrender.com/) in a private window and choose **Explore menu**. Guest mode creates a fresh test session; no credentials are needed.
-2. Choose a city, search a dish or open a restaurant menu. For voice ordering, open **Voice order**, choose an open restaurant in your delivery city, then tap the mic to dictate and tap again to send. Genie searches that restaurant's menu and groups possible matches by dish and quantity. Select the correct variant before adding it. Inspect the order note, including fees and tax.
+2. Choose a city, search a dish or open a restaurant menu. For voice ordering, open **Voice order**, choose an open restaurant in your delivery city, then tap the mic to dictate and tap again to send. Genie searches that restaurant's menu and groups possible matches by dish and quantity. Continue by chat or voice with `add 1` or `add Mysore Masala Dosa`; Genie asks when several variants fit. The chosen item enters that restaurant's cart. Inspect the order note, including fees and tax.
 3. Open checkout, inspect the server quote and explicitly approve. The cart clears; tracking advances from `PLACED` to `DELIVERED` in the simulator. Cancellation works while still `PLACED`.
 4. For account features, create an account with an email you control and a password of at least ten characters. Edit address, diet, allergens and budget. **No shared test login is shipped or required.**
 5. External MCP clients can request an isolated token as described in [MCP access](#mcp-access).

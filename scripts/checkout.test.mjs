@@ -199,11 +199,14 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
   const values = new Map([["twiggy.token",ownerToken]]);
   const elements = new Map();
   const element = id => {
-    if (!elements.has(id)) elements.set(id,{append(){},addEventListener(){},value:"",textContent:""});
+    if (id === "tools") return {children:[],append(){}};
+    if (!elements.has(id)) elements.set(id,{children:[],append(...nodes){this.children.push(...nodes);},addEventListener(){},value:"",textContent:""});
     return elements.get(id);
   };
   const window = {confirm:()=>true};
-  const context = {window,crypto:globalThis.crypto,document:{getElementById:element,createElement:()=>({append(){}})},
+  const context = {window,crypto:globalThis.crypto,TextDecoder,URLSearchParams,
+    location:{pathname:"/restaurant",search:"?id="+firstRestaurant.id},
+    document:{getElementById:element,createElement:tag=>({tagName:tag,children:[],append(...nodes){this.children.push(...nodes);}})},
     sessionStorage:{getItem:key=>values.get(key),setItem:(key,value)=>values.set(key,value)},
     fetch:(url,options)=>fetch(base+url,options)};
   const source = await (await fetch(base+"/client.js")).text();
@@ -225,6 +228,15 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
   element("q").value="yes"; await window.ask();
   const order_id = values.get("twiggy.order"); assert.ok(order_id);
   assert.deepEqual(await ok(owner,"view_cart"),[]);
+  element("q").value = "dosa"; await window.ask();
+  const firstCard = element("results").children.find(node=>node.className==="dish-card");
+  assert.ok(firstCard);
+  const firstName = firstCard.children[0].textContent.replace(/^1\. /,"");
+  element("q").value = "add " + firstName; await window.ask();
+  const namedCart = await ok(owner,"view_cart");
+  assert.equal(namedCart.length,1,JSON.stringify({firstName,messages:element("messages").children.map(node=>node.textContent)}));
+  assert.equal(namedCart[0].dishId,firstRestaurant.dishes.find(item=>item.name===firstName).id);
+  await ok(owner,"set_cart_quantity",{dish_id:namedCart[0].dishId,quantity:0});
   assert.equal((await invoke(owner,"place_order",approve(current.confirmation_id))).isError,true);
   await stop(); await boot();
   owner = await connect(ownerToken); guest = await connect(guestToken);

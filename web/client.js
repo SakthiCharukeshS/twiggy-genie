@@ -590,10 +590,26 @@ async function ask() {
     if (group && !group.host) return say("Ask the host to edit quantities in the shared cart.");
     return editQuantity(edit[1].toUpperCase(),Number(edit[2]));
   }
-  const pick = text.match(/^(add|replace)\s+([1-6])$/i);
+  const pick = text.match(/^(add|replace)\s+(1[0-2]|[1-9])$/i);
   if (pick) {
     if (pick[1].toLowerCase() === "replace" && !replacementId) return say("Select Replace beside a cart item first.");
     return choose(Number(pick[2])-1);
+  }
+  const named = choices.length && text.match(/^(?:add|choose|select)\s+(?:(one|two|three|four|\d+)\s+)?(.+?)(?:\s+(?:karo|please))?[.!]?$/i);
+  if (named) {
+    const normalized = value=>value.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+    const name = normalized(named[2]);
+    const exact = choices.map((dish,index)=>({dish,index})).filter(({dish})=>normalized(dish.name)===name);
+    const candidates = exact.length ? exact : choices.map((dish,index)=>({dish,index}))
+      .filter(({dish})=>normalized(dish.name).includes(name));
+    if (candidates.length > 1) return say("I found several versions. Say add followed by the option number shown beside the dish.");
+    if (candidates.length === 1) {
+      const words = {one:1,two:2,three:3,four:4};
+      const amount = named[1] ? words[named[1].toLowerCase()] ?? Number(named[1]) : undefined;
+      if (amount !== undefined && (!Number.isInteger(amount) || amount < 1 || amount > 100)) return say("Choose between 1 and 100 portions.");
+      return choose(candidates[0].index,amount);
+    }
+    return say("I don't see that dish in these results. Tell me the dish name to search this restaurant's menu again.");
   }
   const substitute = text.match(/^(?:replace|swap)\s+(.+?)\s+(?:with|for)\s+(.+)$/i);
   if (substitute) {
@@ -616,7 +632,7 @@ async function ask() {
   return search(refinement && lastSearch ? lastSearch + " " + text : text);
 }
 
-async function choose(index) {
+async function choose(index,requestedQuantity) {
   const dish = choices[index];
   if (!dish) return say("Choose one of the listed dishes.");
   if (replacementId) {
@@ -626,7 +642,7 @@ async function choose(index) {
     byId("results").textContent = "";
     say("Replaced with " + dish.name + ".");
   } else {
-    const quantity = dish.quantity ?? searchQuantity;
+    const quantity = requestedQuantity ?? dish.quantity ?? searchQuantity;
     await tool(group ? "add_group_item" : "add_to_cart",{dish_id:dish.id,quantity,
       ...searchConstraints,...(group ? {group_id:group.group_id} : {})});
     say("Added " + (quantity > 1 ? quantity + " × " : "") + dish.name + ".");
@@ -642,6 +658,10 @@ async function search(text) {
   }
   choices = [];
   byId("results").textContent = "";
+  if (typeof location !== "undefined" && ["/voice","/restaurant"].includes(location.pathname)) {
+    const trace = byId("tools").closest?.("details");
+    if (trace) trace.open = true;
+  }
   const response = await fetch("/api/genie/search", {
     method:"POST", headers:{"Content-Type":"application/json",Accept:"application/x-ndjson",Authorization:"Bearer " + token},
     body:JSON.stringify({text,group_id:group?.group_id,restaurant_id:activeRestaurantId()})
@@ -704,7 +724,7 @@ function renderChoices() {
     const card = document.createElement("article");
     card.className = "dish-card";
     const label = document.createElement("h3");
-    label.textContent = dish.name;
+    label.textContent = (index+1) + ". " + dish.name;
     const meta = document.createElement("p");
     meta.className = "dish-meta";
     meta.textContent = (dish.restaurant ?? "") + estimateText(dish.eta);
