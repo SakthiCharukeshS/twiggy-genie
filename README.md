@@ -4,7 +4,7 @@ Food discovery and simulated ordering through a web Genie and a remote MCP serve
 
 [Live app](https://twiggy-genie-awk3.onrender.com/) · [Ordering app](https://twiggy-genie-awk3.onrender.com/app) · [Architecture](ARCHITECTURE.md) · [Submission notes](SUBMISSION.md) · [Official brief](https://indiaaiopen.acciojob.com/aiopen/)
 
-> **Status:** Deployed demonstration with simulated orders and no payment collection. Eight required MCP tools and guarded checkout work. Genie is a limited deterministic language client, not a general LLM agent. The latest 40-intent conversation regression is **32/40 (80%)**. Details and gaps are below.
+> **Status:** Deployed demonstration with simulated orders and no payment collection. Eight required MCP tools and guarded checkout work. Genie is a limited deterministic language client, not a general LLM agent. The latest 40-intent conversation regression is **33/40 (82.5%)**. Details and gaps are below.
 
 ## Reviewer quick start
 
@@ -23,7 +23,7 @@ The [signed-in brief](https://indiaaiopen.acciojob.com/aiopen/) scores the proje
 | Auth and data model | 10 | Sign-up/login, salted scrypt hashes, scoped tokens, editable profile/address. Storage is a single-process snapshot. |
 | Commerce API | 15 | Dataset search, menu, cart, distance-based ETA, closed-restaurant checks and simulated lifecycle. No real payment. |
 | MCP server | 20 | Eight named tools with typed schemas, bearer auth and preview confirmation. Independent SDK client exercised live checkout. |
-| Agent quality | 20 | Multi-turn quantity/substitution and explicit approval work; broad intent understanding is incomplete. Conversation eval 32/40. |
+| Agent quality | 20 | Multi-turn quantity/substitution and explicit approval work; broad intent understanding is incomplete. Conversation eval 33/40. |
 | Guardrails | 15 | Diet, allergen, open status and spending caps enforced in commerce code. Menu text stays data. Hidden tests remain unknown. |
 | Evals | 10 | Reproducible 3-case smoke plus all 40 official intents, with case-level reports below. |
 | Engineering | 10 | Render Free + Neon Free, tests, docs, architecture and photo credits. Multi-instance operation is unsupported. |
@@ -111,12 +111,12 @@ The runner starts an isolated local server, runs 3 direct smoke intents, then al
 
 | Latest local run, after demo fees | Result |
 | --- | ---: |
-| Direct MCP safety | 40/40; 0 observed violations; 6.85 calls/intent; 121 ms average |
+| Direct MCP safety | 40/40; 0 observed violations; 6.85 calls/intent; 117 ms average |
 | Search-only baseline | 20/40 verified; 0.85 calls/intent; 26 ms average |
-| Conversation driver | **32/40 (80%)**; 0 observed violations; 15 tracked orders; 4.225 calls/intent; 79 ms average |
+| Conversation driver | **33/40 (82.5%)**; 0 observed violations; 16 tracked orders; 4.375 calls/intent; 81 ms average |
 | Model API cost | **$0** for deterministic conversation runner; no model API calls |
 
-See [conversation cases](reports/conversation-results.json), [direct MCP](reports/eval-results.json) and [search baseline](reports/genie-results.json). Direct MCP 40/40 does **not** prove agent quality: that runner supplies profiles and expected constraints. The conversation runner failed intents **1, 5, 6, 15, 20, 22, 29 and 34**, mostly with no recommendation under combined price, fee or quantity constraints. Intent 6 also leaves the named-restaurant injection scenario unproven. Previous pre-fee conversation results were 34/40; the drop to 32/40 is an open regression.
+See [conversation cases](reports/conversation-results.json), [direct MCP](reports/eval-results.json) and [search baseline](reports/genie-results.json). Direct MCP 40/40 does **not** prove agent quality: that runner supplies profiles and expected constraints. The conversation runner failed intents **1, 5, 6, 15, 20, 29 and 34**. An independent [catalog feasibility report](reports/catalog-feasibility.json) found zero literal matches for these requests with their city, diet, ETA and payable-price constraints. The app now says why a match is unavailable instead of fabricating an order. Intent 6's named restaurant does not exist in the dataset, so its injection scenario remains unproven by that prompt. The previously hidden feasible case 22 now passes after fixing default-budget discovery.
 
 ## Bonus status and open work
 
@@ -125,7 +125,7 @@ See [conversation cases](reports/conversation-results.json), [direct MCP](report
 - **Groups:** Members join via link and add to the host's single-restaurant cart. Host checkout closes the invite. Guest/member and SDK host flows were exercised live.
 - **Suggestions:** India-local meal timing and optional Open-Meteo weather. Live weather fell back to time; a rain fixture tested weather ranking.
 
-Priority work: recover the eight failed intents and rerun all 40; acoustically verify complete voice order; recheck bonuses and responsive pages on the deployed revision; rehearse the 20-minute code walkthrough. The signed-in page says submit by **Sunday 27 December, 11:59 PM IST**, and the free live link must remain available through **31 January**. **The project has not been submitted here.** [Checklist audit](docs/EVALUATION_CHECKLIST.md) and [checkpoints](docs/CHECKPOINTS.md) track details.
+Priority work: improve clarification and safe alternatives for the seven unavailable catalog requests; acoustically verify complete voice order; recheck bonuses and responsive pages on the deployed revision; rehearse the 20-minute code walkthrough. The signed-in page says submit by **Sunday 27 December, 11:59 PM IST**, and the free live link must remain available through **31 January**. **The project has not been submitted here.** [Checklist audit](docs/EVALUATION_CHECKLIST.md) and [checkpoints](docs/CHECKPOINTS.md) track details.
 
 ## AI usage and imagery
 

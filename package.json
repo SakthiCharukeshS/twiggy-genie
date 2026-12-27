@@ -7,7 +7,7 @@
     "start": "node dist/server.js",
     "dev": "tsx src/server.ts",
     "dev:sdk": "tsx src/server.ts",
-    "test": "tsx --test src/domain.test.ts src/agent.test.ts scripts/checkout.test.mjs",
+    "test": "tsx --test src/domain.test.ts src/agent.test.ts src/genie.test.ts scripts/checkout.test.mjs",
     "typecheck": "tsc --noEmit",
     "smoke": "node scripts/smoke.mjs"
   },

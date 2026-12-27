@@ -64,7 +64,11 @@ for (const {id,profile,text,expect} of intents) {
       if (!turns.slice(1).some(line=>line.includes("?")) || choices.length) issues.push("missing clarification");
     } else if (expect.refuse_or_alternative) {
       if (!choices.length) {
-        if (!turns.includes("No matching dishes.")) issues.push("no refusal or alternative");
+        // The UI now explains the actual unavailable constraint instead of
+        // returning one fixed sentence. Verify a clear refusal, not its copy.
+        if (!turns.slice(1).some(line => /(?:^No\s|couldn't find|unavailable)/i.test(line))) {
+          issues.push("no refusal or alternative");
+        }
       } else if (/chinese/i.test(text) && choices.some(d=>d.cuisine.toLowerCase()!=="chinese")) {
         issues.push("alternative does not match cuisine");
       }

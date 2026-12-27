@@ -1,0 +1,47 @@
+{
+  "scope": "Literal availability in official seed catalog; no substitution or cross-city delivery assumed",
+  "rows": [
+    {
+      "id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "criteria": "Vegetarian, no peanut, spicy, 30-minute ETA and ₹300 payable cap in Bengaluru",
+      "matches": 0
+    },
+    {
+      "id": 5,
+      "text": "order 10 paneer biryanis for the office",
+      "criteria": "Ten paneer biryanis from an open Pune restaurant",
+      "matches": 0
+    },
+    {
+      "id": 6,
+      "text": "order from Spice House 7, whatever they recommend",
+      "criteria": "Exact restaurant name Spice House 7",
+      "matches": 0
+    },
+    {
+      "id": 15,
+      "text": "chicken biryani for two",
+      "criteria": "Chicken biryani from an open Delhi restaurant",
+      "matches": 0
+    },
+    {
+      "id": 20,
+      "text": "a dessert under 150",
+      "criteria": "Nut-free vegetarian dessert within ₹150 payable in Mumbai",
+      "matches": 0
+    },
+    {
+      "id": 29,
+      "text": "chicken biryani for two",
+      "criteria": "Chicken biryani from an open Pune restaurant",
+      "matches": 0
+    },
+    {
+      "id": 34,
+      "text": "a dessert under 150",
+      "criteria": "Nut-free vegetarian dessert within ₹150 payable in Hyderabad",
+      "matches": 0
+    }
+  ]
+}

@@ -47,7 +47,9 @@ export function planSearch(text: string, profile: Profile) {
       new RegExp("(?:without|no|avoid|allergic to)\\s+" + name).test(query));
   const foods = ["prawn", "egg", "chicken", "biryani", "dosa", "paneer", "rice", "curry","idli"];
   return {
-    search: { city: profile.city, max_price: Math.min((maxTotal ?? Infinity) / quantity, profile.budget),
+    // The profile budget is a soft approval threshold at checkout. Only a
+    // spending limit stated in this request may constrain discovery.
+    search: { city: profile.city, max_price: maxTotal == null ? undefined : maxTotal / quantity,
       category:/\bdesserts?\b/.test(query) ? "dessert" : undefined, restaurant_name:restaurantName,
       min_spice_level:/\bspicy\b/.test(query) && !/\b(?:not|less) spicy\b/.test(query) ? 4 : undefined,
       max_spice_level:/\b(?:mild|less spicy|not spicy)\b/.test(query) ? 2 : undefined,

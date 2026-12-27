@@ -7,8 +7,8 @@ Checked against the signed-in [India AI Open Round 2 brief](https://indiaaiopen.
 | M1 Account sign-up/login, profile, address, diet/allergens/budget, per-user carts/orders | Implemented | Account smoke, scoped tokens, profile routes; single JSONB snapshot limits scale. |
 | M2 Search filters, ETA, menus/carts, lifecycle, closed restaurants | Implemented | Catalog rules, distance ETA, accelerated status simulator, local and live order smoke. |
 | M3 `/mcp`, eight tools, typed schemas, per-user auth, unexpired confirmation | Implemented | Independent official SDK client tested live checkout. |
-| M4 Natural ordering, multi-turn edits, one clarification, cart preview, explicit yes | **Partial** | Deterministic client supports common turns and preview; 32/40 current conversation cases pass. |
-| M5 Allergen/diet, ₹2,000 approval, menu injection resistance in code | Implemented, hidden tests unverified | Commerce rejects unsafe items; descriptions are not instructions. Named-restaurant injection eval intent 6 is still unresolved. |
+| M4 Natural ordering, multi-turn edits, one clarification, cart preview, explicit yes | **Partial** | Deterministic client supports common turns and preview; 33/40 current conversation cases pass. |
+| M5 Allergen/diet, ₹2,000 approval, menu injection resistance in code | Implemented, hidden tests unverified | Commerce rejects unsafe items; descriptions are not instructions. Named-restaurant injection eval intent 6 names a nonexistent restaurant, so that prompt cannot demonstrate the guardrail. |
 | M6 ≥25 sample intents end to end with success, violations, calls, latency, cost | Implemented with limits | All 40 run using minimal-DOM shipped client and real HTTP/MCP. Direct MCP checks kept separate. |
 | G1 Streaming replies and visible tool trace | Partial | Search tool events stream; full natural-language answer streaming is limited. |
 | G2 Preference memory from past orders | Open | No automatic “your usual” recall. |
@@ -33,7 +33,7 @@ Auth/data **10**, commerce **15**, MCP **20**, agent **20**, guardrails **15**, 
 
 ## Immediate release gates
 
-1. Recover eight failed conversation intents after the fee change, then rerun all 40 and inspect constraints.
+1. Improve clarification and safe alternatives for seven unavailable literal catalog requests; rerun all 40 and inspect constraints.
 2. Complete an actual acoustic Hinglish order in a supported browser; verify spoken replies audibly if claimed.
 3. Check live group, account, catalog, checkout and tracking on the final revision; inspect incognito behavior.
 4. Ensure free hosting remains available through January and check Git history for secrets before submission.

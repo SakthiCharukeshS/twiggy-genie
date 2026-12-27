@@ -260,7 +260,8 @@ const server = http.createServer(async (req,res) => {
             if (stream) event({type:"tool",name:"search_restaurants",state:"running",detail:item.name});
             const rows = await callTool("search_restaurants",{
               ...plan.search,keywords:[item.keyword],
-              max_price:Math.max(0,(Math.min(profile.budget,plan.maxTotal ?? Infinity)-30)/1.05/item.quantity)
+              max_price:plan.maxTotal == null ? undefined :
+                Math.max(0,(plan.maxTotal-30)/1.05/item.quantity)
             },{...user,profile});
             if (stream) event({type:"tool",name:"search_restaurants",state:"done",detail:item.name});
             groups.push({...item,rows});
@@ -269,13 +270,20 @@ const server = http.createServer(async (req,res) => {
             constraints:{max_total:plan.maxTotal,allergens:plan.search.allergens}});
         }
         if (stream) event({type:"tool",name:"search_restaurants",state:"running"});
-        const available = Math.min(profile.budget,plan.maxTotal ?? Infinity);
         const rows = await callTool("search_restaurants",{...plan.search,keywords:plan.keywords,
-          max_price:Math.min(plan.search.max_price ?? Infinity,Math.max(0,(available-30)/1.05/plan.quantity))},{...user,profile});
+          max_price:plan.maxTotal == null ? undefined :
+            Math.max(0,(plan.maxTotal-30)/1.05/plan.quantity)},{...user,profile});
         if (stream) event({type:"tool",name:"search_restaurants",state:"done"});
-        return finish({rows,tools:["search_restaurants"],emptyMessage:plan.search.restaurant_name
-          ? "No matching dishes from that restaurant. Check its name or try another."
-          : "No matching dishes.",
+        const named = plan.search.restaurant_name && catalog.restaurants.find(restaurant =>
+          restaurant.name.toLowerCase() === plan.search.restaurant_name!.toLowerCase());
+        const emptyMessage = plan.search.restaurant_name && !named
+          ? `I couldn't find ${plan.search.restaurant_name} in our catalogue. Name another restaurant or dish.`
+          : named && named.city !== profile.city
+            ? `${named.name} is listed in ${named.city}, not ${profile.city}. Choose a restaurant in your city.`
+            : plan.maxTotal != null
+              ? `No ${plan.keywords.join(" ") || "matching"} dish in ${profile.city} meets ₹${plan.maxTotal} including demo fees and tax${plan.search.max_eta_minutes ? ` and ${plan.search.max_eta_minutes}-minute delivery` : ""}. Raise the limit or try another dish.`
+              : `No matching open dish in ${profile.city}. Try another dish or city.`;
+        return finish({rows,tools:["search_restaurants"],emptyMessage,
           constraints:{max_total:plan.maxTotal,allergens:plan.search.allergens},quantity:plan.quantity});
       } catch (error) {
         if (!stream) throw error;
