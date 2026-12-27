@@ -4,6 +4,7 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { z } from "zod";
 
 const id = z.string().min(1);
+const diet = z.enum(["veg","jain","eggetarian","nonveg"]);
 const eta = z.object({minutes:z.number().int().positive(),basis:z.enum(["city_center","delivery_address"])});
 const dish = z.object({
   id, restaurant_id:id, name:id, veg_type:z.enum(["veg","egg","nonveg"]),
@@ -16,7 +17,8 @@ const restaurant = z.object({
 });
 const cartLine = z.object({
   dishId:id,quantity:z.number().int().positive(),
-  maxTotal:z.number().nonnegative().optional(),allergens:z.array(z.string()).optional()
+  maxTotal:z.number().nonnegative().optional(),allergens:z.array(z.string()).optional(),
+  requestedDiets:z.array(diet).optional()
 });
 const delivery = z.object({city:id,addressLabel:z.string().optional()});
 const billing = z.object({subtotal:z.number(),delivery_fee:z.number(),platform_fee:z.number(),gst:z.number(),total:z.number(),gst_rate:z.number(),demo:z.boolean()});
@@ -49,6 +51,7 @@ const arrayOutput: Record<string,string> = {
 };
 const schemas: Record<string, z.ZodRawShape> = {
   search_restaurants: { city: id.optional(), keywords: z.array(id).optional(), max_price: z.number().nonnegative().optional(),
+    diet:diet.optional(),
     min_rating: z.number().min(0).max(5).optional(), allergens: z.array(id).optional(),
     cuisine: id.max(100).optional(), max_eta_minutes: z.number().int().positive().optional(),
     category:z.literal("dessert").optional(), restaurant_name:id.max(240).optional(),
@@ -56,10 +59,11 @@ const schemas: Record<string, z.ZodRawShape> = {
     max_spice_level:z.number().nonnegative().optional() },
   get_menu: { restaurant_id: id },
   add_to_cart: { dish_id: id, quantity: z.number().int().min(1).max(100).default(1),
-    max_total: z.number().finite().nonnegative().optional(), allergens: z.array(id.max(64)).max(64).optional() },
+    max_total: z.number().finite().nonnegative().optional(), allergens: z.array(id.max(64)).max(64).optional(),
+    diet:diet.optional() },
   set_cart_quantity: { dish_id: id, quantity: z.number().int().min(0).max(100) },
   replace_cart_item: { dish_id:id, replacement_id:id, max_total:z.number().nonnegative().optional(),
-    allergens:z.array(id.max(64)).max(64).optional() },
+    allergens:z.array(id.max(64)).max(64).optional(),diet:diet.optional() },
   view_cart: {}, preview_order: {},
   place_order: { confirmation_id: id, approved: z.boolean(), budget_approved: z.boolean().optional(),
     high_value_approved: z.boolean().optional() },
@@ -68,7 +72,7 @@ const schemas: Record<string, z.ZodRawShape> = {
   create_group_order: {}, join_group_order: { group_id: id },
   view_group_cart:{group_id:id},
   add_group_item:{group_id:id,dish_id:id,quantity:z.number().int().min(1).max(100).default(1),
-    max_total:z.number().nonnegative().optional(),allergens:z.array(id.max(64)).max(64).optional()}
+    max_total:z.number().nonnegative().optional(),allergens:z.array(id.max(64)).max(64).optional(),diet:diet.optional()}
 };
 
 // Each HTTP request gets its own transport. The caller binds execute to the

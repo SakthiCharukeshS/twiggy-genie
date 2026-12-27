@@ -92,6 +92,25 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
   assert.equal(fixtureMenu.restaurant.id,"R007");
   assert.equal("description" in fixtureMenu.restaurant,false);
   assert.deepEqual(await ok(owner,"search_restaurants",{restaurant_name:"Spice House 7"}),[]);
+  const unrestrictedResponse = await fetch(base+"/api/eval/token",{
+    method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({city:"Bengaluru",diet:"nonveg",allergens:[],budget:500})
+  });
+  assert.equal(unrestrictedResponse.status,201);
+  const unrestricted = await connect((await unrestrictedResponse.json()).token);
+  const mixedRestaurant = catalog.restaurants.find(r=>r.city==="Bengaluru" && r.is_open &&
+    catalog.dishes.some(d=>d.restaurant_id===r.id && d.veg_type==="veg") &&
+    catalog.dishes.some(d=>d.restaurant_id===r.id && d.veg_type==="nonveg"));
+  const vegetarian = catalog.dishes.find(d=>d.restaurant_id===mixedRestaurant.id && d.veg_type==="veg");
+  const meat = catalog.dishes.find(d=>d.restaurant_id===mixedRestaurant.id && d.veg_type==="nonveg");
+  const filtered = await ok(unrestricted,"search_restaurants",{restaurant_name:mixedRestaurant.name,diet:"veg"});
+  assert.ok(filtered.length && filtered.every(r=>r.dishes.every(d=>d.veg_type==="veg")));
+  assert.equal((await invoke(unrestricted,"add_to_cart",{dish_id:meat.id,diet:"veg"})).isError,true);
+  await ok(unrestricted,"add_to_cart",{dish_id:vegetarian.id,diet:"veg"});
+  assert.equal((await invoke(unrestricted,"replace_cart_item",{
+    dish_id:vegetarian.id,replacement_id:meat.id})).isError,true);
+  await ok(unrestricted,"set_cart_quantity",{dish_id:vegetarian.id,quantity:2});
+  assert.deepEqual((await ok(unrestricted,"view_cart"))[0].requestedDiets,["veg"]);
   const [firstRestaurant] = await ok(owner,"search_restaurants");
   const dish = firstRestaurant.dishes[0];
   assert.equal(dish.eta.basis,"city_center");

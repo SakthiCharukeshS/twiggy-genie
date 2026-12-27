@@ -1,4 +1,4 @@
-import type { Profile } from "./domain.js";
+import type { Diet, Profile } from "./domain.js";
 
 export function requestedDishList(text:string) {
   text = text.replace(/\bmasal\s+dosa\b/gi,"masala dosa")
@@ -41,6 +41,10 @@ export function planSearch(text: string, profile: Profile) {
   }
   const cuisine = ["south indian","north indian","chinese","continental","street food"]
     .find(name => query.includes(name));
+  const requestedDiet: Diet | undefined = /\bjain\b/.test(query) ? "jain" :
+    /\beggetarian\b/.test(query) ? "eggetarian" :
+    /\bnon[-\s]?veg(?:etarian)?\b/.test(query) ? "nonveg" :
+    /\b(?:veg|vegetarian|meat[-\s]?free)\b/.test(query) ? "veg" : undefined;
   const restaurantName = text.match(/\b(?:order|food)\s+from\s+([^,?.!]+)/i)?.[1].trim();
   const allergens = ["peanut", "dairy", "gluten", "shellfish", "soy", "egg", "tree_nut"]
     .filter(name => new RegExp(name + "s?\\s*(?:free|mat|avoid)").test(query) ||
@@ -49,12 +53,13 @@ export function planSearch(text: string, profile: Profile) {
   return {
     // The profile budget is a soft approval threshold at checkout. Only a
     // spending limit stated in this request may constrain discovery.
-    search: { city: profile.city, max_price: maxTotal == null ? undefined : maxTotal / quantity,
+    search: { city: profile.city, diet:requestedDiet,
+      max_price: maxTotal == null ? undefined : maxTotal / quantity,
       category:/\bdesserts?\b/.test(query) ? "dessert" : undefined, restaurant_name:restaurantName,
       min_spice_level:/\bspicy\b/.test(query) && !/\b(?:not|less) spicy\b/.test(query) ? 4 : undefined,
       max_spice_level:/\b(?:mild|less spicy|not spicy)\b/.test(query) ? 2 : undefined,
       max_eta_minutes:eta && Number(eta[1]) > 0 ? Number(eta[1]) : undefined, cuisine, allergens },
     keywords: foods.filter(food => query.includes(food)),
-    maxTotal,quantity
+    maxTotal,quantity,requestedDiet
   };
 }

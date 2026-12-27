@@ -60,6 +60,7 @@ An edit invalidates all previous approvals for that user, even if the cart later
 | Record | Main fields | Ownership and lifetime |
 | --- | --- | --- |
 | User | `id`, bearer `token`, profile `{diet, allergens, city, address, budget}`, optional account `{email, salt, hash}` | Account tokens expire after 24 hours; evaluator tokens are isolated demo identities. |
+| Cart line | `dishId`, `quantity`, optional `maxTotal`, `allergens`, `requestedDiets` | Request restrictions persist with the line; server revalidates them on edits, replacement and preview. |
 | Cart | `userId`, lines `{dishId, quantity, maxTotal?, allergens?}` | One restaurant per cart, stored per user. Group members operate on the host cart. |
 | Preview | `id`, `userId`, cart snapshot key, total, expiry, used flag | Expires after ten minutes; invalidated after mutation or placement. |
 | Order | `order_id`, `userId`, items, billing, delivery, ETA, status, event history | Persisted after placement; tracked/cancelled only by owner. |

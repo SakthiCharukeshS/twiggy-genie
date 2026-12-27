@@ -4,7 +4,7 @@ This is the current state, not a claim that the whole competition project is fin
 
 | Checkpoint | State | Verified outcome | Remaining work |
 | --- | --- | --- | --- |
-| 1. Commerce guardrails | Implemented | Server checks diet, allergens, closed status, one restaurant, payable spending cap and stale preview; tests pass. | Broader hidden-style boundary checks. |
+| 1. Commerce guardrails | Implemented | Server checks saved and request-level diet, allergens, closed status, one restaurant, payable spending cap and stale preview; tests pass. | Broader hidden-style boundary checks. |
 | 2. Profiles and discovery | Implemented | Account login, address/diet/allergens/budget edit, city/catalog/restaurant routes; live account smoke was exercised. | Production-grade session/rate controls and full responsive audit. |
 | 3. MCP contract | Implemented | Eight typed tools, bearer isolation, independent client checkout live, confirmation enforced. | Recheck final deployment after any backend change. |
 | 4. Genie ordering UI | **Partial** | Multi-turn edits, visible search activity, side cart, preview and tracking; full local conversation eval 33/40. | Better safe alternatives for unavailable prompts and verify all voice-to-order steps. |

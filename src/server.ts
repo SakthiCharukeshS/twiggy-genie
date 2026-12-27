@@ -4,7 +4,7 @@ import http from "node:http";
 import crypto from "node:crypto";
 import { promisify } from "node:util";
 import { z } from "zod";
-import { loadCatalog, allowedDish, deliveryEstimate, isDessert, type Profile, type User } from "./domain.js";
+import { loadCatalog, allowedDish, deliveryEstimate, isDessert, type Diet, type Profile, type User } from "./domain.js";
 import { loadState, saveState, type PersistedState } from "./store.js";
 import { cityWeather, mealContext } from "./suggestions.js";
 
@@ -12,7 +12,7 @@ const catalog = await loadCatalog();
 const cityNames = [...new Set(catalog.restaurants.map(restaurant => restaurant.city))];
 const scrypt = promisify(crypto.scrypt);
 const users = new Map<string, User>();
-type CartLine = { dishId:string; quantity:number; maxTotal?:number; allergens?:string[] };
+type CartLine = { dishId:string; quantity:number; maxTotal?:number; allergens?:string[]; requestedDiets?:Diet[] };
 const carts = new Map<string, CartLine[]>();
 const previews = new Map<string, { userId:string; cartKey:string; total:number; expires:number; used:boolean }>();
 const orders = new Map<string, { order_id:string; userId:string; status:string; items:unknown[]; createdAt:string; events:{status:string;at:string}[] }>();
@@ -267,7 +267,7 @@ const server = http.createServer(async (req,res) => {
             groups.push({...item,rows});
           }
           return finish({groups,rows:[],tools:requested.map(()=> "search_restaurants"),
-            constraints:{max_total:plan.maxTotal,allergens:plan.search.allergens}});
+            constraints:{max_total:plan.maxTotal,allergens:plan.search.allergens,diet:plan.requestedDiet}});
         }
         if (stream) event({type:"tool",name:"search_restaurants",state:"running"});
         const rows = await callTool("search_restaurants",{...plan.search,keywords:plan.keywords,
@@ -284,7 +284,7 @@ const server = http.createServer(async (req,res) => {
               ? `No ${plan.keywords.join(" ") || "matching"} dish in ${profile.city} meets ₹${plan.maxTotal} including demo fees and tax${plan.search.max_eta_minutes ? ` and ${plan.search.max_eta_minutes}-minute delivery` : ""}. Raise the limit or try another dish.`
               : `No matching open dish in ${profile.city}. Try another dish or city.`;
         return finish({rows,tools:["search_restaurants"],emptyMessage,
-          constraints:{max_total:plan.maxTotal,allergens:plan.search.allergens},quantity:plan.quantity});
+          constraints:{max_total:plan.maxTotal,allergens:plan.search.allergens,diet:plan.requestedDiet},quantity:plan.quantity});
       } catch (error) {
         if (!stream) throw error;
         event({type:"tool",name:"search_restaurants",state:"failed"});
@@ -307,7 +307,8 @@ function quoteCart(lines: CartLine[], profile: Profile) {
   const items = lines.map(line => {
     const dish = catalog.dishes.find(d => d.id === line.dishId);
     const restaurant = dish && catalog.restaurants.find(r => r.id === dish.restaurant_id);
-    if (!dish || !restaurant?.is_open || !allowedDish(dish,profile,allergens)) {
+    if (!dish || !restaurant?.is_open || !allowedDish(dish,profile,allergens) ||
+        (line.requestedDiets ?? []).some(diet => !allowedDish(dish,{...profile,diet},allergens))) {
       throw Error("A cart item is unavailable or conflicts with dietary restrictions");
     }
     if (!Number.isInteger(line.quantity) || line.quantity < 1 || line.quantity > 100) {
@@ -345,6 +346,7 @@ async function callTool(name:string,a:any,user:User):Promise<unknown> {
       id:r.id, name:r.name, city:r.city, cuisine:r.cuisine, rating:r.rating, price_band:r.price_band,
       dishes:catalog.dishes.filter(d =>
         d.restaurant_id === r.id && allowedDish(d,user.profile,a.allergens) &&
+        (!a.diet || allowedDish(d,{...user.profile,diet:a.diet},a.allergens)) &&
         (a.max_price == null || d.price <= a.max_price) &&
         (a.min_rating == null || d.rating >= a.min_rating) &&
         (a.min_spice_level == null || d.spice_level >= a.min_spice_level) &&
@@ -371,7 +373,8 @@ async function callTool(name:string,a:any,user:User):Promise<unknown> {
   if (name === "add_to_cart") {
     const dish = catalog.dishes.find(d => d.id === a.dish_id);
     const restaurant = dish && catalog.restaurants.find(r => r.id === dish.restaurant_id);
-    if (!dish || !restaurant || !restaurant.is_open || !allowedDish(dish,user.profile)) {
+    if (!dish || !restaurant || !restaurant.is_open || !allowedDish(dish,user.profile,a.allergens) ||
+        (a.diet && !allowedDish(dish,{...user.profile,diet:a.diet},a.allergens))) {
       throw Error("Dish is unavailable for this profile");
     }
     const existing = own[0] && catalog.dishes.find(d => d.id === own[0].dishId);
@@ -382,7 +385,8 @@ async function callTool(name:string,a:any,user:User):Promise<unknown> {
     const maxTotal = Math.min(item?.maxTotal ?? Infinity, a.max_total ?? Infinity);
     const line: CartLine = {dishId:dish.id,quantity:(item?.quantity ?? 0)+quantity,
       maxTotal:Number.isFinite(maxTotal) ? maxTotal : undefined,
-      allergens:[...new Set<string>([...(item?.allergens ?? []),...(a.allergens ?? [])])]};
+      allergens:[...new Set<string>([...(item?.allergens ?? []),...(a.allergens ?? [])])],
+      requestedDiets:[...new Set<Diet>([...(item?.requestedDiets ?? []),...(a.diet ? [a.diet] : [])])]};
     const updated = item ? own.map(i => i === item ? line : i) : [...own,line];
     quoteCart(updated,user.profile);
     carts.set(user.id,updated);
@@ -403,7 +407,8 @@ async function callTool(name:string,a:any,user:User):Promise<unknown> {
     const replacement: CartLine = {
       dishId:a.replacement_id,quantity:original.quantity + (existing?.quantity ?? 0),
       maxTotal:Number.isFinite(cap) ? cap : undefined,
-      allergens:[...new Set<string>([...(original.allergens ?? []),...(existing?.allergens ?? []),...(a.allergens ?? [])])]
+      allergens:[...new Set<string>([...(original.allergens ?? []),...(existing?.allergens ?? []),...(a.allergens ?? [])])],
+      requestedDiets:[...new Set<Diet>([...(original.requestedDiets ?? []),...(existing?.requestedDiets ?? []),...(a.diet ? [a.diet] : [])])]
     };
     const updated = own.filter(item => item !== existing)
       .map(item => item === original ? replacement : item);
