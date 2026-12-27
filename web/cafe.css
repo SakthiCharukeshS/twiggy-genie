@@ -535,6 +535,7 @@ footer { color: #fff2d9; }
 .catalog-page .counter,.catalog-page .order-options,.voice-page .order-options,.checkout-page .order-options,.profile-page .counter,.groups-page .counter,.groups-page #account,.profile-page #group-panel { display:none; }
 .catalog-page:has(#account:target) .order-options,.catalog-page:has(#group-panel:target) .order-options { display:block; }
 .restaurant-page .counter { display:block; margin:22px 0; grid-area:auto; background:#f8e8c8; }
+.restaurant-page .counter .section-top h2,.voice-page .counter .section-top h2 { color:#4b2a19; }
 .restaurant-page .counter .quick-picks,.restaurant-page .counter .cafe-shortcuts > button:last-child,.voice-page .counter .quick-picks,.voice-page .counter .cafe-shortcuts > button:last-child { display:none; }
 .restaurant-context { margin:14px 0; color:#6b4026; font-weight:600; }
 .restaurant-picker { display:grid; gap:8px; margin:14px 0 18px; }
@@ -543,6 +544,17 @@ footer { color: #fff2d9; }
 .restaurant-picker a:hover { background:#f4dba9; }
 .restaurant-picker[hidden],.restaurant-context[hidden] { display:none; }
 .requested-dish-heading { grid-column:1/-1; width:100%; margin:16px 0 4px; color:#61371f; font-size:1.1rem; }
+.genie-invite { padding:14px 17px; margin:18px 0; border:1px solid #c99c65; border-radius:10px; background:#fff0cf; color:#4b2a19; font-weight:600; }
+.genie-invite a { color:#713c1d; }
+.composer-hint { margin:-2px 0 10px; color:#704b33; font-size:.85rem; }
+.waiter-avatar { position:relative; display:inline-flex; align-items:end; width:68px; height:72px; overflow:hidden; flex:none; }
+.waiter-avatar img { width:68px; height:85px; object-fit:contain; transform:translateY(13px); }
+.waiter-avatar.is-listening img { animation:waiter-write .75s ease-in-out infinite alternate; }
+.waiter-thanks { display:none; position:absolute; top:1px; right:0; font-size:1.2rem; }
+.waiter-avatar.is-done .waiter-thanks { display:block; animation:waiter-thanks .4s ease-out; }
+@keyframes waiter-write { to { transform:translateY(10px) rotate(2deg); } }
+@keyframes waiter-thanks { from { transform:scale(.4); opacity:0; } to { transform:scale(1); opacity:1; } }
+@media (prefers-reduced-motion:reduce) { .waiter-avatar.is-listening img,.waiter-avatar.is-done .waiter-thanks { animation:none; } }
 .signin-modal .signin-card { padding: 34px; background: #4b2819; border: 0; color: #fff0d3; }
 .modal-close-row { display: flex; justify-content: flex-end; margin: 10px 12px -28px; position: relative; z-index: 1; }
 .modal-close-row button { border: 0; background: transparent; color: #f5d2a4; font-size: 1.8rem; cursor: pointer; }

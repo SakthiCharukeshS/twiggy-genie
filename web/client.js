@@ -154,6 +154,7 @@ window.addEventListener?.("twiggy-ready", async () => {
     }
     const selected = restaurants.find(r => r.id === params.get("id"));
     if (path === "/restaurant" && !selected) throw Error("Restaurant not found.");
+    let deliveryProfile = null;
     if (selected) {
       document.body.classList.add("restaurant-page");
       form.hidden = true;
@@ -167,7 +168,18 @@ window.addEventListener?.("twiggy-ready", async () => {
       byId("restaurant-context").hidden = false;
       byId("restaurant-context").textContent = "Genie searches only " + selected.name + "'s menu. Review matches and the total before checkout.";
       const profileResponse = await fetch("/api/account/profile",{headers:{Authorization:"Bearer " + token}});
-      const deliveryProfile = profileResponse.ok ? (await profileResponse.json()).profile : null;
+      deliveryProfile = profileResponse.ok ? (await profileResponse.json()).profile : null;
+      if (deliveryProfile) {
+        const preference = document.createElement("p");
+        preference.className = "restaurant-preference";
+        preference.textContent = "Ordering preferences: " + deliveryProfile.diet +
+          (deliveryProfile.allergens.length ? " · avoid " + deliveryProfile.allergens.join(", ") : "") + ". ";
+        const editLink = document.createElement("a");
+        editLink.href = "/profile";
+        editLink.textContent = "Edit preferences or delivery city →";
+        preference.append(editLink);
+        byId("restaurant-context").after(preference);
+      }
       if (!selected.is_open || deliveryProfile?.city !== selected.city) {
         byId("voice-order").disabled = true;
         byId("q").disabled = true;
@@ -256,8 +268,14 @@ window.addEventListener?.("twiggy-ready", async () => {
         }
         if (showDishes) {
           const add = document.createElement("button");
-          add.textContent = restaurant.is_open ? "Add to order note" : "Closed";
-          add.disabled = !restaurant.is_open;
+          const profileBlocked = selected && deliveryProfile && (
+            (deliveryProfile.diet === "veg" && row.veg_type !== "veg") ||
+            (deliveryProfile.diet === "eggetarian" && row.veg_type === "nonveg") ||
+            (deliveryProfile.diet === "jain" && (row.veg_type !== "veg" || !row.jain_friendly)) ||
+            (deliveryProfile.allergens ?? []).some(allergen => row.allergens?.some(value => value.toLowerCase() === allergen.toLowerCase()))
+          );
+          add.textContent = !restaurant.is_open ? "Closed" : profileBlocked ? "Blocked by your preferences" : "Add to order note";
+          add.disabled = !restaurant.is_open || Boolean(profileBlocked);
           add.onclick = async () => {
             add.disabled = true;
             try {
@@ -347,6 +365,11 @@ function say(text, who = "bot") {
   if (who === "bot") {
     lastSpokenReply = text;
     if (speakReplies) speak(text);
+    const waiter = document.querySelector?.(".waiter-avatar");
+    if (waiter && /^(?:Added|Replaced)\b/.test(text)) {
+      waiter.classList.add("is-done");
+      window.setTimeout?.(() => waiter.classList.remove("is-done"),2200);
+    }
   }
 }
 function speak(text) {
@@ -609,7 +632,21 @@ async function ask() {
       if (amount !== undefined && (!Number.isInteger(amount) || amount < 1 || amount > 100)) return say("Choose between 1 and 100 portions.");
       return choose(candidates[0].index,amount);
     }
-    return say("I don't see that dish in these results. Tell me the dish name to search this restaurant's menu again.");
+    // A different dish was requested mid-conversation; look it up in the
+    // selected restaurant rather than rejecting a valid menu item.
+    if (activeRestaurantId()) return search(named[2]);
+    return say("I don't see that dish in these results. Tell me the dish name to search again.");
+  }
+  // Speech often wraps the dish in polite words. Strip those words and show
+  // menu variants for explicit selection before any cart mutation.
+  const spokenAdd = text.match(/^(?:(?:bro|hey|genie)[,\s]+)?(?:can you |could you |please )?(?:add|put|give me|get me|order)\s+(.+)$/i);
+  if (spokenAdd && activeRestaurantId()) {
+    const request = spokenAdd[1].replace(/\s+(?:to|in|into)\s+my\s+(?:cart|order)\s*[.!?]*$/i,"")
+      .replace(/\s+please[.!?]*$/i,"").replace(/[.!?]+$/g,"").trim();
+    if (!request) return say("Tell me which dish you want from this restaurant.");
+    await search(request);
+    if (choices.length) say("Choose the matching version by number or name, and I'll add it to your cart.");
+    return;
   }
   const substitute = text.match(/^(?:replace|swap)\s+(.+?)\s+(?:with|for)\s+(.+)$/i);
   if (substitute) {
@@ -823,6 +860,7 @@ window.listenForOrder = async () => {
   recognition.continuous = true;
   recognition.interimResults = true;
   recognition.onstart = () => {
+    document.querySelector?.(".waiter-avatar")?.classList.add("is-listening");
     control.innerHTML = '<span aria-hidden="true">■</span>';
     control.setAttribute?.("aria-pressed","true");
     control.setAttribute?.("aria-label","Stop and send voice order");
@@ -866,6 +904,7 @@ window.listenForOrder = async () => {
       catch { microphoneStopped = true; }
     }
     activeRecognition = undefined;
+    document.querySelector?.(".waiter-avatar")?.classList.remove("is-listening");
     control.innerHTML = '<span aria-hidden="true">🎙</span>';
     control.setAttribute?.("aria-pressed","false");
     control.setAttribute?.("aria-label","Start voice order");

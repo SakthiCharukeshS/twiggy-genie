@@ -52,6 +52,7 @@
         <button>Search menu</button>
       </form>
       <p id="browse-status" role="status"></p>
+      <p class="genie-invite"><span aria-hidden="true">🎙</span> Prefer to talk it through? <a href="/voice">Choose a restaurant and order with Genie by voice or typing →</a></p>
       <div id="browse-list" class="browse-list"></div>
       <a class="voice-entry" href="/voice">🎙 Choose a restaurant to order by voice</a>
     </section>
@@ -73,10 +74,12 @@
         <button type="button" onclick="quickSearch('A dessert under 150')">Dessert under ₹150</button>
       </div>
       <div class="cafe-shortcuts" aria-label="Ordering shortcuts">
+        <span class="waiter-avatar" aria-hidden="true"><img src="/waiter.svg" alt="" width="72" height="90"><span class="waiter-thanks">👍</span></span>
         <button id="voice-order" class="mic-button" type="button" onclick="listenForOrder()" aria-label="Start voice order" title="Start voice order" aria-pressed="false"><span aria-hidden="true">🎙</span></button>
         <span id="voice-status" class="mic-status" role="status">Tap the mic, speak your order, then tap again.</span>
         <button type="button" onclick="suggestMeal()">✦ Suggest a meal</button>
       </div>
+      <p class="composer-hint">Speak or type here. You can correct the transcript before sending.</p>
       <div id="messages" role="log" aria-label="Conversation"><p class="msg bot">Tell me what you’re craving. I’ll check your dietary preferences, allergens, price and estimated delivery.</p></div>
       <section id="results" aria-label="Dish results"></section>
       <div class="support-controls">

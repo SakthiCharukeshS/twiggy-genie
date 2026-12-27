@@ -99,6 +99,10 @@ const server = http.createServer(async (req,res) => {
       res.setHeader("content-type","text/css; charset=utf-8");
       return res.end(await readFile("web/cafe.css"));
     }
+    if (req.method === "GET" && req.url === "/waiter.svg") {
+      res.setHeader("content-type","image/svg+xml");
+      return res.end(await readFile("web/waiter.svg"));
+    }
     if (req.method === "GET" && (/^\/photo-[a-zA-Z-]+\.webp$/.test(req.url ?? "") || ["/welcome-cafe.webp","/cafe-hall-evening.webp","/cafe-hall.webp","/cafe-door.webp"].includes(req.url ?? ""))) {
       res.setHeader("content-type","image/webp");
       res.setHeader("Cache-Control","public, max-age=86400");
@@ -292,10 +296,16 @@ const server = http.createServer(async (req,res) => {
         if (stream) event({type:"tool",name:"search_restaurants",state:"done"});
         const named = plan.search.restaurant_name && catalog.restaurants.find(restaurant =>
           restaurant.name.toLowerCase() === plan.search.restaurant_name!.toLowerCase());
+        const menuMatches = selectedRestaurant && plan.keywords.length ? catalog.dishes.filter(dish =>
+          dish.restaurant_id === selectedRestaurant.id && plan.keywords.every(keyword =>
+            dish.name.toLowerCase().includes(keyword.toLowerCase()))) : [];
+        const blockedByProfile = menuMatches.length > 0 && menuMatches.every(dish => !allowedDish(dish,profile));
         const emptyMessage = plan.search.restaurant_name && !named
           ? `I couldn't find ${plan.search.restaurant_name} in our catalogue. Name another restaurant or dish.`
           : named && named.city !== profile.city
             ? `${named.name} is listed in ${named.city}, not ${profile.city}. Choose a restaurant in your city.`
+            : blockedByProfile
+              ? `${selectedRestaurant!.name} has this dish, but your saved ${profile.diet} or allergen preferences block it. Review your preferences on the Delivery page before ordering.`
             : plan.maxTotal != null
               ? `No ${plan.keywords.join(" ") || "matching"} dish in ${profile.city} meets ₹${plan.maxTotal} including demo fees and tax${plan.search.max_eta_minutes ? ` and ${plan.search.max_eta_minutes}-minute delivery` : ""}. Raise the limit or try another dish.`
               : `No matching open dish in ${profile.city}. Try another dish or city.`;

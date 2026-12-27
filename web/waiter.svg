@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 120" role="img" aria-label="Café waiter taking an order">
+  <defs><linearGradient id="shirt" x2="0" y2="1"><stop stop-color="#fff8e9"/><stop offset="1" stop-color="#d9c4a0"/></linearGradient></defs>
+  <ellipse cx="48" cy="116" rx="36" ry="4" fill="#3d2115" opacity=".22"/>
+  <path d="M30 91h36l7 24H23z" fill="#f1e6d0" stroke="#6a391e" stroke-width="2"/>
+  <path d="M34 49h28q10 4 10 17v28H24V66q0-13 10-17z" fill="url(#shirt)" stroke="#6a391e" stroke-width="2"/>
+  <path d="M45 50l3 8 4-8M48 59v34" fill="none" stroke="#be9b72" stroke-width="2"/>
+  <path d="M33 49q-13 3-15 18l-2 22 10 2 6-25" fill="#f8ebd5" stroke="#6a391e" stroke-width="2"/>
+  <path d="M61 49q13 3 16 17l3 11-10 3-9-16" fill="#f8ebd5" stroke="#6a391e" stroke-width="2"/>
+  <ellipse cx="48" cy="27" rx="19" ry="23" fill="#b7794c" stroke="#6a391e" stroke-width="2"/>
+  <path d="M29 23Q27 4 45 3q19-2 22 19-8-4-12-10-12 11-26 11z" fill="#35221b"/>
+  <path d="M39 20h18" stroke="#f4e2c1" stroke-width="3" stroke-linecap="round"/>
+  <path d="M39 25h18" stroke="#f4e2c1" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="42" cy="31" r="1.5" fill="#2b1812"/><circle cx="55" cy="31" r="1.5" fill="#2b1812"/>
+  <path d="M43 40q5 5 11 0" fill="none" stroke="#5b2a19" stroke-width="2" stroke-linecap="round"/>
+  <path d="M59 26q8-7 9 2" fill="none" stroke="#9b603c" stroke-width="3"/>
+  <path d="M18 82l27-3 3 33-31 1z" fill="#e2ba76" stroke="#6a391e" stroke-width="2"/>
+  <path d="M23 88l18-2m-18 7 18-2m-17 7 18-2m-17 7 18-2" stroke="#8d5b38" stroke-width="1.5"/>
+  <g id="pen"><animateTransform attributeName="transform" type="rotate" values="-12 60 82;3 60 82;-12 60 82" dur="1s" repeatCount="indefinite"/><path d="M70 70 49 101" stroke="#4b2e22" stroke-width="3" stroke-linecap="round"/><path d="m49 101-2 4" stroke="#4b2e22" stroke-width="2"/></g>
+  <path d="M74 78q-4-4-9-2l-4 5q4 5 9 2z" fill="#b7794c" stroke="#6a391e" stroke-width="2"/>
+</svg>

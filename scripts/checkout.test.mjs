@@ -37,6 +37,9 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
   const scene = await fetch(base+"/cafe-hall-evening.webp");
   assert.equal(scene.headers.get("content-type"),"image/webp");
   assert.ok((await scene.arrayBuffer()).byteLength > 1000);
+  const waiter = await fetch(base+"/waiter.svg");
+  assert.match(waiter.headers.get("content-type"),/image\/svg\+xml/);
+  assert.match(await waiter.text(),/Café waiter taking an order/);
   const cafeScript = await fetch(base+"/cafe.js");
   assert.match(cafeScript.headers.get("content-type"),/javascript/);
   assert.match(await cafeScript.text(),/static/);
@@ -158,6 +161,12 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
   assert.ok(basketSearch.groups[2].rows.length);
   const substitute = firstRestaurant.dishes.find(candidate=>candidate.id !== dish.id);
   assert.ok(substitute);
+  const restrictedSearch = await fetch(base+"/api/genie/search",{
+    method:"POST",headers:{Authorization:"Bearer "+ownerToken,"content-type":"application/json"},
+    body:JSON.stringify({text:"Bro can you add chettinad chicken to my cart",restaurant_id:firstRestaurant.id})
+  }).then(response=>response.json());
+  assert.deepEqual(restrictedSearch.rows,[]);
+  assert.match(restrictedSearch.emptyMessage,/saved veg or allergen preferences block it/);
   await ok(guest,"add_to_cart",{dish_id:dish.id,quantity:2});
   const beforeSwap = await ok(guest,"preview_order");
   assert.equal((await invoke(guest,"replace_cart_item",{dish_id:dish.id,replacement_id:substitute.id,max_total:0})).isError,true);
@@ -228,6 +237,16 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
   element("q").value="yes"; await window.ask();
   const order_id = values.get("twiggy.order"); assert.ok(order_id);
   assert.deepEqual(await ok(owner,"view_cart"),[]);
+  // A polite voice transcript must search the chosen hotel's real menu,
+  // return variants for confirmation, and leave the cart untouched.
+  element("q").value = "Bro can you Add masala dosa To my cart";
+  await window.ask();
+  assert.deepEqual(await ok(owner,"view_cart"),[]);
+  const requestedResults = element("results").children.filter(node=>node.className==="dish-card");
+  assert.ok(requestedResults.some(node=>node.children[0].textContent.includes("Masala Dosa")));
+  element("q").value = "add 1"; await window.ask();
+  assert.match((await ok(owner,"view_cart"))[0].name,/Masala Dosa/);
+  await ok(owner,"set_cart_quantity",{dish_id:(await ok(owner,"view_cart"))[0].dishId,quantity:0});
   element("q").value = "dosa"; await window.ask();
   const firstCard = element("results").children.find(node=>node.className==="dish-card");
   assert.ok(firstCard);
