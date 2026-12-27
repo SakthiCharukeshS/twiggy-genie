@@ -230,6 +230,12 @@ const server = http.createServer(async (req,res) => {
     if (req.method === "POST" && req.url === "/api/genie/search") {
       const input = await body(req);
       if (typeof input.text !== "string" || input.text.length > 2000) return json(res,400,{error:"Invalid text"});
+      if (input.restaurant_id != null && (typeof input.restaurant_id !== "string" || !/^R\d{3}$/.test(input.restaurant_id))) {
+        return json(res,400,{error:"Invalid restaurant"});
+      }
+      const selectedRestaurant = input.restaurant_id
+        ? catalog.restaurants.find(restaurant => restaurant.id === input.restaurant_id) : undefined;
+      if (input.restaurant_id && !selectedRestaurant) return json(res,404,{error:"Restaurant not found"});
       let profile = user.profile;
       if (input.group_id) {
         const group = groups.get(input.group_id);
@@ -238,6 +244,11 @@ const server = http.createServer(async (req,res) => {
           return json(res,403,{error:"Shared cart is unavailable"});
         }
         profile = {...profile,city:host.profile.city,address:host.profile.address};
+      }
+      if (selectedRestaurant && (selectedRestaurant.city !== profile.city || !selectedRestaurant.is_open)) {
+        return json(res,409,{error:selectedRestaurant.city !== profile.city
+          ? `Set your delivery city to ${selectedRestaurant.city} to order from this restaurant.`
+          : "This restaurant is closed. Choose an open restaurant."});
       }
       const plan = planSearch(input.text.trim(), profile);
       const stream = req.headers.accept === "application/x-ndjson";
@@ -249,6 +260,11 @@ const server = http.createServer(async (req,res) => {
         res.end();
       };
       if ("question" in plan) return finish(plan);
+      if (selectedRestaurant && plan.search.restaurant_name &&
+          plan.search.restaurant_name.toLowerCase() !== selectedRestaurant.name.toLowerCase()) {
+        return finish({question:`You're ordering from ${selectedRestaurant.name}. Open another restaurant's menu to switch.`});
+      }
+      if (selectedRestaurant) plan.search.restaurant_name = selectedRestaurant.name;
       try {
         const requested = requestedDishList(input.text);
         if (requested.length) {
@@ -307,7 +323,7 @@ function quoteCart(lines: CartLine[], profile: Profile) {
   const items = lines.map(line => {
     const dish = catalog.dishes.find(d => d.id === line.dishId);
     const restaurant = dish && catalog.restaurants.find(r => r.id === dish.restaurant_id);
-    if (!dish || !restaurant?.is_open || !allowedDish(dish,profile,allergens) ||
+    if (!dish || !restaurant?.is_open || restaurant.city !== profile.city || !allowedDish(dish,profile,allergens) ||
         (line.requestedDiets ?? []).some(diet => !allowedDish(dish,{...profile,diet},allergens))) {
       throw Error("A cart item is unavailable or conflicts with dietary restrictions");
     }
@@ -373,7 +389,7 @@ async function callTool(name:string,a:any,user:User):Promise<unknown> {
   if (name === "add_to_cart") {
     const dish = catalog.dishes.find(d => d.id === a.dish_id);
     const restaurant = dish && catalog.restaurants.find(r => r.id === dish.restaurant_id);
-    if (!dish || !restaurant || !restaurant.is_open || !allowedDish(dish,user.profile,a.allergens) ||
+    if (!dish || !restaurant || !restaurant.is_open || restaurant.city !== user.profile.city || !allowedDish(dish,user.profile,a.allergens) ||
         (a.diet && !allowedDish(dish,{...user.profile,diet:a.diet},a.allergens))) {
       throw Error("Dish is unavailable for this profile");
     }

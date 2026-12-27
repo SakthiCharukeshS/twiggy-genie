@@ -97,12 +97,32 @@ test("Genie and SDK share cart, approvals, receipts and restart history", {timeo
     body:JSON.stringify({city:"Bengaluru",diet:"nonveg",allergens:[],budget:500})
   });
   assert.equal(unrestrictedResponse.status,201);
-  const unrestricted = await connect((await unrestrictedResponse.json()).token);
+  const unrestrictedToken = (await unrestrictedResponse.json()).token;
+  const unrestricted = await connect(unrestrictedToken);
   const mixedRestaurant = catalog.restaurants.find(r=>r.city==="Bengaluru" && r.is_open &&
     catalog.dishes.some(d=>d.restaurant_id===r.id && d.veg_type==="veg") &&
     catalog.dishes.some(d=>d.restaurant_id===r.id && d.veg_type==="nonveg"));
   const vegetarian = catalog.dishes.find(d=>d.restaurant_id===mixedRestaurant.id && d.veg_type==="veg");
   const meat = catalog.dishes.find(d=>d.restaurant_id===mixedRestaurant.id && d.veg_type==="nonveg");
+  const scopedResponse = await fetch(base+"/api/genie/search",{
+    method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+unrestrictedToken},
+    body:JSON.stringify({text:"vegetarian food no peanuts",restaurant_id:mixedRestaurant.id})
+  });
+  assert.equal(scopedResponse.status,200);
+  const scoped = await scopedResponse.json();
+  assert.ok(scoped.rows.length);
+  assert.ok(scoped.rows.every(row=>row.id===mixedRestaurant.id &&
+    row.dishes.every(item=>item.veg_type==="veg" && !item.allergens.includes("peanut"))));
+  assert.equal(scoped.constraints.diet,"veg");
+  assert.ok(scoped.constraints.allergens.includes("peanut"));
+  const wrongCity = catalog.restaurants.find(row=>row.city!=="Bengaluru" && row.is_open);
+  const crossCityResponse = await fetch(base+"/api/genie/search",{
+    method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+unrestrictedToken},
+    body:JSON.stringify({text:"dosa",restaurant_id:wrongCity.id})
+  });
+  assert.equal(crossCityResponse.status,409);
+  const crossCityDish = catalog.dishes.find(item=>item.restaurant_id===wrongCity.id);
+  assert.equal((await invoke(unrestricted,"add_to_cart",{dish_id:crossCityDish.id})).isError,true);
   const filtered = await ok(unrestricted,"search_restaurants",{restaurant_name:mixedRestaurant.name,diet:"veg"});
   assert.ok(filtered.length && filtered.every(r=>r.dishes.every(d=>d.veg_type==="veg")));
   assert.equal((await invoke(unrestricted,"add_to_cart",{dish_id:meat.id,diet:"veg"})).isError,true);

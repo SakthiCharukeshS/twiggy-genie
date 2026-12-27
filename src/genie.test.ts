@@ -39,3 +39,9 @@ test("a common Chrome speech homophone still resolves to the requested dish", ()
   assert.deepEqual(requestedDishList("one masala dosa and one plane roast").map(item=>item.name),
     ["masala dosa","plain roast"]);
 });
+
+test("a spoken correction does not double the dish in a multi-item order", () => {
+  const items = requestedDishList("One masala dosa, two plain rows roast roast, I mean two plain rose, and one rasmalai");
+  assert.deepEqual(items.map(item=>[item.name,item.quantity]),
+    [["masala dosa",1],["plain roast",2],["rasmalai",1]]);
+});

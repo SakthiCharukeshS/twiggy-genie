@@ -53,14 +53,15 @@
       </form>
       <p id="browse-status" role="status"></p>
       <div id="browse-list" class="browse-list"></div>
-      <a href="/voice">🎙 Tell Genie your whole order</a>
-      <p>Speak naturally, review your transcript, then let Genie help with dishes, quantities and checkout approval.</p>
+      <a class="voice-entry" href="/voice">🎙 Choose a restaurant to order by voice</a>
     </section>
     <section class="panel counter" aria-labelledby="counter-title">
       <div class="section-top">
         <div><span class="eyebrow">MENU &amp; GENIE</span><h2 id="counter-title">Find your favourites</h2></div>
         <span class="counter-icon" aria-hidden="true">✦</span>
       </div>
+      <div id="restaurant-context" class="restaurant-context" hidden></div>
+      <div id="restaurant-picker" class="restaurant-picker" hidden></div>
       <form class="composer" onsubmit="event.preventDefault(); ask()">
         <label class="sr-only" for="q">Tell Genie what you want</label>
         <input id="q" placeholder="Try: vegetarian dosa under ₹300, no peanuts" autocomplete="off">

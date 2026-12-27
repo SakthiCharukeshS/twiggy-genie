@@ -15,21 +15,26 @@ export function normalizeHinglish(text:string) {
     "तीखा":"spicy", "रुपये":"rupees"
   };
   return Object.entries(words).reduce((value,[from,to])=>value.replaceAll(from,to),text)
-    .replace(/\bplane roast\b/gi,"plain roast");
+    .replace(/\bplane roast\b/gi,"plain roast")
+    .replace(/\bplain (?:rose|rows)(?:\s+roast)?\b/gi,"plain roast")
+    .replace(/\bplain roast(?:\s+roast)+\b/gi,"plain roast");
 }
 
 export function requestedDishList(text:string) {
   text = normalizeHinglish(text).replace(/\bmasal\s+dosa\b/gi,"masala dosa")
     .replace(/\b(ek|do|teen)\s+(?=masala|plain|paneer|chicken|egg|prawn|idli)/gi,
       (_,word:string) => ({ek:"one",do:"two",teen:"three"}[word.toLowerCase()] + " "));
-  const phrase = /\b(?:(one|two|three|[0-9]{1,3})\s+(?:normal\s+)?)?(masala dosa|plain (?:roast|dosa)|paneer butter masala|chicken biryani|paneer biryani|egg fried rice|prawn curry|idli)\b/gi;
+  const phrase = /\b(?:(one|two|three|[0-9]{1,3})\s+(?:normal\s+)?)?(masala dosa|plain (?:roast|dosa)|paneer butter masala|chicken biryani|paneer biryani|egg fried rice|prawn curry|idli|rasmalai|gulab jamun|samosa|dhokla)\b/gi;
   const words:Record<string,number> = {one:1,two:2,three:3};
   const matches = [...text.matchAll(phrase)].map(([,count,name])=>({
     name:name.toLowerCase(),
     keyword:name.toLowerCase(),
     quantity:count ? words[count.toLowerCase()] ?? Number(count) : 1
   }));
-  return matches.length > 1 ? matches : [];
+  // A speaker may correct a misheard dish or quantity. The last mention wins
+  // rather than ordering both the first attempt and its correction.
+  const corrected = [...new Map(matches.map(item=>[item.name,item])).values()];
+  return corrected.length > 1 ? corrected : [];
 }
 
 // Interpret user text conservatively. Profile restrictions remain authoritative

@@ -1,8 +1,63 @@
 const byId = id => document.getElementById(id);
+const activeRestaurantId = () => {
+  if (typeof location === "undefined") return undefined;
+  const params = new URLSearchParams(location.search);
+  return location.pathname === "/restaurant" ? params.get("id") ?? undefined :
+    location.pathname === "/voice" ? params.get("restaurant") ?? undefined : undefined;
+};
+
+async function setupVoiceRestaurant() {
+  const picker = byId("restaurant-picker"), context = byId("restaurant-context");
+  const [catalogResponse, profileResponse] = await Promise.all([
+    fetch("/api/catalog"),fetch("/api/account/profile",{headers:{Authorization:"Bearer " + token}})
+  ]);
+  if (!catalogResponse.ok || !profileResponse.ok) throw Error("Could not load restaurants. Refresh to try again.");
+  const {restaurants} = await catalogResponse.json();
+  const {profile} = await profileResponse.json();
+  const selected = restaurants.find(restaurant=>restaurant.id===activeRestaurantId());
+  const canOrder = selected?.is_open && selected.city===profile.city;
+  byId("voice-order").disabled = !canOrder;
+  byId("q").disabled = !canOrder;
+  if (selected) {
+    context.hidden = false;
+    context.textContent = selected.name + " · " + selected.cuisine + " · " + selected.city + ". ";
+    const link = document.createElement("a");
+    link.href = "/restaurant?id=" + encodeURIComponent(selected.id);
+    link.textContent = "View this menu →";
+    context.append(link);
+    byId("counter-title").textContent = "Order from " + selected.name;
+    byId("voice-status").textContent = canOrder ? "Tap the mic, speak your order, then tap again." :
+      selected.city !== profile.city ? "Set your delivery city to " + selected.city + " before ordering here." :
+        "This restaurant is closed. Choose another kitchen.";
+    if (canOrder) return;
+  }
+  byId("counter-title").textContent = "Choose a restaurant first";
+  picker.hidden = false;
+  const heading = document.createElement("p");
+  heading.textContent = "Open kitchens in " + profile.city + ":";
+  picker.append(heading);
+  for (const restaurant of restaurants.filter(row=>row.city===profile.city && row.is_open)
+    .sort((a,b)=>b.rating-a.rating).slice(0,8)) {
+    const link = document.createElement("a");
+    link.href = "/voice?restaurant=" + encodeURIComponent(restaurant.id);
+    link.textContent = restaurant.name + " · " + restaurant.cuisine + " · ★ " + restaurant.rating;
+    picker.append(link);
+  }
+  const more = document.createElement("a");
+  more.href = "/menu?city=" + encodeURIComponent(profile.city) + "&mode=restaurants";
+  more.textContent = "Browse all restaurants →";
+  picker.append(more);
+  if (!selected) byId("voice-status").textContent = "Choose a restaurant above before speaking.";
+}
 
 window.addEventListener?.("twiggy-ready", async () => {
   const form = byId("browse-form");
   const path = location.pathname;
+  if (path === "/voice") {
+    try { await setupVoiceRestaurant(); }
+    catch (error) { byId("voice-status").textContent = error.message; byId("voice-order").disabled = true; }
+    return;
+  }
   if (path === "/orders") {
     const panel = byId("checkout");
     const response = await fetch("/api/orders",{headers:{Authorization:"Bearer " + token}});
@@ -103,10 +158,28 @@ window.addEventListener?.("twiggy-ready", async () => {
       document.body.classList.add("restaurant-page");
       form.hidden = true;
       byId("browse-title").textContent = selected.name + " · Menu";
+      byId("counter-title").textContent = "Order from " + selected.name;
       const detail = document.createElement("p");
       detail.className = "restaurant-summary";
       detail.textContent = selected.cuisine + " · " + selected.city + " · ★ " + selected.rating + " · " + (selected.is_open ? "Open" : "Closed") + " · " + selected.open_hours;
       byId("browse-title").after(detail);
+      detail.after(document.querySelector(".counter"));
+      byId("restaurant-context").hidden = false;
+      byId("restaurant-context").textContent = "Genie searches only " + selected.name + "'s menu. Review matches and the total before checkout.";
+      const profileResponse = await fetch("/api/account/profile",{headers:{Authorization:"Bearer " + token}});
+      const deliveryProfile = profileResponse.ok ? (await profileResponse.json()).profile : null;
+      if (!selected.is_open || deliveryProfile?.city !== selected.city) {
+        byId("voice-order").disabled = true;
+        byId("q").disabled = true;
+        byId("restaurant-context").textContent = selected.is_open
+          ? "Delivery is set to " + (deliveryProfile?.city ?? "another city") + ". Set it to " + selected.city + " before ordering here."
+          : "This restaurant is closed. Choose another kitchen.";
+      }
+      byId("q").placeholder = "Try: two masala dosas, no peanuts";
+      const voiceEntry = document.querySelector(".voice-entry");
+      voiceEntry.href = "/voice?restaurant=" + encodeURIComponent(selected.id);
+      voiceEntry.textContent = "🎙 Open " + selected.name + " voice ordering";
+      document.querySelector(".quick-picks").hidden = true;
       const search = document.createElement("input");
       search.type = "search";
       search.placeholder = "Search this restaurant’s menu";
@@ -564,13 +637,17 @@ async function choose(index) {
 }
 
 async function search(text) {
+  if (typeof location !== "undefined" && location.pathname === "/voice" && !activeRestaurantId()) {
+    return say("Choose a restaurant first, then tell me what you want from its menu.");
+  }
   choices = [];
   byId("results").textContent = "";
   const response = await fetch("/api/genie/search", {
     method:"POST", headers:{"Content-Type":"application/json",Accept:"application/x-ndjson",Authorization:"Bearer " + token},
-    body:JSON.stringify({text,group_id:group?.group_id})
+    body:JSON.stringify({text,group_id:group?.group_id,restaurant_id:activeRestaurantId()})
   });
-  if (!response.ok || !response.body) throw Error("Search failed.");
+  if (!response.ok) throw Error((await response.json().catch(()=>({}))).error ?? "Search failed.");
+  if (!response.body) throw Error("Search failed.");
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "", plan;
@@ -596,13 +673,13 @@ async function search(text) {
     choices = plan.groups.flatMap(group => {
       const matches = group.rows.flatMap(row => row.dishes.map(dish => ({
         ...dish,restaurant:row.name,requested:group.name,quantity:group.quantity
-      }))).filter(dish => dish.id !== replacementId).slice(0,Math.max(1,Math.floor(6/plan.groups.length)));
+      }))).filter(dish => dish.id !== replacementId).slice(0,Math.max(1,Math.floor(12/plan.groups.length)));
       if (!matches.length) missing.push(group.name);
       return matches;
     });
     renderChoices();
-    if (missing.length) say("No catalog match for: " + missing.join(", ") + ".");
-    if (choices.length) say("Here are the available prices. A cart can contain dishes from one restaurant.");
+    if (missing.length) say("I couldn't find " + missing.join(", ") + " on this menu. Please choose another dish or restaurant.");
+    if (choices.length) say("I found these menu options. Choose the right version of each dish; I'll add the quantities you asked for. Then review the total before confirming.");
     return;
   }
   choices = plan.rows.flatMap(row => row.dishes.map(dish => ({...dish,restaurant:row.name})))
@@ -614,7 +691,15 @@ async function search(text) {
 function renderChoices() {
   const panel = byId("results");
   panel.textContent = "";
+  let lastRequested;
   choices.forEach((dish,index) => {
+    if (dish.requested && dish.requested !== lastRequested) {
+      const heading = document.createElement("h3");
+      heading.className = "requested-dish-heading";
+      heading.textContent = (dish.quantity ?? 1) + " × " + dish.requested;
+      panel.append(heading);
+      lastRequested = dish.requested;
+    }
     labels.set(dish.id,dish.name);
     const card = document.createElement("article");
     card.className = "dish-card";

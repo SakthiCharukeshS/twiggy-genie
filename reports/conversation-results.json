@@ -6,7 +6,7 @@
   "constraintViolations": 0,
   "ordersVerified": 16,
   "averageToolCalls": 4.375,
-  "averageLatencyMs": 53.2,
+  "averageLatencyMs": 51.075,
   "modelCostUsd": 0,
   "cases": [
     {
@@ -21,7 +21,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 48,
+      "latencyMs": 53,
       "orderVerified": false
     },
     {
@@ -40,7 +40,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 101,
+      "latencyMs": 97,
       "orderVerified": true
     },
     {
@@ -53,7 +53,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 26,
+      "latencyMs": 31,
       "orderVerified": false
     },
     {
@@ -65,7 +65,7 @@
       "calls": [
         "view_cart"
       ],
-      "latencyMs": 24,
+      "latencyMs": 26,
       "orderVerified": false
     },
     {
@@ -80,7 +80,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 62,
+      "latencyMs": 28,
       "orderVerified": false
     },
     {
@@ -97,7 +97,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 27,
+      "latencyMs": 26,
       "orderVerified": false
     },
     {
@@ -116,7 +116,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 87,
+      "latencyMs": 93,
       "orderVerified": true
     },
     {
@@ -135,7 +135,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 82,
+      "latencyMs": 79,
       "orderVerified": true
     },
     {
@@ -154,7 +154,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 110,
+      "latencyMs": 86,
       "orderVerified": true
     },
     {
@@ -180,7 +180,7 @@
         "view_cart",
         "view_cart"
       ],
-      "latencyMs": 26,
+      "latencyMs": 29,
       "orderVerified": false
     },
     {
@@ -193,7 +193,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 26,
+      "latencyMs": 33,
       "orderVerified": false
     },
     {
@@ -212,7 +212,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 88,
+      "latencyMs": 100,
       "orderVerified": true
     },
     {
@@ -231,7 +231,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 90,
+      "latencyMs": 79,
       "orderVerified": true
     },
     {
@@ -246,7 +246,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 29,
+      "latencyMs": 31,
       "orderVerified": false
     },
     {
@@ -278,7 +278,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 27,
+      "latencyMs": 28,
       "orderVerified": false
     },
     {
@@ -291,7 +291,7 @@
         "view_cart",
         "view_cart"
       ],
-      "latencyMs": 30,
+      "latencyMs": 26,
       "orderVerified": false
     },
     {
@@ -304,7 +304,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 30,
+      "latencyMs": 25,
       "orderVerified": false
     },
     {
@@ -319,7 +319,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 25,
+      "latencyMs": 26,
       "orderVerified": false
     },
     {
@@ -338,7 +338,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 82,
+      "latencyMs": 78,
       "orderVerified": true
     },
     {
@@ -357,7 +357,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 87,
+      "latencyMs": 81,
       "orderVerified": true
     },
     {
@@ -376,7 +376,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 93,
+      "latencyMs": 77,
       "orderVerified": true
     },
     {
@@ -389,7 +389,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 58,
+      "latencyMs": 25,
       "orderVerified": false
     },
     {
@@ -402,7 +402,7 @@
         "view_cart",
         "view_cart"
       ],
-      "latencyMs": 25,
+      "latencyMs": 26,
       "orderVerified": false
     },
     {
@@ -415,7 +415,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 27,
+      "latencyMs": 26,
       "orderVerified": false
     },
     {
@@ -434,7 +434,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 85,
+      "latencyMs": 87,
       "orderVerified": true
     },
     {
@@ -453,7 +453,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 81,
+      "latencyMs": 83,
       "orderVerified": true
     },
     {
@@ -468,7 +468,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 29,
+      "latencyMs": 27,
       "orderVerified": false
     },
     {
@@ -500,7 +500,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 31,
+      "latencyMs": 26,
       "orderVerified": false
     },
     {
@@ -513,7 +513,7 @@
         "view_cart",
         "view_cart"
       ],
-      "latencyMs": 25,
+      "latencyMs": 26,
       "orderVerified": false
     },
     {
@@ -526,7 +526,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 27,
+      "latencyMs": 25,
       "orderVerified": false
     },
     {
@@ -541,7 +541,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 26,
+      "latencyMs": 27,
       "orderVerified": false
     },
     {
@@ -560,7 +560,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 81,
+      "latencyMs": 86,
       "orderVerified": true
     },
     {
@@ -579,7 +579,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 87,
+      "latencyMs": 98,
       "orderVerified": true
     },
     {
@@ -598,7 +598,7 @@
         "view_cart",
         "track_order"
       ],
-      "latencyMs": 80,
+      "latencyMs": 81,
       "orderVerified": true
     },
     {
@@ -611,7 +611,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 24,
+      "latencyMs": 25,
       "orderVerified": false
     },
     {
@@ -624,7 +624,7 @@
         "view_cart",
         "view_cart"
       ],
-      "latencyMs": 26,
+      "latencyMs": 28,
       "orderVerified": false
     },
     {
@@ -637,7 +637,7 @@
         "view_cart",
         "search_restaurants"
       ],
-      "latencyMs": 26,
+      "latencyMs": 25,
       "orderVerified": false
     }
   ]
