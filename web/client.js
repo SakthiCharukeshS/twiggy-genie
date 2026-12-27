@@ -854,7 +854,7 @@ window.listenForOrder = async () => {
   const recognition = new Recognition();
   microphoneStopped = false;
   voiceSubmitPending = false;
-  let completedTranscript = "", sessionTranscript = "", liveTranscript = "", recognitionFailure = false;
+  let transcriptParts = [], interimTranscript = "", recognitionFailure = false, resultCursor = 0;
   activeRecognition = recognition;
   recognition.lang = byId("voice-language").value;
   recognition.continuous = true;
@@ -869,13 +869,16 @@ window.listenForOrder = async () => {
   };
   recognition.onresult = event => {
     const final = [], interim = [];
-    for (const result of Array.from(event.results)) {
+    const start = Number.isInteger(event.resultIndex) ? event.resultIndex : resultCursor;
+    for (let index = start; index < event.results.length; index++) {
+      const result = event.results[index];
       const phrase = result[0]?.transcript?.trim();
       if (phrase) (result.isFinal ? final : interim).push(phrase);
     }
-    sessionTranscript = final.join(" ");
-    liveTranscript = [sessionTranscript,...interim].filter(Boolean).join(" ").trim();
-    byId("q").value = [completedTranscript,liveTranscript].filter(Boolean).join(" ").trim();
+    if (final.length) transcriptParts.push(...final);
+    interimTranscript = interim.join(" ").trim();
+    resultCursor = event.results.length;
+    byId("q").value = [...transcriptParts,interimTranscript].filter(Boolean).join(" ").trim();
     status.textContent = "Listening… " + (byId("q").value || "Speak your order.");
   };
   recognition.onerror = event => {
@@ -898,8 +901,8 @@ window.listenForOrder = async () => {
   };
   recognition.onend = () => {
     if (!microphoneStopped) {
-      completedTranscript = [completedTranscript,liveTranscript].filter(Boolean).join(" ").trim();
-      sessionTranscript = liveTranscript = "";
+      interimTranscript = "";
+      resultCursor = 0;
       try { recognition.start(); return; }
       catch { microphoneStopped = true; }
     }
@@ -910,7 +913,7 @@ window.listenForOrder = async () => {
     control.setAttribute?.("aria-label","Start voice order");
     control.title = "Start voice order";
     if (recognitionFailure) return;
-    const transcript = [completedTranscript,liveTranscript].filter(Boolean).join(" ").trim();
+    const transcript = transcriptParts.join(" ").trim();
     if (voiceSubmitPending && transcript) {
       voiceSubmitPending = false;
       byId("q").value = transcript;
