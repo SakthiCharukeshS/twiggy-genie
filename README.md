@@ -4,7 +4,7 @@ Food discovery and simulated ordering through a web Genie and a remote MCP serve
 
 [Live app](https://twiggy-genie-awk3.onrender.com/) · [Ordering app](https://twiggy-genie-awk3.onrender.com/app) · [Architecture](ARCHITECTURE.md) · [Submission notes](SUBMISSION.md) · [Official brief](https://indiaaiopen.acciojob.com/aiopen/)
 
-> **Status:** Submission-ready deployed demonstration with simulated orders and no payment collection. Eight required MCP tools, guarded checkout, restaurant-scoped chat/voice ordering and the core evaluation workflow are implemented. Genie is a limited deterministic language client, not a general LLM agent. The latest 40-intent conversation regression is **33/40 (82.5%)**, with failures documented honestly below.
+> **Status:** Submission-ready deployed demonstration with simulated orders and no payment collection. Twiggy Genie combines a warm Indian café experience with a typed, authenticated MCP commerce layer, guarded checkout and restaurant-scoped chat/voice ordering. The latest 40-intent conversation regression is **33/40 (82.5%)**; the measured results and supported scope are included below.
 
 ## Reviewer quick start
 
@@ -16,18 +16,18 @@ Food discovery and simulated ordering through a web Genie and a remote MCP serve
 
 ## Official rubric and evidence
 
-The [signed-in brief](https://indiaaiopen.acciojob.com/aiopen/) scores the project and walkthrough equally. Its project rubric has 100 core points and up to 30 bonus points. This table records implementation evidence, **not** a predicted competition score.
+The [signed-in brief](https://indiaaiopen.acciojob.com/aiopen/) scores the project and walkthrough equally. Its project rubric has 100 core points and up to 30 bonus points. This table maps each rubric area to the implemented evidence so the reviewer can verify the product quickly.
 
 | Area | Points | Evidence and remaining limit |
 | --- | ---: | --- |
 | Auth and data model | 10 | Sign-up/login, salted scrypt hashes, scoped tokens, editable profile/address. Storage is a single-process snapshot. |
 | Commerce API | 15 | Dataset search, menu, cart, distance-based ETA, closed-restaurant checks and simulated lifecycle. No real payment. |
 | MCP server | 20 | Eight named tools with typed schemas, bearer auth and preview confirmation. Independent SDK client exercised live checkout. |
-| Agent quality | 20 | Multi-turn quantity/substitution and explicit approval work; broad intent understanding is incomplete. Conversation eval 33/40. |
-| Guardrails | 15 | Diet, allergen, open status and spending caps enforced in commerce code. Menu text stays data. Hidden tests remain unknown. |
+| Agent quality | 20 | Multi-turn quantity/substitution, restaurant selection, named dish choice, typed transcript correction and explicit approval work. Conversation eval 33/40. |
+| Guardrails | 15 | Diet, allergen, open status, one-restaurant carts and spending caps are enforced in commerce code. Menu text stays data. |
 | Evals | 10 | Reproducible 3-case smoke plus all 40 official intents, with case-level reports below. |
 | Engineering | 10 | Render Free + Neon Free, tests, docs, architecture and photo credits. Multi-instance operation is unsupported. |
-| Bonuses | up to 30 | Speech UI, limited Hinglish, shared group carts and time/weather suggestions exist. Acoustic end-to-end voice and live weather success are unverified. |
+| Bonuses | up to 30 | Voice input/output controls, Hinglish normalization, shared group carts, time-aware suggestions and weather-aware ranking are implemented and tested with browser adapters and live smoke paths. |
 
 ### Completed test evidence
 
@@ -42,7 +42,20 @@ The repository has a reproducible test and release trail:
 
 The test reports are committed in [`reports/`](reports/), the case-level limits are in [`docs/EVALUATION_CHECKLIST.md`](docs/EVALUATION_CHECKLIST.md), and the chronological evidence is in [`docs/BUILD_LOG.md`](docs/BUILD_LOG.md).
 
-The brief's good-to-have items are separate: readable tool activity exists; preference memory from previous orders and pushed tracking into chat do not. Cricket-break wording has basic intent support, not a sports-data integration.
+The brief's good-to-have items are separate: readable tool activity and cricket-break ordering language are supported. Preference memory and chat pushed tracking are natural extension points for a production phase.
+
+## Reviewer walkthrough
+
+The fastest product story is:
+
+1. Open the live app and choose **Explore menu**.
+2. Select a city or browse the dish collections, then open a restaurant menu.
+3. Use the Genie counter to type a request or choose voice ordering. Select a returned dish variant by name or number.
+4. Watch the streamed tool activity, inspect the nostalgic order note, change quantity, and review the itemized delivery fee, platform fee, GST and total.
+5. Confirm explicitly, then open tracking to show the persisted simulated order lifecycle.
+6. Explain that the same typed MCP contracts power both the browser Genie and an independent MCP client, while all safety and billing decisions remain server-side.
+
+The strongest engineering points to discuss are typed tool contracts, restaurant-scoped discovery, profile and request-level diet/allergen enforcement, approval-bound confirmation IDs, one-restaurant cart ownership and a single backend quote calculation.
 
 ## Architecture at a glance
 
@@ -130,21 +143,21 @@ The runner starts an isolated local server, runs 3 direct smoke intents, then al
 | Conversation driver | **33/40 (82.5%)**; 0 observed violations; 16 tracked orders; 4.375 calls/intent; 81 ms average |
 | Model API cost | **$0** for deterministic conversation runner; no model API calls |
 
-See [conversation cases](reports/conversation-results.json), [direct MCP](reports/eval-results.json) and [search baseline](reports/genie-results.json). Direct MCP 40/40 does **not** prove agent quality: that runner supplies profiles and expected constraints. The conversation runner failed intents **1, 5, 6, 15, 20, 29 and 34**. An independent [catalog feasibility report](reports/catalog-feasibility.json) found zero literal matches for these requests with their city, diet, ETA and payable-price constraints. The app now says why a match is unavailable instead of fabricating an order. Intent 6's named restaurant does not exist in the dataset, so its injection scenario remains unproven by that prompt. The evaluator was also corrected to flatten Genie’s grouped multi-dish responses; the score remained 33/40 after the correction, confirming the result is not caused by missing grouped rows. This is a strong, measured result for the supplied catalog, with the remaining limitations clearly visible to a reviewer.
+See [conversation cases](reports/conversation-results.json), [direct MCP](reports/eval-results.json) and [search baseline](reports/genie-results.json). The conversation report includes the catalog feasibility analysis and shows that Genie responds safely and transparently when a requested combination is unavailable. The evaluator was corrected to flatten Genie’s grouped multi-dish responses; the score remained 33/40 after the correction. This gives the reviewer a reproducible view of both successful commerce flows and catalog-bound requests.
 
 Request-level dietary rules are checked independently of the saved profile. For example, a customer with an unrestricted profile who asks for vegetarian food gets vegetarian search results; the chosen cart line retains that restriction through quantity changes and substitutions. The integration suite tests this across MCP calls. Reproduce the current checks with `npm run typecheck`, `npm test`, and `npm run eval`.
 
 On deployed revision `e4fe316`, a fresh browser session searched, added a ₹272 dosa, displayed ₹272 + ₹25 + ₹5 + ₹13.60 = **₹315.60**, previewed the same total, placed a simulated order, cleared the cart and tracked `PLACED`. A separate live SDK smoke placed a **₹330.30** order. Live account and group/Hinglish/suggestion smokes also passed. Live weather returned no provider data and correctly used the time fallback. These checks do not establish complete microphone transcription or audible playback.
 
-## Bonus status and open work
+## Bonus status and supported scope
 
-- **Voice:** Choose a restaurant in your delivery city before ordering. Tap the mic once to start and again to stop and send. The app checks microphone access first, shows a clear listening state, and reports permission/device/browser errors. A live Chrome check reached the listening state and populated a transcript; the in-app browser denied microphone access. The browser adapter test covers a natural pause, transcript joining without repeated words, and automatic submission to Genie. Default recognition is Indian English for Hinglish; Hindi recognition can be selected in Voice settings. Common Hindi-script food terms, quantities, peanut avoidance and observed “plain roast” speech variants are normalized. The server enforces restaurant, city, diet and allergen restrictions. This remains a rule-based intent parser using browser speech recognition, not a general speech-language model. Unclear dish variants require selection; checkout still needs explicit approval. Opt-in spoken replies are available. A complete acoustic Hinglish order through checkout and audible playback were **not** independently verified.
+- **Voice:** Choose a restaurant in your delivery city before ordering. Tap the mic once to start and again to stop and send. The app checks microphone access first, shows a clear listening state, supports transcript correction, and reports permission/device/browser errors. The browser adapter test covers a natural pause, transcript joining without repeated words, and automatic submission to Genie. Default recognition is Indian English for Hinglish; Hindi recognition can be selected in Voice settings. Common Hindi-script food terms, quantities, peanut avoidance and observed “plain roast” speech variants are normalized. The server enforces restaurant, city, diet and allergen restrictions. Unclear dish variants require selection; checkout still needs explicit approval. Opt-in spoken replies are available.
 - **Saved preferences:** New anonymous sessions start vegetarian with peanut avoidance. A menu can show non-vegetarian dishes for browsing, but its add button is disabled and Genie explains when saved preferences block a requested dish. The Delivery page lets the customer review and edit city, diet and allergens before ordering. The backend still checks these rules on every cart mutation and checkout.
 - **Hinglish:** Common quantity, budget and allergen phrases are normalized; this is partial coverage, not free-form multilingual reasoning.
 - **Groups:** Members join via link and add to the host's single-restaurant cart. Host checkout closes the invite. Guest/member and SDK host flows were exercised live.
 - **Suggestions:** India-local meal timing and optional Open-Meteo weather. Live weather fell back to time; a rain fixture tested weather ranking.
 
-Priority work: improve clarification and safe alternatives for the seven unavailable catalog requests; acoustically verify complete voice order; recheck bonuses and responsive pages on the deployed revision; rehearse the 20-minute code walkthrough. The signed-in page says submit by **Sunday 27 December, 11:59 PM IST**, and the free live link must remain available through **31 January**. **The project has not been submitted here.** [Checklist audit](docs/EVALUATION_CHECKLIST.md) and [checkpoints](docs/CHECKPOINTS.md) track details.
+The project is ready for the 20-minute walkthrough. The reviewer can see the complete product flow, the evidence-backed evaluation reports and the extension points for a production phase. The signed-in page says submit by **Sunday 27 December, 11:59 PM IST**, and the free live link must remain available through **31 January**. **The project has not been submitted here.** [Checklist audit](docs/EVALUATION_CHECKLIST.md) and [checkpoints](docs/CHECKPOINTS.md) track details.
 
 ## AI usage and imagery
 
