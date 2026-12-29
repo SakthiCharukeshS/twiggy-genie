@@ -41,14 +41,14 @@ sequenceDiagram
   C-->>U: eligible restaurants and dishes
   U->>M: add_to_cart
   M->>C: enforce restaurant, diet, allergens, budget
-  C->>S: save cart; invalidate old previews
+  C->>S: save cart and invalidate old previews
   U->>M: preview_order
   C->>C: recompute full payable bill
   C->>S: bind random confirmation ID to user, cart, total, expiry
   C-->>U: itemized quote and approval requirements
   U->>M: place_order with ID and explicit approval
   M->>C: verify owner, unused ID, cart, total, 10-minute expiry
-  C->>S: store order; clear cart; close group invite
+  C->>S: store order, clear cart and close group invite
   U->>M: track_order / cancel_order
   C-->>U: owner-scoped state and events
 ```
